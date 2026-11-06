@@ -104,6 +104,87 @@ def xyxyxyxy_to_xywhr(xyxyxyxy: Tensor) -> Tensor:
     return torch.stack([ctr[..., 0], ctr[..., 1], w, h, theta], dim=-1)
 
 
+def _rect_quads_to_xywhr(quads: Tensor) -> Tensor:
+    """(...,4,2) true rectangle corners -> (...,5) xywhr (w>=h, theta in [0,pi))."""
+    ctr = quads.mean(dim=-2)
+    e1 = quads[..., 1, :] - quads[..., 0, :]
+    e2 = quads[..., 3, :] - quads[..., 0, :]
+    l1 = e1.norm(dim=-1)
+    l2 = e2.norm(dim=-1)
+    use1 = l1 >= l2
+    w = torch.where(use1, l1, l2)
+    h = torch.where(use1, l2, l1)
+    long = torch.where(use1.unsqueeze(-1), e1, e2)
+    theta = torch.remainder(torch.atan2(long[..., 1], long[..., 0]), torch.pi)
+    return torch.stack([ctr[..., 0], ctr[..., 1], w, h, theta], dim=-1)
+
+
+def proper_rect_fit(quads: Tensor) -> Tensor:
+    """Least-squares rectangle fit of cyclic quadrilaterals (vectorized).
+
+    Given four cyclic corners (e.g. the parallelogram obtained by
+    anisotropically scaling a rotated rectangle), fit a rectangle
+    ``c +- u +- v`` with ``u _|_ v`` minimizing the sum of squared corner
+    distances. The objective reduces to ``4(||u-v1||^2 + ||v-v2||^2)`` with
+    ``v1=(q1-q0)/2``, ``v2=(q3-q0)/2``; for a fixed orientation the optimal
+    half axes are the projections ``u=(v1.e)e``, ``v=(v2.f)f`` and the best
+    orientation satisfies ``2*phi = atan2(C, (A-B)/2)`` where
+    ``A=a1^2+b2^2``, ``B=b1^2+a2^2``, ``C=a1*b1-a2*b2``.
+
+    Args:
+        quads: (..., 4, 2) corners in cyclic order (pixels or normalized).
+
+    Returns:
+        (..., 5) fitted rectangle (cx, cy, w, h, theta), w >= h, theta in [0, pi).
+    """
+    if quads.numel() == 0:
+        return quads.new_zeros(quads.shape[:-2] + (5,))
+    v1 = (quads[..., 1, :] - quads[..., 0, :]) / 2.0
+    v2 = (quads[..., 3, :] - quads[..., 0, :]) / 2.0
+    ctr = quads.mean(dim=-2)
+    a1, b1 = v1[..., 0], v1[..., 1]
+    a2, b2 = v2[..., 0], v2[..., 1]
+    A = a1 * a1 + b2 * b2
+    B = b1 * b1 + a2 * a2
+    C = a1 * b1 - a2 * b2
+    phi = 0.5 * torch.atan2(C, (A - B) / 2.0)
+    cos, sin = torch.cos(phi), torch.sin(phi)
+    dot1 = v1[..., 0] * cos + v1[..., 1] * sin
+    u = torch.stack([dot1 * cos, dot1 * sin], dim=-1)
+    dot2 = -v2[..., 0] * sin + v2[..., 1] * cos
+    v = torch.stack([-dot2 * sin, dot2 * cos], dim=-1)
+    rect = torch.stack([ctr + u + v, ctr + u - v, ctr - u - v, ctr - u + v], dim=-2)
+    return _rect_quads_to_xywhr(rect)
+
+
+def inverse_obb_to_source(
+    net_boxes_xywhr: Tensor,
+    orig_w: float,
+    orig_h: float,
+    img_w: float,
+    img_h: float,
+) -> Tensor:
+    """Map network-space OBBs back to the original image space.
+
+    Exact pointwise inverse of the anisotropic resize, followed by the same
+    least-squares rectangle projection as :func:`proper_rect_fit`.
+
+    Args:
+        net_boxes_xywhr: (..., 5) OBBs in network pixel coordinates.
+        orig_w, orig_h: original image width / height.
+        img_w, img_h: network input width / height.
+
+    Returns:
+        (..., 5) OBBs in original-image pixel coordinates.
+    """
+    if net_boxes_xywhr.numel() == 0:
+        return net_boxes_xywhr
+    quads = xywhr_to_xyxyxyxy(net_boxes_xywhr).clone()
+    quads[..., 0] = quads[..., 0] * (orig_w / img_w)
+    quads[..., 1] = quads[..., 1] * (orig_h / img_h)
+    return proper_rect_fit(quads)
+
+
 def oriented_box_to_external_xyxy_rect(obbs: Tensor) -> Tuple[Tensor, Tensor]:
     """OBB -> external rectangle + vertex offsets (epsilon, eta).
 
@@ -266,7 +347,9 @@ def affine_obb(
     boxes_xywhr: Tensor, sx: float, sy: float, tx: float = 0.0, ty: float = 0.0
 ) -> Tensor:
     """对 OBB 做像素级仿射变换：v_x' = v_x * sx + tx, v_y' = v_y * sy + ty。
-    通过将 4 个顶点变换后重新拟合 (cx,cy,w,h,θ)，在 sx≠sy 时正确更新 w/h/θ。
+    通过将 4 个顶点变换后用最小二乘矩形拟合 (cx,cy,w,h,θ)：
+    对旋转矩形在 sx≠sy 时变换得到的平行四边形，最小化四角距离平方和，
+    得到一致、稳健的 OBB 表示（不再使用可能选错角点的最近邻重拟合）。
 
     Args:
         boxes_xywhr: (N, 5)  —  像素坐标 (cx, cy, w, h, θ), θ∈[0,π)。
@@ -282,12 +365,12 @@ def affine_obb(
     vertices = vertices.clone()  # 避免污染输入
     vertices[..., 0] = vertices[..., 0] * sx + tx
     vertices[..., 1] = vertices[..., 1] * sy + ty
-    return xyxyxyxy_to_xywhr(vertices)
+    return proper_rect_fit(vertices)
 
 
 def affine_obb_matrix(boxes_xywhr: Tensor, mat: Tensor) -> Tensor:
     """对 OBB 施加一般前向仿射：v' = A @ v + b（A=mat[:,:2](2,2)，b=mat[:,2](2,)）。
-    将 4 个顶点变换后用 xyxyxyxy_to_xywhr 重拟合 (cx,cy,w,h,θ)。
+    将 4 个顶点变换后用最小二乘矩形拟合 (cx,cy,w,h,θ)（稳健，不选错角点）。
 
     Args:
         boxes_xywhr: (N,5) 像素坐标。
@@ -302,4 +385,4 @@ def affine_obb_matrix(boxes_xywhr: Tensor, mat: Tensor) -> Tensor:
     v = xywhr_to_xyxyxyxy(boxes_xywhr).clone()  # (N,4,2)
     v = v.to(dtype=A.dtype, device=A.device)
     v_new = v @ A.T + b  # (N,4,2) @ (2,2) + (2,) -> (N,4,2)
-    return xyxyxyxy_to_xywhr(v_new)
+    return proper_rect_fit(v_new)
