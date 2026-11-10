@@ -193,18 +193,22 @@ Then `xywhr_to_xyxyxyxy` converts to corners and IoU is computed against GT. Def
 `tools/analysis/dota_study/analyze_encoder_decoder_transition.py`:
 
 1. Align encoder rows and decoder coverage rows by `(patch, class, rounded short/long/angle/aspect)`; **64,514/64,514 matched**.
-2. Select GTs with `encoder ref IoU ≥ threshold`.
-3. Check `layer_iou[0] ≥ threshold` (L0 covered) and `layer_iou[-1] ≥ threshold` (final covered).
-4. Report `lost@L0`, `recovered among lost`, and threshold sensitivity (0.3/0.5/0.7).
+2. For each GT, encoder coverage uses the **best IoU over its 300 encoder reference boxes**; `encoder-covered` means that best IoU ≥ threshold.
+3. Decoder coverage at a layer uses the **best IoU over that layer's 300 top-k decoder queries** (class-agnostic, score-agnostic). This is **best-query coverage, not same-query tracking**.
+4. `L0 covered` means the best L0-query IoU ≥ threshold; `final covered` means the best final-layer query IoU ≥ threshold.
+5. `lost@L0` = encoder-covered but not L0-covered; `recovered` = among lost GTs, final-covered again.
+6. Report at threshold 0.5 and repeat at 0.3/0.7 for sensitivity.
 
 **中文**
 
 `tools/analysis/dota_study/analyze_encoder_decoder_transition.py`：
 
 1. 按 `(patch, 类别, 四舍五入的 short/long/angle/aspect)` 对齐 encoder 行与 decoder coverage 行；**64,514/64,514 全部匹配**。
-2. 选出 `encoder ref IoU ≥ 阈值` 的 GT。
-3. 检查 `layer_iou[0] ≥ 阈值`（L0 是否覆盖）和 `layer_iou[-1] ≥ 阈值`（最终是否覆盖）。
-4. 统计 `L0 丢失率`、`丢失后恢复率`，并做 0.3/0.5/0.7 阈值敏感性。
+2. 对每个 GT，encoder 覆盖取其在 **300 个 encoder 参考框中的最佳 IoU**；最佳 IoU ≥ 阈值记为 `encoder-covered`。
+3. decoder 某层覆盖取该层 **300 个 top-k decoder query 中的最佳 IoU**（class-agnostic、score-agnostic）；这是 **best-query 覆盖，不是同一 query 追踪**。
+4. `L0 covered` 指 best L0-query IoU ≥ 阈值；`final covered` 指 best final-query IoU ≥ 阈值。
+5. `lost@L0` = encoder-covered 但非 L0-covered；`recovered` = 丢失后最终又覆盖的比例。
+6. 主表用阈值 0.5，再用 0.3/0.7 做敏感性。
 
 ### 2.4 Visual probe / 可视化探针
 
@@ -237,6 +241,22 @@ Successful contrast / 成功对照（encoder 参考框和 L0 框都覆盖 GT）�
 ![Success / 成功案例](../../figures/dota_diagnostics/evidence_examples/success_small-vehicle_P0003__1__0___0_25.png)
 
 ### 3.2 Aggregate transition / 聚合转移统计
+
+**Coverage definition / 覆盖定义**：对每个 GT `g` 和 IoU 阈值 `t`：
+
+```text
+encoder_covered(g; t) = 1[ max_{k=1..300} IoU(encoder_ref_k, g) >= t ]
+l0_covered(g; t)      = 1[ max_{j=1..300} IoU(decoder_L0_query_j, g) >= t ]
+lost_at_L0(g)         = encoder_covered(g; t) AND NOT l0_covered(g; t)
+recovered(g)          = lost_at_L0(g) AND final_covered(g; t)
+```
+
+- **覆盖数** = 满足上述条件的 **GT 数量**，不是框数量；每个 GT 只计一次。
+- **IoU** = 预测 OBB 四角点与 GT 四角点的多边形 IoU（`cv2.intersectConvexConvex` 交面积 / 并面积）。
+- 两侧都取最佳 IoU：encoder 侧最佳参考框，decoder 侧最佳 top-k query；**不是同一 query 的配对**。
+- 主表使用 `t = 0.5`；敏感性表用 `t = 0.3/0.7` 重新计算上述集合。
+
+<small>覆盖定义：每个 GT 取 300 个 encoder 参考框中的最大 IoU，≥t 记为覆盖；decoder 取该层 300 个 query 中的最大 IoU，≥t 记为覆盖；两者均为 best-query，不是同一 query。覆盖数是 GT 个数，不是框数；IoU 是多边形 IoU。主表 t=0.5，敏感性 t=0.3/0.7。</small>
 
 ![Transition / 转移统计](../../figures/dota_diagnostics/fig_encoder_decoder_transition.png)
 
@@ -310,17 +330,17 @@ This section only concerns the main claim: **decoder L0 loses encoder-covered sm
 
 **English**
 
-- `topk_ind` order defines decoder query order; `_get_decoder_input` returns `content` and `enc_topk_bbox_unact` in the same order (`deim_decoder.py:963-998`).
-- Transition compares the **same query index** at L0 (`out_bboxes[0][q]`), not the best L0 query.
-- Both encoder reference and L0 box are OBB `(cx,cy,w,h,θ)`, converted with the same `xywhr_to_xyxyxyxy`.
-- Visualization uses the same `topk_ind` index for blue/yellow boxes.
+- `topk_ind` order defines decoder query order; `_get_decoder_input` returns `content` and `enc_topk_bbox_unact` in the same order (`deim_decoder.py:963-998`). This supports the **visual** same-query examples.
+- **Important correction**: the aggregate transition table compares per-GT **best encoder-ref IoU** with per-GT **best decoder-layer IoU**, not the same query. It answers "does any L0 query still cover the GT", not "does the same query q keep covering it".
+- The visual examples track the same query index; they illustrate a plausible mechanism, but they are **not** the aggregate statistic.
+- Same-query aggregate tracking is exactly the purpose of **E2**; until E2 is run, aggregate causality remains limited.
 
 **中文**
 
-- `topk_ind` 的顺序就是 decoder query 顺序；`_get_decoder_input` 返回的 `content` 与 `enc_topk_bbox_unact` 保持同一顺序（`deim_decoder.py:963-998`）。
-- 转移统计比较的是**同一 query index** 的 `out_bboxes[0][q]`，不是 L0 最佳 query。
-- encoder 参考框与 L0 框都是 OBB `(cx,cy,w,h,θ)`，用同一个 `xywhr_to_xyxyxyxy` 转四角点。
-- 可视化按同一 `topk_ind` index 绘制蓝/黄框。
+- `topk_ind` 的顺序就是 decoder query 顺序；`_get_decoder_input` 返回的 `content` 与 `enc_topk_bbox_unact` 保持同一顺序（`deim_decoder.py:963-998`）。这支持**可视化**中的同一 query 示例。
+- **重要更正**：聚合转移表比较的是每个 GT 的 **encoder 最佳参考框 IoU** 与 **decoder 该层最佳 query IoU**，不是同一 query。它回答的是“L0 是否还有任意 query 覆盖这个 GT”，而不是“同一个 query q 是否还覆盖它”。
+- 可视化例子追踪同一 query index，用来说明可能的机制，但它**不是**聚合统计。
+- 同一 query 的聚合追踪正是 **E2** 要做的；在 E2 完成前，聚合层面的因果性仍有限。
 
 ### 5.3 Metric validity and sensitivity / 指标有效性与敏感性
 
@@ -347,6 +367,7 @@ This section only concerns the main claim: **decoder L0 loses encoder-covered sm
 3. No causal intervention; causal attribution needs E2/E3.
 4. Single model/dataset; not yet replicated on ViT-L/1280 or business data.
 5. Observational alignment; query-level tracking (E2) will further remove residual ambiguity.
+6. Aggregate transition is best-query/oracle, not same-query; same-query preservation is not yet measured.
 
 **中文**
 
@@ -355,6 +376,7 @@ This section only concerns the main claim: **decoder L0 loses encoder-covered sm
 3. **没有干预实验**：只是比较 encoder 参考框与 decoder 行为，因果性需要 E2/E3。
 4. **单模型/单数据集**：ViT-S/1024 DOTA，尚未在 ViT-L/1280 或业务数据复现。
 5. **观察性对齐**：转移依赖几何匹配；虽然 100% 匹配，但 query 级追踪（E2）可进一步消除残余歧义。
+6. **聚合转移是 best-query/oracle，不是同一 query**；同一 query 是否保持覆盖尚未测量，正是 E2 的内容。
 
 **Reliability verdict / 可靠性判定**
 
