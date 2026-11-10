@@ -1,4 +1,7 @@
 # Encoder→Decoder First-Layer Small-Object Loss: Code-Level Evidence and Verification Design (v2, bilingual)
+
+> **后续阶段探针 / Follow-up stage probe**: [20261110_1630_encoder到decoder_prebbox_流程拆解与阶段探针.md](20261110_1630_encoder到decoder_prebbox_流程拆解与阶段探针.md) — same-query 分解显示 pre_bboxes→inter_ref_bbox（FDR 分支）是主要损失点（<16px 净损失 30.0%）。
+
 # Encoder→Decoder 首层小目标损失：代码级证据与验证设计（v2，中英对照）
 
 **Time / 时间**: 2026-11-10 12:10（bilingual merge / 中英合并）
