@@ -1,5 +1,8 @@
 # Encoder→Decoder First-Layer Small-Object Loss: Code-Level Evidence and Verification Design (v2)
 
+> **中文版 / Chinese version**: [20261110_1130_encoder_decoder_首层损失_证据与验证设计_中文版.md](20261110_1130_encoder_decoder_首层损失_证据与验证设计_中文版.md)
+
+
 **Time / 时间**: 2026-11-10 11:00 (revision after review)
 **Review feedback addressed / 对应审阅意见**: (1) structure/code-level specificity; (2) direct visual evidence of the encoder→L0 change; (3) metric definitions tied to code; (4) reliability argument focused on the main claim; (5) direct inference-to-experiment links with detailed designs.
 **Model / 模型**: `outputs/dota15_sp_ft_rep3/best_stg2.pth` (DINOv3 ViT-S/16plus, 1024, 16 classes, epoch 186)
