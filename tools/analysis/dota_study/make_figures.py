@@ -57,7 +57,10 @@ cov = np.load(OUT / "probe_full/coverage.npz")
 li = cov["layer_iou"]; short = cov["short"]; diff = cov["difficult"]; cls = cov["cls"]
 mask = diff == 0
 li, short, cls = li[mask], short[mask], cls[mask]
-enc = load(OUT / "encoder_topk_full.json")["summary"]
+_enc_path = OUT / "encoder_topk_full_corrected.json"
+if not _enc_path.exists():
+    _enc_path = OUT / "encoder_topk_full.json"
+enc = load(_enc_path)["summary"]
 buckets = ["<16", "16-32", "32-96", ">=96"]
 enc_vals, dec0, decf = [], [], []
 for b in buckets:

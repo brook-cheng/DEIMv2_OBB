@@ -1,8 +1,11 @@
-import json
+﻿import json
 from pathlib import Path
 
 OUT = Path("/mnt/d/cx/thired/deimv2_daod/out/dota_study")
-enc = json.loads((OUT / "encoder_topk_full.json").read_text())
+enc_path = OUT / "encoder_topk_full_corrected.json"
+if not enc_path.exists():
+    enc_path = OUT / "encoder_topk_full.json"
+enc = json.loads(enc_path.read_text())
 tax = json.loads((OUT / "error_taxonomy.json").read_text())
 
 print("=== encoder top-k candidate coverage ===")

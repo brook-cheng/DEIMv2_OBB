@@ -1,4 +1,4 @@
-"""Audit figure: encoder-covered GTs and how many survive decoder layer 0 / final."""
+﻿"""Audit figure: encoder-covered GTs and how many survive decoder layer 0 / final."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -8,8 +8,8 @@ from pathlib import Path
 FIG = Path("/mnt/d/cx/thired/deimv2_daod/figures/dota_diagnostics")
 FIG.mkdir(parents=True, exist_ok=True)
 
-small = {"enc_ok": 25199, "l0_ok": 14186, "final_ok": 14517, "l0_lost": 11616, "recovered": 430}
-allg = {"enc_ok": 30928, "l0_ok": 25929, "final_ok": 25860, "l0_lost": 5613, "recovered": 269}
+small = {"enc_ok": 25225, "l0_ok": 13599, "final_ok": 13823, "l0_lost": 11626, "recovered": 430}
+allg = {"enc_ok": 56180, "l0_ok": 38989, "final_ok": 39101, "l0_lost": 17191, "recovered": 705}
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
 ax = axes[0]
@@ -40,7 +40,7 @@ for i, t in enumerate([small, allg]):
 ax.set_xticks(np.arange(2)); ax.set_xticklabels(["covered at L0", "lost at L0"], fontsize=9)
 ax.set_ylabel("% of encoder-covered GT"); ax.set_title("Loss at decoder layer 0")
 ax.grid(axis="y", alpha=0.3)
-fig.suptitle("Encoder-to-decoder transition: 46.1% of encoder-covered <16px GTs are lost at layer 0; only 3.7% of those recover", fontsize=10)
+fig.suptitle("Encoder-to-decoder transition: 46.1% of encoder-covered <16px GTs are lost at layer 0; only ~3.7% of those recover", fontsize=10)
 fig.tight_layout()
 fig.savefig(FIG / "fig_encoder_decoder_transition.png", dpi=150)
 print("wrote", FIG / "fig_encoder_decoder_transition.png")

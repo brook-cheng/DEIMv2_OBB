@@ -113,13 +113,15 @@ def main():
             feats = model.backbone(x)
             enc = model.encoder(feats)
             memory, spatial_shapes = dtrans._get_encoder_input(enc)
+            anchors = dtrans.anchors
+            valid_mask = dtrans.valid_mask
+            if anchors.shape[0] == 1 and memory.shape[0] > 1:
+                anchors = anchors.repeat(memory.shape[0], 1, 1)
+            memory = valid_mask.to(memory.dtype) * memory
             logits = dtrans.enc_score_head(memory)  # [B,T,C]
             scores = logits.max(-1).values          # [B,T]
             topk = min(dtrans.num_queries, scores.shape[1])
             topk_scores, topk_ind = torch.topk(scores, topk, dim=-1)  # [B,K]
-            anchors = dtrans.anchors
-            if anchors.shape[0] == 1 and memory.shape[0] > 1:
-                anchors = anchors.repeat(memory.shape[0], 1, 1)
             topk_anchors = anchors.gather(1, topk_ind.unsqueeze(-1).expand(-1, -1, anchors.shape[-1]))
             topk_memory = memory.gather(1, topk_ind.unsqueeze(-1).expand(-1, -1, memory.shape[-1]))
             ref_unact = dtrans.enc_bbox_head(topk_memory) + topk_anchors

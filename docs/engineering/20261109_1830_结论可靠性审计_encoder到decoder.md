@@ -1,3 +1,5 @@
+> **Superseded / 已更新**：本报告的探针路径存在 alid_mask 遗漏，且缺少结构级证据与逐例可视化；请以 [20261110_1100_encoder_decoder_首层损失_证据与验证设计.md](20261110_1100_encoder_decoder_首层损失_证据与验证设计.md) 为准。
+
 # Reliability Audit: Encoder→Decoder Small-Object Loss
 
 **Time / 时间**: 2026-11-09 18:30
