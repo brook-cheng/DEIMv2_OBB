@@ -1,5 +1,8 @@
 # Encoder→Decoder pre_bboxes：流程拆解与阶段探针
 
+> **结果更新 / Results**: 四组 detector 与 P8/P9 结果见 [20261110_1750_四组detector与P8P9结果.md](20261110_1750_四组detector与P8P9结果.md)。
+
+
 **时间**：2026-11-10 16:30
 **模型**：`dota15_sp_ft_rep3/best_stg2.pth`（DINOv3 ViT-S/16plus，1024，16 类，epoch 186）
 **数据**：DOTA-v1.5 val，5297 patch / 64,514 非 difficult GT
