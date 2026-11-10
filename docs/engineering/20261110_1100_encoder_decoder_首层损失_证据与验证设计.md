@@ -1,28 +1,38 @@
-# Encoder→Decoder First-Layer Small-Object Loss: Code-Level Evidence and Verification Design (v2)
+# Encoder→Decoder First-Layer Small-Object Loss: Code-Level Evidence and Verification Design (v2, bilingual)
+# Encoder→Decoder 首层小目标损失：代码级证据与验证设计（v2，中英对照）
 
-> **中文版 / Chinese version**: [20261110_1130_encoder_decoder_首层损失_证据与验证设计_中文版.md](20261110_1130_encoder_decoder_首层损失_证据与验证设计_中文版.md)
-
-
-**Time / 时间**: 2026-11-10 11:00 (revision after review)
+**Time / 时间**: 2026-11-10 12:10（bilingual merge / 中英合并）
 **Review feedback addressed / 对应审阅意见**: (1) structure/code-level specificity; (2) direct visual evidence of the encoder→L0 change; (3) metric definitions tied to code; (4) reliability argument focused on the main claim; (5) direct inference-to-experiment links with detailed designs.
+**对应审阅意见**：(1) 精确到模型结构与代码；(2) 直接展示 encoder→L0 变化过程的可视化；(3) 指标定义对应具体代码；(4) 可靠性论证只围绕主结论；(5) 推论与验证实验直接建立联系。
+
 **Model / 模型**: `outputs/dota15_sp_ft_rep3/best_stg2.pth` (DINOv3 ViT-S/16plus, 1024, 16 classes, epoch 186)
 **Data / 数据**: DOTA-v1.5 val, 5297 patches / 64,514 non-difficult GT
-**Status / 状态**: this is the authoritative audit; it supersedes the earlier `20261109_1830` version.
+**Status / 状态**: authoritative audit; supersedes `20261109_1830` version. / 最终审计版本，替代 `20261109_1830` 版本。
 
-## 0. Corrected conclusion and important probe fix / 修正后的结论与探针修复
+## 0. Corrected conclusion and probe fix / 修正后的结论与探针修复
 
-### 0.1 The precise supported statement
+### 0.1 Precise supported statement / 可被证据支持的精确结论
 
-> **In the encoder top-k stage, the selected 300 reference boxes spatially cover 83.0% of <16px GTs. After decoder layer 0, only 53.9% of those encoder-covered small GTs remain covered; 46.1% are lost at layer 0, and only 3.7% of the lost ones are recovered by later layers. The remaining error is localization-dominated. Therefore decoder layer 0 is the leading suspect for the small-object gap.**
+**English**
 
-**Not supported by current evidence**:
-- "mAP drops after the first decoder": per-layer mAP50 is 47.45 at L0 → 52.45 at L5; mAP **increases**. The drop is in *coverage*, not mAP.
-- "Encoder has sufficient small-object **class** feature information": current encoder measurement is class-agnostic reference-box coverage; no encoder class-aware AP was measured.
-- "First-layer loss is proven causal": the evidence is observational; causal proof needs E1–E3 below.
+> In the encoder top-k stage, the selected 300 reference boxes spatially cover 83.0% of <16px GTs. After decoder layer 0, only 53.9% of those encoder-covered small GTs remain covered; 46.1% are lost at layer 0, and only 3.7% of the lost ones are recovered by later layers. The remaining error is localization-dominated. Therefore decoder layer 0 is the leading suspect for the small-object gap.
 
-<small>精确结论：encoder top-k 参考框覆盖 83.0% 的 <16px GT；其中 46.1% 在 decoder L0 丢失，最终仅恢复 3.7%；错误以定位为主。所以 L0 是首要嫌疑点。但“decoder 后 mAP 下降”不成立（mAP 从 47.45 升到 52.45，下降的是 coverage），“encoder 已有足够类别特征”未测，且尚无因果干预证明。</small>
+**中文**
 
-### 0.2 Probe fidelity issue found and fixed
+> 在 encoder top-k 阶段，选出的 300 个参考框在空间上覆盖了 **83.0%** 的 <16px GT。经过 decoder 第一层后，这些已被覆盖的小目标只有 **53.9%** 仍被覆盖；**46.1%** 在 L0 丢失，且丢失的只有 **3.7%** 能被后续层恢复。剩余错误以定位错误为主。因此 decoder 第一层是当前小目标差距的首要嫌疑点。
+
+**Not supported by current evidence / 当前证据不支持的说法:**
+
+- “mAP drops after the first decoder”: per-layer mAP50 is 47.45 at L0 → 52.45 at L5; mAP **increases**. The drop is in *coverage*, not mAP.
+- “decoder 第一层后 mAP 明显下降”：逐层 mAP50 是 L0 47.45 → L5 52.45，mAP **上升**；下降的是 **coverage（候选覆盖）**，不是 mAP。
+- “Encoder has sufficient small-object **class** feature information”: current encoder measurement is class-agnostic reference-box coverage; no encoder class-aware AP was measured.
+- “encoder 已有足够的小目标**类别**特征信息”：当前 encoder 测量的是 class-agnostic 参考框覆盖，没有测 encoder 类别 AP。
+- “First-layer loss is proven causal”: the evidence is observational; causal proof needs E1–E3 below.
+- “第一层损失已被证明是因果”：现有证据是观察性的；因果证明需要后文的 E1–E3。
+
+### 0.2 Probe fidelity issue found and fixed / 发现并修复的探针问题
+
+**English**
 
 During the review preparation we discovered that the earlier manual encoder probe missed the model's `valid_mask * memory` step (`deim_decoder.py:958`). It was corrected, and the corrected probe now reproduces the model's actual `_get_decoder_input` output:
 
@@ -31,26 +41,35 @@ During the review preparation we discovered that the earlier manual encoder prob
 
 The corrected results are essentially unchanged for the main conclusion (<16px encoder coverage 82.9% → **83.0%**; layer-0 loss 46.1% → **46.1%**). All numbers in this report use the corrected probe.
 
-<small>审阅准备期间发现并修复了手工 encoder 探针遗漏 `valid_mask * memory` 的问题；修正后与模型真实 `init_ref_points_unact`、最终 decoder 输出完全一致（max diff 0.0）。修正前后主结论基本不变（82.9%→83.0%，L0 丢失 46.1%），本报告全部使用修正后数据。</small>
+**中文**
 
-## 1. Problem point, mapped to the model structure / 问题点与模型结构对应
+准备审阅材料时发现：原先手工复现的 encoder 探针漏掉了模型中的 `valid_mask * memory`（`deim_decoder.py:958`）。修正后，探针与模型真实路径完全一致：
 
-### 1.1 Pipeline and probe points
+- encoder 参考框 vs 模型 `init_ref_points_unact`：**最大差 0.0**
+- 探针的最终 decoder 框/logits vs 正常 `model(x)` 输出：**最大差 0.0**
 
-![Model pipeline and probe points](../../figures/dota_diagnostics/fig_encoder_decoder_process_schematic.png)
+修正后主结论基本不变：<16px 的 encoder 覆盖 82.9%→**83.0%**，L0 丢失 46.1%→**46.1%**。本文全部使用修正后的数据。
+
+## 1. Problem point mapped to model structure / 问题点与模型结构对应
+
+### 1.1 Pipeline and probe points / 模型路径与探针位置
+
+![Model pipeline and probe points / 模型结构与探针位置](../../figures/dota_diagnostics/fig_encoder_decoder_process_schematic.png)
+
+**English**
 
 Model path (`engine/deim/deim.py:31-35`):
 
 ```python
-x = self.backbone(x)        # DINOv3 ViT-S/16plus
-x = self.encoder(x)         # HybridEncoder -> P3/P4/P5 feature maps
-x = self.decoder(x, targets) # DEIMTransformer -> 64,514-level query prediction
+x = self.backbone(x)         # DINOv3 ViT-S/16plus
+x = self.encoder(x)          # HybridEncoder -> P3/P4/P5 feature maps
+x = self.decoder(x, targets) # DEIMTransformer -> query prediction
 ```
 
-`DEIMTransformer.forward` then produces the decoder initial reference points and runs the decoder (`engine/deim/deim_decoder.py:1041-1095`). The relevant structure is:
+`DEIMTransformer.forward` produces the decoder initial reference points and runs the decoder (`engine/deim/deim_decoder.py:1041-1095`). The relevant structure:
 
-1. **HybridEncoder output**: three feature maps (P3, P4, P5); see `engine/deim/hybrid_encoder.py:478-498`.
-2. **Encoder top-k selection + reference boxes**: `engine/deim/deim_decoder.py:947-1000`:
+1. **HybridEncoder output**: three feature maps P3/P4/P5; see `engine/deim/hybrid_encoder.py:478-498`.
+2. **Encoder top-k + reference boxes**: `engine/deim/deim_decoder.py:947-1000`:
    ```python
    anchors = self.anchors
    valid_mask = self.valid_mask
@@ -60,46 +79,88 @@ x = self.decoder(x, targets) # DEIMTransformer -> 64,514-level query prediction
        memory, enc_outputs_logits, anchors, self.num_queries)   # :963-965
    enc_topk_bbox_unact = self.enc_bbox_head(enc_topk_memory) + enc_topk_anchors  # :967-969
    ```
-   `_select_topk` (`:1002-1039`) uses `topk` of `outputs_logits.max(-1).values` (class-agnostic max score) and returns the selected memory, logits and anchors.
+   `_select_topk` (`:1002-1039`) uses top-k of `outputs_logits.max(-1).values` (class-agnostic max score).
 3. **Decoder layer 0**: `engine/deim/deim_decoder.py:304-423`:
    - layer loop starts at `:304`;
-   - first-layer pre-boxes from `pre_bbox_head` at `:337-343`;
+   - first-layer `pre_bboxes` from `pre_bbox_head` at `:337-343`;
    - OBB refinement `inter_ref_bbox = distance2bbox_obb(ref_phys, distance, reg_scale)` at `:400-412`;
-   - layer outputs collected at `:414-420` (scores → LQE; boxes → `dec_out_bboxes`);
-   - in normal eval, the loop breaks at the final layer (`:422-423`), so the first-layer output is not exposed by the standard `model(x)` API.
+   - layer outputs collected at `:414-420`;
+   - normal eval breaks at the final layer (`:422-423`), so the first-layer output is not exposed by the standard `model(x)` API.
 
 **Probe points**:
 - **A**: the 300 selected encoder reference boxes (`enc_topk_bbox_unact` → sigmoid → pixel), from `:967-969`.
-- **B**: the same query index's decoder L0 box (`out_bboxes[0]` from the first decoder layer, after `:400-412`), collected by the analysis-only `inner.training=True` path. No weights change.
+- **B**: the same query index's decoder L0 box (`out_bboxes[0]` from the first decoder layer after `:400-412`), collected by the analysis-only `inner.training=True` path. No weights change.
 
-<small>结构对应：HybridEncoder 输出 P3/P4/P5；`_get_decoder_input` 用 `valid_mask*memory` + `enc_score_head` 选 300 token，`enc_bbox_head` 得到参考框；decoder 第一层用 MSDeformableAttention + FDR 得到 `inter_ref_bbox`。正常 eval 只返回最后一层，所以探针在分析脚本中让内层 decoder 收集所有层，不改权重。</small>
+**中文**
 
-### 1.2 Why this is a *first-layer* question, not an encoder-only question
+模型主路径（`engine/deim/deim.py:31-35`）：
 
-The encoder produce **reference boxes**, not final class-specific detections. The decoder consumes those references and refines them. Our measured transition asks: *if an encoder reference already covers a GT, does the decoder's first refinement preserve that coverage?* The answer is no for a large fraction of small GTs. This localizes the loss to the encoder→L0 interface/first refinement.
+```python
+x = self.backbone(x)         # DINOv3 ViT-S/16plus
+x = self.encoder(x)          # HybridEncoder -> P3/P4/P5 特征图
+x = self.decoder(x, targets) # DEIMTransformer -> query 预测
+```
+
+`DEIMTransformer.forward` 生成 decoder 初始参考点并运行 decoder（`engine/deim/deim_decoder.py:1041-1095`）。相关结构：
+
+1. **HybridEncoder 输出**：3 个特征图 P3/P4/P5，见 `engine/deim/hybrid_encoder.py:478-498`。
+2. **Encoder top-k + 参考框**：`engine/deim/deim_decoder.py:947-1000`：
+   - `:958` 用 `valid_mask * memory`；
+   - `:960` 计算 `enc_score_head`；
+   - `:963-965` 调用 `_select_topk` 选 300 个 token；
+   - `:967-969` 用 `enc_bbox_head(topk_memory) + topk_anchors` 得到参考框。
+   `_select_topk`（`:1002-1039`）按 `outputs_logits.max(-1).values` 取 top-k（class-agnostic 最大类分数）。
+3. **Decoder 第一层**：`engine/deim/deim_decoder.py:304-423`：
+   - 层循环从 `:304` 开始；
+   - 第一层 `pre_bboxes` 来自 `pre_bbox_head`，`:337-343`；
+   - OBB refinement：`inter_ref_bbox = distance2bbox_obb(ref_phys, distance, reg_scale)`，`:400-412`；
+   - 每层输出收集：`:414-420`；
+   - 正常 eval 在最后一层 `break`（`:422-423`），因此标准 `model(x)` 不暴露第一层输出。
+
+**探针位置**：
+- **A**：300 个 encoder 参考框（`enc_topk_bbox_unact` → sigmoid → 像素坐标），来自 `:967-969`。
+- **B**：同一 query index 的 decoder L0 框（第一层 `inter_ref_bbox`，`:400-412`），由分析脚本的 `inner.training=True` 路径收集；不改权重。
+
+### 1.2 Why this is a first-layer question / 为什么这是“第一层”问题
+
+**English**: The encoder produces **reference boxes**, not final class-specific detections. The decoder consumes these references and refines them. The measured transition asks: if an encoder reference already covers a GT, does the decoder's first refinement preserve that coverage? The answer is no for a large fraction of small GTs, which localizes the loss to the encoder→L0 interface / first refinement.
+
+**中文**：Encoder 产出的是**参考框**，不是最终类别检测。Decoder 消费这些参考框并做 refinement。我们测的转移问题是：**如果 encoder 参考框已经覆盖某个 GT，decoder 的第一次 refinement 是否仍保持覆盖？** 对小目标，很大一部分没有保持住，这把损失定位到 encoder→L0 接口 / 第一层 refinement。
 
 ## 2. Metric definitions tied to code / 指标定义与代码对应
 
 ### 2.1 Decoder coverage (`cov@IoU0.5`)
 
+**English**
+
 Computed by `tools/analysis/dota_study/dota_probe_layers.py`:
 
 - layer outputs collected at `:154-173` (inner decoder with `training=True`);
 - per-layer top-300 predictions saved at `:175-196`;
-- for each GT, the best IoU over the 300 top-k queries at layer ℓ is computed at `:199-228`:
+- for each GT, best IoU over the 300 top-k queries at layer ℓ is computed at `:199-228`.
 
 ```python
-# tools/analysis/dota_study/dota_probe_layers.py (paraphrased, exact lines 199-228)
+# tools/analysis/dota_study/dota_probe_layers.py (paraphrased, lines 199-228)
 for layer in range(L):
     best_iou = max(poly_iou(query_box, gt_corners) for query_box in top_boxes[layer])
     row["layer_iou"].append(best_iou)
 ```
 
-Definition: `cov@0.5` = fraction of GTs with best class-agnostic query IoU ≥ 0.5 at that layer. It is **not mAP**, does not use class or score ranking, and uses an oracle best query per GT.
+Definition: `cov@0.5` = fraction of GTs with best class-agnostic query IoU ≥ 0.5 at that layer. It is **not mAP**, does not use class/score ranking, and uses an oracle best query per GT.
 
-<small>decoder coverage：分析脚本让内层 decoder 收集每层输出；每层取 top-300 预测；对每个 GT 取 300 个 query 中最好的 IoU；≥0.5 记为覆盖。它是 class-agnostic、score-agnostic 的候选覆盖，不是 mAP。</small>
+**中文**
+
+由 `tools/analysis/dota_study/dota_probe_layers.py` 计算：
+
+- 在 `:154-173` 用 `inner.training=True` 收集每一层输出；
+- 在 `:175-196` 保存每层 top-300 预测；
+- 在 `:199-228` 对每个 GT 计算该层 300 个 query 中的最佳 IoU。
+
+定义：`cov@0.5` = 最佳 class-agnostic query IoU ≥ 0.5 的 GT 比例。**它不是 mAP**，不考虑类别与分数排序，是对每个 GT 取 oracle 最佳 query。
 
 ### 2.2 Encoder reference coverage (`ref cov@IoU0.5`)
+
+**English**
 
 Computed by `tools/analysis/dota_study/dota_encoder_topk.py:117-128`:
 
@@ -117,78 +178,89 @@ ref_unact = dtrans.enc_bbox_head(topk_memory) + topk_anchors
 ref = torch.sigmoid(ref_unact)
 ```
 
-Then `xywhr_to_xyxyxyxy` converts to corners and IoU is computed against GT.
+Then `xywhr_to_xyxyxyxy` converts to corners and IoU is computed against GT. Definition: `ref cov@0.5` = fraction of GTs with best IoU over the 300 **encoder reference boxes** ≥0.5. These are anchor+regression reference boxes, not semantic detections; the selection itself is class-agnostic (`_select_topk:1010` uses `max(-1)`).
 
-Definition: `ref cov@0.5` = fraction of GTs with best IoU over the 300 **encoder reference boxes** ≥0.5. These are anchor+regression reference boxes, not semantic detections; the selection itself is class-agnostic (`_select_topk:1010` uses `max(-1)`).
+**中文**
 
-<small>encoder coverage：探针按模型真实路径（含 `valid_mask*memory`）选 top-300 token，取 `enc_bbox_head + anchor` 得到参考框；对每个 GT 取参考框最佳 IoU。参考框不是语义检测，top-k 也是 class-agnostic。</small>
+由 `tools/analysis/dota_study/dota_encoder_topk.py:117-128` 计算。探针严格按模型真实路径：`valid_mask*memory`（与 `deim_decoder.py:958` 一致）→ `enc_score_head` → top-300 → `enc_bbox_head(topk_memory)+topk_anchors` → sigmoid；再用 `xywhr_to_xyxyxyxy` 转四角点并和 GT 算 IoU。
 
-### 2.3 Transition analysis
+定义：`ref cov@0.5` = 300 个 **encoder 参考框**中最佳 IoU ≥0.5 的 GT 比例。这些是 anchor+回归得到的参考框，不是语义检测；top-k 选择本身也是 class-agnostic（`_select_topk:1010` 用 `max(-1)`）。
+
+### 2.3 Transition analysis / 转移统计
+
+**English**
 
 `tools/analysis/dota_study/analyze_encoder_decoder_transition.py`:
 
-1. Align encoder rows and decoder coverage rows by `(patch, class, rounded short/long/angle/aspect)`; **64,514/64,514 matched**, no missing.
-2. Select GTs with `encoder ref IoU ≥ 0.5`.
-3. For those GTs, check `layer_iou[0] ≥ 0.5` (L0 covered) and `layer_iou[-1] ≥ 0.5` (final covered).
-4. Report: `lost@L0`, `recovered among lost`, and per-threshold robustness (0.3/0.5/0.7).
+1. Align encoder rows and decoder coverage rows by `(patch, class, rounded short/long/angle/aspect)`; **64,514/64,514 matched**.
+2. Select GTs with `encoder ref IoU ≥ threshold`.
+3. Check `layer_iou[0] ≥ threshold` (L0 covered) and `layer_iou[-1] ≥ threshold` (final covered).
+4. Report `lost@L0`, `recovered among lost`, and threshold sensitivity (0.3/0.5/0.7).
 
-### 2.4 Visual probe
+**中文**
 
-`tools/analysis/dota_study/vis_encoder_decoder_boxes.py`:
+`tools/analysis/dota_study/analyze_encoder_decoder_transition.py`：
 
-- reproduces the encoder top-k path (same code as above);
-- runs the same query index through the first decoder layer;
-- draws: green GT, blue encoder reference boxes (thick = covering), red = encoder reference that lost coverage at L0, yellow = same-query L0 box.
+1. 按 `(patch, 类别, 四舍五入的 short/long/angle/aspect)` 对齐 encoder 行与 decoder coverage 行；**64,514/64,514 全部匹配**。
+2. 选出 `encoder ref IoU ≥ 阈值` 的 GT。
+3. 检查 `layer_iou[0] ≥ 阈值`（L0 是否覆盖）和 `layer_iou[-1] ≥ 阈值`（最终是否覆盖）。
+4. 统计 `L0 丢失率`、`丢失后恢复率`，并做 0.3/0.5/0.7 阈值敏感性。
+
+### 2.4 Visual probe / 可视化探针
+
+**English**: `tools/analysis/dota_study/vis_encoder_decoder_boxes.py` reproduces the encoder top-k path, runs the same query index through decoder L0, and draws green GT / blue encoder reference (thick = covering) / red lost reference / yellow same-query L0 box.
+
+**中文**：`tools/analysis/dota_study/vis_encoder_decoder_boxes.py` 按模型真实路径复现 encoder top-k 参考框，把同一 query index 送入 decoder 第一层；绘制绿色 GT、蓝色 encoder 参考框（粗线为覆盖 GT 的框）、红色为 L0 丢失的参考框、黄色为同一 query 的 L0 框。
 
 ## 3. Visual evidence of the process / 过程可视化证据
 
-### 3.1 Schematic and representative lost cases
+### 3.1 Schematic and lost cases / 结构示意与丢失案例
 
-![Encoder to decoder process schematic](../../figures/dota_diagnostics/fig_encoder_decoder_process_schematic.png)
+![Model pipeline and probe points / 模型结构与探针位置](../../figures/dota_diagnostics/fig_encoder_decoder_process_schematic.png)
 
-![Lost cases contact sheet](../../figures/dota_diagnostics/fig_evidence_lost_cases.png)
+![Lost cases / 丢失案例总览](../../figures/dota_diagnostics/fig_evidence_lost_cases.png)
 
-Each panel is half full patch + half zoom. Colors: **green = GT; blue = encoder top-k reference(s); red = encoder reference that covered GT; yellow = same query's L0 box**. Captions give `refIoU`, `L0IoU`, GT short side.
+**English**: Each panel is half full patch + half zoom around GT. Colors: green = GT; blue = encoder top-k reference(s); red = encoder reference that covered GT but lost coverage at L0; yellow = same query's L0 box. Captions give `refIoU`, `L0IoU`, GT short side.
 
-Representative single cases:
+**中文**：每个面板左半为完整 patch，右半为 GT 附近放大。颜色：**绿=GT；蓝=encoder top-k 参考框；红=覆盖 GT 但在 L0 丢失的 encoder 参考框；黄=同一 query 的 L0 框**。标题中给出 `refIoU`、`L0IoU`、GT 短边尺寸。
 
-![Lost small-vehicle](../../figures/dota_diagnostics/evidence_examples/lost_small-vehicle_P0003__1__0___0_0.png)
+Single cases / 单例：
 
-![Lost bridge](../../figures/dota_diagnostics/evidence_examples/lost_bridge_P1225__1__0___2472_0.png)
+![Lost small-vehicle / 小目标丢失](../../figures/dota_diagnostics/evidence_examples/lost_small-vehicle_P0003__1__0___0_0.png)
 
-![Lost ship](../../figures/dota_diagnostics/evidence_examples/lost_ship_P0019__1__2472___0_0.png)
+![Lost bridge / bridge 丢失](../../figures/dota_diagnostics/evidence_examples/lost_bridge_P1225__1__0___2472_0.png)
 
-Successful contrast (both encoder ref and L0 cover the GT):
+![Lost ship / ship 丢失](../../figures/dota_diagnostics/evidence_examples/lost_ship_P0019__1__2472___0_0.png)
 
-![Success small-vehicle](../../figures/dota_diagnostics/evidence_examples/success_small-vehicle_P0003__1__0___0_25.png)
+Successful contrast / 成功对照（encoder 参考框和 L0 框都覆盖 GT）：
 
-### 3.2 Aggregate transition
+![Success / 成功案例](../../figures/dota_diagnostics/evidence_examples/success_small-vehicle_P0003__1__0___0_25.png)
 
-![Transition bar chart](../../figures/dota_diagnostics/fig_encoder_decoder_transition.png)
+### 3.2 Aggregate transition / 聚合转移统计
 
-Corrected transition numbers (threshold 0.5; all matched):
+![Transition / 转移统计](../../figures/dota_diagnostics/fig_encoder_decoder_transition.png)
 
-| Group | encoder-covered GTs | covered at L0 among covered | lost at L0 | recovered among lost | covered at final |
+| Group / 组别 | encoder-covered / 覆盖数 | L0 covered / L0 仍覆盖 | Lost at L0 / L0 丢失 | Recovered / 恢复 | Final covered / final 覆盖 |
 |---|---:|---:|---:|---:|---:|
-| <16 px | 25,225 | 53.9% | **46.1%** | **3.7%** | 54.8% |
-| ≥16 px | 30,955 | 81.9% | 18.1% | 4.8% | 81.6% |
-| all GT | 56,180 | 69.4% | 30.6% | 4.1% | 69.6% |
+| <16px | 25,225 | 53.9% | **46.1%** | **3.7%** | 54.8% |
+| ≥16px | 30,955 | 81.9% | 18.1% | 4.8% | 81.6% |
+| All GT / 全部 | 56,180 | 69.4% | 30.6% | 4.1% | 69.6% |
 
-Threshold robustness for <16px:
+Threshold sensitivity for <16px / <16px 阈值敏感性：
 
-| ref/L0 IoU threshold | encoder-covered | lost at L0 | recovered among lost |
+| Threshold / 阈值 | encoder-covered | Lost at L0 | Recovered |
 |---:|---:|---:|---:|
 | 0.3 | 26,751 | 32.4% | 7.0% |
 | 0.5 | 25,225 | 46.1% | 3.7% |
 | 0.7 | 16,715 | 53.7% | 6.0% |
 
-The effect is present at all thresholds and is size-selective (≥16px loss 18.1% at 0.5 vs 46.1% for <16px).
+**English**: The loss is size-selective and present at all thresholds; <16px loss (46.1%) is much larger than ≥16px (18.1%).
 
-<small>过程可视化：每个面板左半为完整 patch，右半为 GT 附近放大；绿色 GT、蓝色 encoder 参考框、红色为 L0 丢失的参考框、黄色为同 query 的 L0 框。转移统计（修正后）：<16px 的 25,225 个 encoder 覆盖 GT 中，53.9% L0 仍覆盖，46.1% 在 L0 丢失，仅 3.7% 后续恢复；≥16px 丢失 18.1%。阈值 0.3/0.5/0.7 下丢失率 32.4/46.1/53.7%，结论稳健且尺寸选择性明显。</small>
+**中文**：丢失具有尺寸选择性，且在 0.3/0.5/0.7 各阈值下都存在；<16px 丢失（46.1%）显著高于 ≥16px（18.1%）。
 
-## 4. Why the loss is localization, not classification / 为什么是定位而非分类
+## 4. Why localization, not classification / 为什么是定位问题，不是分类问题
 
-Per-layer AP and error taxonomy (see all-stage report for full tables):
+**English**
 
 | Layer | mAP50 | mAP75 | cov@0.5 <16px |
 |---|---:|---:|---:|
@@ -199,142 +271,234 @@ Per-layer AP and error taxonomy (see all-stage report for full tables):
 | 4 | 51.88 | 31.13 | 47.7% |
 | 5 | 52.45 | 32.12 | 48.0% |
 
-- mAP rises; coverage is flat; layer 0 already contains the coverage loss.
-- Error taxonomy at final layer: TP 62.4%, localization error 29.6%, no candidate 7.7%, class error 0.3%; layer 0 is almost identical (TP 61.8%, loc 30.0%, no candidate 7.8%, class 0.4%).
+- mAP rises; coverage is flat; the coverage loss already exists at L0.
+- Final-layer error taxonomy: TP 62.4%, localization error 29.6%, no candidate 7.7%, class error 0.3%; L0 is almost identical (TP 61.8%, loc 30.0%, no candidate 7.8%, class 0.4%).
 - This supports a **box refinement/localization** interpretation, not a class-head interpretation.
 
-<small>逐层 mAP 上升但 coverage 不变；错误以定位为主（29.6%），类别错误仅 0.3%；L0 与 final 的错误构成几乎相同。这支持“第一层框 refinement/定位”而不是分类头问题。</small>
+**中文**
+
+| Layer | mAP50 | mAP75 | cov@0.5 <16px |
+|---|---:|---:|---:|
+| 0 | 47.45 | 25.92 | 46.9% |
+| 1 | 47.77 | 28.49 | 47.8% |
+| 2 | 50.78 | 30.49 | 47.5% |
+| 3 | 51.73 | 31.48 | 47.6% |
+| 4 | 51.88 | 31.13 | 47.7% |
+| 5 | 52.45 | 32.12 | 48.0% |
+
+- mAP 上升，coverage 基本不变；coverage 的损失在 L0 已经形成。
+- 最终层错误构成：TP 62.4%、定位错误 29.6%、无候选 7.7%、类别错误 0.3%；L0 几乎相同（TP 61.8%、定位 30.0%、无候选 7.8%、类别 0.4%）。
+- 这支持“框 refinement/定位”解释，而不是“分类头”解释。
 
 ## 5. Reliability of the main claim / 主结论可靠性
 
-This section only concerns the main claim: *decoder L0 loses encoder-covered small objects*. Other module observations are not used as evidence here.
+This section only concerns the main claim: **decoder L0 loses encoder-covered small objects**. Other module observations are not used as evidence here. / 本节只讨论主结论：**decoder L0 丢失 encoder 已覆盖的小目标**；其他模块的观察不在这里当作证据。
 
-### 5.1 Measurement fidelity (experimental compliance)
+### 5.1 Measurement fidelity / 测量口径合规性
+
+**English**
 
 - The probe path was verified against the model: encoder reference boxes vs `init_ref_points_unact` max diff **0.0**; final decoder boxes/logits vs normal `model(x)` max diff **0.0**.
-- The earlier missing `valid_mask` was found and fixed; corrected numbers are used throughout. This is a positive verification of the probe implementation, not an assumption.
+- The earlier missing `valid_mask` was found and fixed; corrected numbers are used throughout.
 
-<small>测量口径合规性：探针的 encoder 参考框与模型真实 `init_ref_points_unact` 完全一致（max diff 0.0），最终 decoder 框/logits 与正常前向完全一致（0.0）。此前遗漏 `valid_mask` 已修复并重算。</small>
+**中文**
 
-### 5.2 Query identity and geometry
+- 探针与模型真实路径做了对齐验证：encoder 参考框 vs `init_ref_points_unact` 最大差 **0.0**；最终 decoder 框/logits vs 正常前向最大差 **0.0**。
+- 此前遗漏的 `valid_mask` 已发现并修复；本文全部使用修正后数据。
+
+### 5.2 Query identity and geometry / Query 身份与几何一致性
+
+**English**
 
 - `topk_ind` order defines decoder query order; `_get_decoder_input` returns `content` and `enc_topk_bbox_unact` in the same order (`deim_decoder.py:963-998`).
-- The transition uses the **same query index** at L0 (`out_bboxes[0][q]`), not the best L0 query; this avoids the “different query” confound.
-- Encoder reference and L0 box are both OBB `(cx,cy,w,h,θ)`, converted to corners with the same `xywhr_to_xyxyxyxy`; geometry code is common.
-- Visual inspection confirms that blue/reference and yellow/L0 are the same query (the visualization reads both from the same `topk_ind` index).
+- Transition compares the **same query index** at L0 (`out_bboxes[0][q]`), not the best L0 query.
+- Both encoder reference and L0 box are OBB `(cx,cy,w,h,θ)`, converted with the same `xywhr_to_xyxyxyxy`.
+- Visualization uses the same `topk_ind` index for blue/yellow boxes.
 
-<small>query 身份一致性：`topk_ind` 顺序即 decoder query 顺序；转移统计比较同一 query 的 encoder ref 与 L0 框，而不是 L0 最佳 query，避免“换 query”混淆；可视化也按同一 index 绘制。</small>
+**中文**
 
-### 5.3 Metric validity and sensitivity
+- `topk_ind` 的顺序就是 decoder query 顺序；`_get_decoder_input` 返回的 `content` 与 `enc_topk_bbox_unact` 保持同一顺序（`deim_decoder.py:963-998`）。
+- 转移统计比较的是**同一 query index** 的 `out_bboxes[0][q]`，不是 L0 最佳 query。
+- encoder 参考框与 L0 框都是 OBB `(cx,cy,w,h,θ)`，用同一个 `xywhr_to_xyxyxyxy` 转四角点。
+- 可视化按同一 `topk_ind` index 绘制蓝/黄框。
 
-- Coverage is defined consistently at encoder and decoder: best IoU vs GT, class-agnostic, threshold 0.5.
-- Main conclusion is not threshold-specific: <16px loss is 32.4%/46.1%/53.7% at thresholds 0.3/0.5/0.7.
-- Sample is large: 25,225 encoder-covered <16px GTs; 64,514 matched rows overall.
-- The transition matching uses rounded geometry keys; all 64,514 matched; duplicate-geometry ambiguity exists but cannot plausibly create a 46% vs 18% size gap.
+### 5.3 Metric validity and sensitivity / 指标有效性与敏感性
 
-<small>指标与敏感性：encoder/decoder 使用同一 coverage 定义；阈值 0.3/0.5/0.7 下小目标丢失 32.4/46.1/53.7%，非阈值偶然；样本 25,225 个小目标、全量 64,514 匹配；几何 key 有重复歧义但不足以解释 46% vs 18% 的尺寸差异。</small>
+**English**
 
-### 5.4 Validity limits (must be stated)
+- Encoder and decoder use the same definition: best IoU vs GT, class-agnostic, threshold 0.5.
+- Main conclusion is not threshold-specific: <16px loss 32.4%/46.1%/53.7% at 0.3/0.5/0.7.
+- Sample is large: 25,225 encoder-covered <16px GTs; 64,514 matched rows.
+- Transition matching uses rounded geometry keys; duplicates exist but cannot plausibly create a 46.1% vs 18.1% size gap.
 
-1. **Reference boxes are not semantic detections.** Encoder coverage proves spatial candidate availability, not class feature quality. The claim "encoder has small-object class features" remains unproven (needs E1).
-2. **Coverage is oracle best-query.** It ignores score/class ranking; it is not an AP. A covered query may be low-score/duplicated.
-3. **No causal intervention.** We compare encoder references to decoder behavior without forcing the decoder to keep references. Causal attribution needs E2/E3.
-4. **Single model/dataset.** ViT-S/1024 DOTA; not yet replicated on ViT-L/1280 or business data.
-5. **Observational alignment.** Transition relies on geometry matching; though 100% matched, a query-level tracking probe (E2) would remove this residual ambiguity.
+**中文**
 
-**Reliability verdict**:
-- *High*: decoder L0 is where encoder-covered small GTs lose coverage, and later layers do not recover.
-- *Medium*: this loss is caused by the first-layer box refinement/localization, rather than score/ranking or a metric artifact.
-- *Low/unproven*: encoder class information sufficiency; causal effect on final mAP.
+- encoder 与 decoder 使用同一定义：对 GT 的最佳 IoU，class-agnostic，阈值 0.5。
+- 主结论不是阈值偶然：<16px 丢失率在阈值 0.3/0.5/0.7 下为 32.4%/46.1%/53.7%。
+- 样本量足够：25,225 个 encoder 覆盖的 <16px GT；全量 64,514 个 GT 全部匹配。
+- 转移匹配用四舍五入几何 key；存在重复几何歧义，但不足以解释 46.1% vs 18.1% 的尺寸差异。
 
-<small>可靠性判定：高——“encoder 覆盖的小目标在 L0 丢失且后续不恢复”；中——“由第一层框 refinement/定位导致”，因为还缺干预；低/未证——“encoder 类别信息足够”和“对最终 mAP 的因果影响”。</small>
+### 5.4 Validity limits / 边界与限制
 
-## 6. Verification experiments, directly linked to the claim / 与主结论直接对应的验证实验
+**English**
 
-The hypothesis under test (H): *decoder L0's box refinement/localization, applied to the same encoder query, moves a covered small-object reference away from the GT.*
+1. Reference boxes are not semantic detections; encoder coverage proves spatial candidate availability, not class feature quality. “Encoder has small-object class features” remains unproven (needs E1).
+2. Coverage is oracle best-query; it ignores score/class ranking and is not AP.
+3. No causal intervention; causal attribution needs E2/E3.
+4. Single model/dataset; not yet replicated on ViT-L/1280 or business data.
+5. Observational alignment; query-level tracking (E2) will further remove residual ambiguity.
 
-### E1 — Encoder class-aware AP (tests the premise “encoder has class information”)
+**中文**
 
-**Goal**: measure whether the encoder stage already has class-specific small-object detections, not just spatial coverage.
+1. **参考框不是语义检测**：encoder 覆盖说明“空间候选存在”，不能证明“类别特征足够”；后者需要 E1。
+2. **coverage 是 oracle best-query**：不看分数/类别排序，不是 AP；被覆盖的 query 也可能低分/重复。
+3. **没有干预实验**：只是比较 encoder 参考框与 decoder 行为，因果性需要 E2/E3。
+4. **单模型/单数据集**：ViT-S/1024 DOTA，尚未在 ViT-L/1280 或业务数据复现。
+5. **观察性对齐**：转移依赖几何匹配；虽然 100% 匹配，但 query 级追踪（E2）可进一步消除残余歧义。
+
+**Reliability verdict / 可靠性判定**
+
+- **High / 高**: decoder L0 is where encoder-covered small GTs lose coverage; later layers do not recover.
+- **Medium / 中**: this loss is caused by first-layer box refinement/localization (no intervention yet).
+- **Low/unproven / 低/未证**: encoder class information sufficiency; causal effect on final mAP.
+
+## 6. Verification experiments directly linked to the claim / 与主结论直接对应的验证实验
+
+Hypothesis H: **decoder L0's box refinement moves an already-covered small-object reference away from the GT on the same query.** / 待检验假设 H：**decoder L0 的框 refinement 会把同一 query 上已经覆盖小目标的参考框移走。**
+
+### E1 — Encoder class-aware AP / Encoder 类别 AP（检验前提）
+
+**English**
+
+**Goal**: measure whether the encoder already has class-specific small-object detections, not just spatial coverage.
 
 **Implementation (inference only)**:
-- At `deim_decoder.py:960`, compute `enc_score_head(memory)` and at `:967-969` `enc_bbox_head` reference boxes.
-- Decode top-k references into `(cx,cy,w,h,θ)`; assign class = argmax `enc_score_head` at the selected token; apply sigmoid scores.
-- Compute patch-level AP50/AP75 per class, using the same GT/eval code as Layer A.
-- Optional stronger probe: linear classifier on encoder memory tokens inside GT (train on train split, evaluate val) to measure feature separability; this is training-free for the detector.
+- At `deim_decoder.py:960` take `enc_score_head(memory)`; at `:967-969` take `enc_bbox_head` reference boxes.
+- Decode top-k references into `(cx,cy,w,h,θ)`; class = argmax `enc_score_head` at the selected token; score = sigmoid.
+- Compute patch-level AP50/AP75 per class using the same GT/eval code as Layer A.
+- Optional stronger probe: linear classifier on encoder memory tokens inside GT (train split train, val evaluate); training-free for the detector.
 
-**Output**: `AP_enc(encoder)` vs `AP_L0` vs `AP_final`.
+**Output**: `AP_enc` vs `AP_L0` vs `AP_final`.
 
 **Decision**:
-- If `AP_enc` is low while spatial coverage is high → the premise "encoder has class features" is false; the problem is encoder classification/feature quality.
-- If `AP_enc` is high and `AP_L0` is low → the decoder first layer is destroying class-aware detections; strongly supports H.
+- `AP_enc` low while spatial coverage high → the premise “encoder has class features” is false; problem is encoder classification/feature quality.
+- `AP_enc` high while `AP_L0` low → the decoder first layer destroys class-aware detections; strongly supports H.
 
-### E2 — Same-query box drift decomposition (tests H directly)
+**中文**
 
-**Goal**: track the same query and measure what the first decoder layer changes.
+**目的**：测 encoder 是否已经具备类别相关的检测能力，而不是仅有空间覆盖。
+
+**实现（纯推理）**：
+- 在 `deim_decoder.py:960` 取 `enc_score_head(memory)`；在 `:967-969` 取 `enc_bbox_head` 参考框。
+- 把 top-k 参考框解码为 `(cx,cy,w,h,θ)`，类别取该 token 的 `enc_score_head` argmax，分数取 sigmoid。
+- 用与 Layer A 相同的 patch 级评测算 `AP50/AP75`。
+- 可选：在 encoder memory token 上做线性分类器（train 集训练，val 评估），测特征可分性；不改检测器权重。
+
+**输出**：`AP_enc(encoder)`、`AP_L0`、`AP_final` 对比。
+
+**判定**：
+- `AP_enc` 低而空间覆盖高 → 前提不成立，问题在 encoder 分类/特征；
+- `AP_enc` 高而 `AP_L0` 低 → decoder 第一层破坏类别检测，强支持 H。
+
+### E2 — Same-query box drift decomposition / 同一 query 的框漂移分解（直接检验 H）
+
+**English**
+
+**Goal**: track the same query and quantify what the first decoder layer changes.
 
 **Implementation**:
-- Reproduce encoder `topk_ind` (as in `dota_encoder_topk.py:117-128`).
+- Reproduce encoder `topk_ind` (`dota_encoder_topk.py:117-128`).
 - For each GT covered by encoder ref index `q`:
-  - encoder box `B_ref(q)` from `enc_bbox_head(topk_memory[q]) + topk_anchors[q]`;
-  - L0 box `B_l0(q)` from `out_bboxes[0][q]`;
-  - final box `B_l5(q)` from `out_bboxes[-1][q]`.
+  - `B_ref(q)` = `enc_bbox_head(topk_memory[q]) + topk_anchors[q]`;
+  - `B_l0(q)` = `out_bboxes[0][q]`;
+  - `B_l5(q)` = `out_bboxes[-1][q]`.
 - Decompose per stage: Δcenter/GT-diag, Δlog(w), Δlog(h), Δθ (mod π), long/short-side flip.
 - Stratify by GT short side (<16, 16–32, ≥32) and class.
-- Report: median/95th percentile drift, fraction of covered GTs whose IoU falls below 0.5, correlation between drift and size.
+- Report median/95th percentile drift, fraction of covered GTs whose IoU falls below 0.5, correlation between drift and size.
 
 **Decision**:
-- If L0 boxes show large center/size/angle drift specifically for small GTs while scores stay high → H (localization) confirmed.
-- If boxes are stable but class scores collapse → score/ranking issue (E4).
-- If encoder reference→L0 identity is not preserved → query identity issue (E5).
+- Large drift of L0 boxes for small GTs with stable scores → H (localization).
+- Boxes stable but class scores collapse → score/ranking issue (E4).
+- Encoder→L0 query identity mismatch → query identity issue (E5).
 
-### E3 — Counterfactual reference intervention (strongest training-free causal test)
+**中文**
+
+**目的**：追踪同一 query，量化第一层到底改了什么。
+
+**实现**：
+- 复现 encoder `topk_ind`（`dota_encoder_topk.py:117-128`）。
+- 对每个被 encoder 参考框覆盖的 GT，取覆盖它的 query `q`：
+  - encoder 框 `B_ref(q)` = `enc_bbox_head(topk_memory[q]) + topk_anchors[q]`；
+  - L0 框 `B_l0(q)` = `out_bboxes[0][q]`；
+  - final 框 `B_l5(q)` = `out_bboxes[-1][q]`。
+- 分解每阶段：中心偏移/GT 对角线、Δlog(w)、Δlog(h)、Δθ（mod π）、长短边翻转。
+- 按 GT 短边（<16、16–32、≥32）和类别分层。
+- 报告：漂移中位数/95 分位；覆盖 GT 中 IoU 掉到 0.5 以下的比例；漂移与尺寸相关性。
+
+**判定**：
+- 小目标 L0 框明显漂移而分数不低 → H（定位）成立；
+- 框稳定但类别分数塌缩 → 分数/排序问题（E4）；
+- encoder→L0 的 query 身份对不上 → query 身份问题（E5）。
+
+### E3 — Counterfactual reference intervention / 反事实参考框干预（最强的无训练因果检验）
+
+**English**
 
 Three controlled variants, all inference-only:
 
-1. **V1 — encoder-only detection**: treat encoder reference boxes + encoder class scores as detections; compute AP (also E1).
-2. **V2 — reference override**: at the input of decoder layer 0, replace `init_ref_points_unact` with the encoder `enc_topk_bbox_unact` (they are already the same in the unmodified model; V2 should first *force* L0 box to equal the encoder ref, then run layers 1–5) or bypass the L0 refinement and feed `B_ref` as `ref_points_initial` into layer 1; compare AP to normal.
+1. **V1 — encoder detection**: encoder reference boxes + encoder class scores as detections; compute AP (also E1).
+2. **V2 — reference override**: force L0 reference boxes to equal encoder refs (or bypass L0 refinement and feed `B_ref` as `ref_points_initial` into layer 1); compare AP.
 3. **V3 — score override**: keep normal L0 boxes but replace L0 query class scores with encoder class scores; compare AP.
 
 **Decision matrix**:
 
-| V1 encoder AP | V2 override AP | V3 score override | Conclusion |
+| V1 encoder AP | V2 override AP | V3 score override AP | Conclusion |
 |---|---|---|---|
 | high | recovers | — | L0 **box refinement** is causal |
 | high | no change | recovers | L0 **score/classification** is causal |
 | high | no change | no change | L0 **query feature/attention** issue |
 | low | — | — | encoder class features insufficient (premise false) |
 
-### E4 — Score collapse check (tests score vs box)
+**中文**
 
-For each GT covered at encoder but lost at L0, compare:
-- encoder max class score at the selected token;
-- L0 same-query class score (before sigmoid or after; report both);
-- ranking of the query within the patch.
-If encoder score is high but L0 score is low → classification/ranking; if both high but box moved → localization.
+三个受控变体，全部纯推理：
 
-### E5 — Query identity verification
+1. **V1 — encoder 检测**：encoder 参考框 + encoder 类别分数作为检测，算 AP（也用于 E1）。
+2. **V2 — 参考框覆盖**：在 decoder L0 输入处，把 `init_ref_points_unact` 强制设为 encoder `enc_topk_bbox_unact`（正常模型二者本就相同；关键是要强制 L0 输出参考框等于 encoder ref，或绕过 L0 refinement，把 `B_ref` 作为 `ref_points_initial` 送入第 1 层），比较 AP。
+3. **V3 — 分数覆盖**：保留正常 L0 框，但把 L0 query 类别分数替换成 encoder 类别分数，比较 AP。
 
-Log `topk_ind` and compare `content[q]`/`enc_topk_bbox_unact[q]` with the decoder input `init_ref_contents[q]`/`init_ref_points_unact[q]`; assert exact correspondence. This closes the residual "same query" assumption.
+**判定矩阵**：
 
-### E6 — Replication
+| V1 encoder AP | V2 覆盖 AP | V3 分数覆盖 AP | 结论 |
+|---|---|---|---|
+| 高 | 恢复 | — | L0 **框 refinement** 因果成立 |
+| 高 | 不变 | 恢复 | L0 **分数/分类** 因果 |
+| 高 | 不变 | 不变 | L0 **query 特征/注意力** 问题 |
+| 低 | — | — | encoder 类别特征不足（前提不成立） |
 
-Repeat E1–E3 on ViT-L/1280 (business model, network-space) or a second DOTA model. If the L0 loss is size-selective there too, the direction generalizes; otherwise it may be ViT-S/1024-specific.
+### E4–E6 / 补充实验
 
-<small>验证实验与主结论直接对应：E1 测 encoder 类别 AP（检验前提）；E2 跟踪同一 query 的 ref→L0→final 框漂移（直接检验定位假设）；E3 三个反事实干预（encoder 检测、覆盖 L0 参考、替换分数）区分框/分数/特征原因；E4 分数塌缩；E5 query 身份；E6 ViT-L/业务复现。决策矩阵明确每种结果对应哪种结论。</small>
+**English**
 
-## 7. What the next phase should do / 下一阶段建议
+- **E4 score collapse**: for encoder-covered but L0-lost GTs, compare encoder class score vs L0 same-query score and query ranking. High encoder but low L0 → classification/ranking; both high but box moved → localization.
+- **E5 query identity**: log `topk_ind`; compare `content[q]` / `enc_topk_bbox_unact[q]` with decoder input `init_ref_contents[q]` / `init_ref_points_unact[q]`; assert exact correspondence.
+- **E6 replication**: repeat E1–E3 on ViT-L/1280 or a second DOTA model. If the L0 loss is size-selective there too, the direction generalizes; otherwise it may be ViT-S/1024-specific.
 
-1. Run **E1 + E2 + E5** first (no training): they determine whether the premise is true and whether the mechanism is box drift.
-2. Run **E3** only after E2 shows box drift; it is the causal test.
-3. If E1 shows low encoder class AP, redirect to encoder feature/classification; if E2 shows score collapse, redirect to classification/ranking.
-4. Only after these, consider architecture changes (P3/P4 resolution, refinement head, etc.); no training experiments before this audit.
+**中文**
 
-<small>建议顺序：先 E1+E2+E5（无训练），判断前提与机制；E2 显示框漂移后再做 E3 因果验证；若 E1 显示 encoder 类别 AP 低则转向 encoder 特征/分类；若 E2 显示分数塌缩则转向分类/排序；之后才考虑结构改动。</small>
+- **E4 分数塌缩**：对 encoder 覆盖但 L0 丢失的 GT，比较 encoder 类别分数与 L0 同一 query 的分数/排名。encoder 高、L0 低 → 分类/排序；两者都高但框移走 → 定位。
+- **E5 query 身份**：记录 `topk_ind`，比较 `content[q]`/`enc_topk_bbox_unact[q]` 与 decoder 输入 `init_ref_contents[q]`/`init_ref_points_unact[q]`，断言完全对应。
+- **E6 复现**：在 ViT-L/1280 或第二个 DOTA 模型上重复 E1–E3。若 L0 损失仍尺寸选择性，方向可推广；否则可能是 ViT-S/1024 特有。
 
-## Appendix: code reference table / 代码引用表
+## 7. Next phase / 下一阶段建议
 
-| Item | File:lines |
+**English**: Run **E1 + E2 + E5** first (no training); then **E3** after E2 shows box drift. If E1 shows low encoder class AP, redirect to encoder feature/classification; if E2 shows score collapse, redirect to classification/ranking. Only after these consider architecture changes (P3/P4 resolution, refinement head, etc.); no training experiments before this audit.
+
+**中文**：先做 **E1 + E2 + E5**（无训练）；E2 显示框漂移后再做 **E3** 因果检验。若 E1 显示 encoder 类别 AP 低，转向 encoder 特征/分类；若 E2 显示分数塌缩，转向分类/排序。之后才考虑结构改动（P3/P4 分辨率、refinement head 等）；当前不做训练实验。
+
+## Appendix: code reference table / 附录：代码引用表
+
+| Item / 项目 | File:lines / 文件:行号 |
 |---|---|
 | Backbone/encoder/decoder pipeline | `engine/deim/deim.py:31-35` |
 | HybridEncoder outputs | `engine/deim/hybrid_encoder.py:478-498` |
