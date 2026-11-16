@@ -15,12 +15,13 @@ from engine.deim.dfine_utils import distance2bbox_obb, weighting_function
 from engine.deim.obb_geometry import xywhr_to_xyxyxyxy
 
 ROOT = Path(os.environ.get("FDR_ROOT", "/mnt/d/cx/thired/deimv2_daod/out/dota_study/fdr_sites"))
-OUT = ROOT / "summary_fdr_sites.json"
+PATTERN = os.environ.get("FDR_PATTERN", "fdr_val_shard*.npz")
+OUT = ROOT / os.environ.get("FDR_OUT", "summary_fdr_sites.json")
 
 
 def load():
     zs = []
-    for p in sorted(ROOT.glob("fdr_val_shard*.npz")):
+    for p in sorted(ROOT.glob(PATTERN)):
         zs.append(np.load(p, allow_pickle=True))
         print("loaded", p.name, "rows", len(zs[-1]["ie"]))
     out = {}
@@ -56,6 +57,20 @@ def decode(ref, dist, S):
     d = torch.tensor(dist, dtype=torch.float32)
     out = distance2bbox_obb(r, d, float(S))
     return out.numpy()
+
+
+def decode_local(ref, dist, S):
+    """Diagnostic local-frame 5D decode; offsets are interpreted in ref local axes."""
+    r = np.asarray(ref, dtype=np.float64); d = np.asarray(dist, dtype=np.float64)
+    w = r[:, 2]; h = r[:, 3]; th = r[:, 4]
+    w_new = w * (1 + (d[:, 0] + d[:, 2]) / S)
+    h_new = h * (1 + (d[:, 1] + d[:, 3]) / S)
+    dx = (d[:, 2] - d[:, 0]) * w / (2 * S)
+    dy = (d[:, 3] - d[:, 1]) * h / (2 * S)
+    cx = r[:, 0] + dx * np.cos(th) - dy * np.sin(th)
+    cy = r[:, 1] + dx * np.sin(th) + dy * np.cos(th)
+    t_new = (th + d[:, 4] / S) % np.pi
+    return np.stack([cx, cy, w_new, h_new, t_new], 1)
 
 
 def oracle_distance(ref, gt, S):
@@ -143,6 +158,30 @@ def summarize(name, z, S):
         "lost_abs_dtheta_oracle_med": float(np.median(np.abs(do[lost, 4]))) if lost.any() else None,
     }
     print("  angle", out["angle"])
+
+    # aspect bins from matched GT
+    aspect = np.maximum(gt_box[:, 2], gt_box[:, 3]) / np.maximum(np.minimum(gt_box[:, 2], gt_box[:, 3]), 1e-9)
+    out["aspect_bins"] = {}
+    for aname, amask in [("<1.5", aspect < 1.5), ("1.5-3", (aspect >= 1.5) & (aspect < 3)),
+                         (">=3", aspect >= 3)]:
+        am = amask & pre
+        out["aspect_bins"][aname] = {
+            "n": int(am.sum()),
+            "lost_rate": float(np.mean(z["il"][am] < 0.5)) if am.any() else None,
+            "median_angle_err": float(np.median(adiff(ref[am, 4], gt_box[am, 4]))) if am.any() else None,
+        }
+
+    # C2: local-frame decoder with predicted distance
+    loc = decode_local(ref, dp, S)
+    loc_c = coverage(loc, gt_q)
+    lc = loc_c >= 0.5
+    out["local_frame"] = {
+        "cov50": float(lc.mean()),
+        "cov50_pre": float(lc[pre].mean()),
+        "cov50_lost": float(lc[lost].mean()) if lost.any() else 0.0,
+        "iou_mean": float(loc_c.mean()),
+    }
+    print("  local_frame", out["local_frame"])
 
     # oracle variants
     variants = {}
@@ -232,7 +271,19 @@ def summarize(name, z, S):
                       "p90": float(np.percentile(sreq_w, 90)), "n": int(len(sreq_w))}
     out["S_req_h"] = {"median": float(np.median(sreq_h)), "p10": float(np.percentile(sreq_h, 10)),
                       "p90": float(np.percentile(sreq_h, 90)), "n": int(len(sreq_h))}
+    out["S_sensitivity"] = {}
+    for Sv in (2.0, 3.0, 4.0, 5.0, 6.0):
+        box = decode(ref, dp, Sv)
+        q = coverage(box, gt_q)
+        c = q >= 0.5
+        out["S_sensitivity"][str(Sv)] = {
+            "cov50": float(c.mean()),
+            "cov50_pre": float(c[pre].mean()),
+            "cov50_lost": float(c[lost].mean()) if lost.any() else 0.0,
+            "iou_mean": float(q.mean()),
+        }
     print("  S_req_w", out["S_req_w"], "S_req_h", out["S_req_h"])
+    print("  S_sensitivity", out["S_sensitivity"])
     print("  oracle range", out["oracle_out_of_range"], "bin unrep", out["oracle_bin_unrepresentable_rows"])
     return out
 

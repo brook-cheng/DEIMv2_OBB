@@ -109,6 +109,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--shard-index", type=int, default=0)
     ap.add_argument("--num-shards", type=int, default=1)
+    ap.add_argument("--min-enc-iou", type=float, default=0.5,
+                    help="save GT rows with encoder IoU >= this threshold")
     args = ap.parse_args()
     if args.num_shards < 1 or not (0 <= args.shard_index < args.num_shards):
         raise SystemExit("invalid shard")
@@ -178,7 +180,7 @@ def main():
                 vals = np.array([poly_iou(enc_q[bi][j], gt["corners"]) for j in cand])
                 q = int(cand[int(np.argmax(vals))])
                 ie = float(vals.max())
-                if ie < 0.5:
+                if ie < args.min_enc_iou:
                     continue
                 ip = poly_iou(pre_q[bi][q], gt["corners"])
                 il = poly_iou(l0_q[bi][q], gt["corners"])
