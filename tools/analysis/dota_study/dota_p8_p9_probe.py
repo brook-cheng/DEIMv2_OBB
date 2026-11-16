@@ -80,6 +80,22 @@ def quads(boxes_phys):
     return xywhr_to_xyxyxyxy(boxes_phys).cpu().numpy()
 
 
+def center_radius(corners):
+    c = corners.mean(axis=0)
+    r = np.linalg.norm(corners - c[None, :], axis=1).max()
+    return c, r
+
+
+def candidate_indices(gt_corners, box_centers, box_radii, nc):
+    """Upper-bound candidate filter: any intersecting convex box is kept."""
+    gc, gr = center_radius(gt_corners)
+    d = np.linalg.norm(box_centers - gc, axis=1)
+    idx = np.where(d <= (gr + box_radii))[0]
+    if idx.size == 0:
+        return np.arange(nc)
+    return idx
+
+
 def mix(pre_box, l0_box, mode):
     """pre/l0 boxes are [5] physical (cx,cy,w,h,theta)."""
     if mode == "pre":
@@ -103,7 +119,11 @@ def main():
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--shard-index", type=int, default=0)
+    ap.add_argument("--num-shards", type=int, default=1)
     args = ap.parse_args()
+    if args.num_shards < 1 or not (0 <= args.shard_index < args.num_shards):
+        raise SystemExit("invalid shard index/num-shards")
     cfg, model = load_model(args.config, args.checkpoint, args.device)
     size_hw = cfg.yaml_cfg["eval_spatial_size"]
     dtrans = model.decoder; inner = dtrans.decoder
@@ -115,8 +135,10 @@ def main():
     files = sorted(p for p in Path(args.img_dir).iterdir() if p.suffix.lower() in IMG_EXTS)
     if args.limit:
         files = files[: args.limit]
+    if args.num_shards > 1:
+        files = [p for i, p in enumerate(files) if i % args.num_shards == args.shard_index]
     rows = []
-    print(f"patches={len(files)}", flush=True)
+    print(f"patches={len(files)} shard={args.shard_index}/{args.num_shards}", flush=True)
     for start in range(0, len(files), args.batch_size):
         chunk = files[start:start + args.batch_size]
         x = torch.stack([preprocess(p, size_hw) for p in chunk]).to(args.device)
@@ -148,26 +170,30 @@ def main():
             fin_s = out_logits[-1].sigmoid().max(-1).values.cpu().numpy()
         for bi, p in enumerate(chunk):
             gts = read_gt(Path(args.gt_dir) / (p.stem + ".txt"))
+            qcent = enc_q[bi].mean(axis=1)
+            qrad = np.linalg.norm(enc_q[bi] - qcent[:, None, :], axis=2).max(axis=1)
             for gt in gts:
                 gc = gt["corners"]
-                ie = np.array([poly_iou(q, gc) for q in enc_q[bi]])
-                q = int(np.argmax(ie))
+                cand = candidate_indices(gc, qcent, qrad, enc_q[bi].shape[0])
+                vals = np.array([poly_iou(enc_q[bi][j], gc) for j in cand])
+                q = int(cand[int(np.argmax(vals))])
+                ie = float(vals.max())
                 ip = poly_iou(pre_q[bi][q], gc); il = poly_iou(l0_q[bi][q], gc); iff = poly_iou(fin_q[bi][q], gc)
-                if ie[q] < 0.5:
-                    continue
                 pre_b = pre_np[bi][q]; l0_b = l0_np[bi][q]
                 gt_diag = np.linalg.norm(gc - gc.mean(0), axis=1).max() * 2
                 theta_pre = pre_b[4]; theta_l0 = l0_b[4]
                 dtheta = abs((theta_l0 - theta_pre + np.pi / 2) % np.pi - np.pi / 2)
-                # counterfactual boxes
+                covered = ie >= 0.5
                 cf = {}
-                for mode in ["pre", "l0", "pre_xywh_l0_angle", "l0_xywh_pre_angle"]:
-                    b = mix(pre_b, l0_b, mode)
-                    qq = xywhr_to_xyxyxyxy(torch.tensor(b[None, :], dtype=torch.float32)).numpy()[0]
-                    cf[mode] = float(poly_iou(qq, gc))
+                if covered:
+                    for mode in ["pre", "l0", "pre_xywh_l0_angle", "l0_xywh_pre_angle"]:
+                        b = mix(pre_b, l0_b, mode)
+                        qq = xywhr_to_xyxyxyxy(torch.tensor(b[None, :], dtype=torch.float32)).numpy()[0]
+                        cf[mode] = float(poly_iou(qq, gc))
                 rows.append({
-                    "cls": gt["cls"], "short": gt["short"], "q": q,
-                    "ie": float(ie[q]), "ip": float(ip), "il": float(il), "if": float(iff),
+                    "patch": p.stem, "cls": gt["cls"], "short": gt["short"], "q": q,
+                    "enc_covered": bool(covered),
+                    "ie": ie, "ip": float(ip), "il": float(il), "if": float(iff),
                     "dc": float(np.linalg.norm(pre_b[:2] - l0_b[:2]) / (gt_diag + 1e-9)),
                     "logw": float(np.log((pre_b[2] + 1e-9) / (l0_b[2] + 1e-9))),
                     "logh": float(np.log((pre_b[3] + 1e-9) / (l0_b[3] + 1e-9))),
@@ -182,7 +208,7 @@ def main():
             print(f"[{done}/{len(files)}] rows={len(rows)}", flush=True)
     h.remove()
     Path(args.out).write_text(json.dumps(rows, ensure_ascii=False))
-    print("wrote", args.out, "rows=", len(rows))
+    print(f"wrote {args.out} rows={len(rows)} shard={args.shard_index}/{args.num_shards}")
 
 
 if __name__ == "__main__":
