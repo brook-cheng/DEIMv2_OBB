@@ -170,6 +170,16 @@ def main():
         "h_lost": float(np.corrcoef(fnorm[lost], pred_modeh[lost] - tgt_modeh[lost])[0, 1]),
     }
 
+    # E4.3 query / pre-box observational condition
+    pre_short = np.minimum(z["pre_box"][:, 2], z["pre_box"][:, 3])
+    pre_aspect = np.maximum(z["pre_box"][:, 2], z["pre_box"][:, 3]) / np.maximum(pre_short, 1e-9)
+    out["query_condition"] = {
+        "corr_pre_short_w_err": float(np.corrcoef(pre_short[pre], pred_modew[pre] - tgt_modew[pre])[0, 1]),
+        "corr_pre_short_h_err": float(np.corrcoef(pre_short[pre], pred_modeh[pre] - tgt_modeh[pre])[0, 1]),
+        "corr_pre_aspect_w_err": float(np.corrcoef(pre_aspect[pre], pred_modew[pre] - tgt_modew[pre])[0, 1]),
+        "corr_pre_aspect_h_err": float(np.corrcoef(pre_aspect[pre], pred_modeh[pre] - tgt_modeh[pre])[0, 1]),
+    }
+
     # gradient of mode_w+mode_h w.r.t. head input
     hgrad = torch.tensor(z["head_in"], dtype=torch.float32, requires_grad=True)
     logits = heads[0](hgrad).reshape(N, 4, 33)
@@ -203,6 +213,27 @@ def main():
                           "dh_lost": float(np.median(abl_mh[lost] - base_mh[lost]))},
         "scale2": {"dw_lost": float(np.median(sc_mw[lost] - base_mw[lost])),
                    "dh_lost": float(np.median(sc_mh[lost] - base_mh[lost]))},
+    }
+
+    # E2.4 controlled readout-direction removal
+    u_w = read_w / (np.linalg.norm(read_w) + 1e-9)
+    u_h = read_h / (np.linalg.norm(read_h) + 1e-9)
+
+    def run_without(u):
+        with torch.no_grad():
+            h = hfeat.clone()
+            pr = (h @ torch.tensor(u, dtype=torch.float32)).unsqueeze(1)
+            h = h - pr * torch.tensor(u, dtype=torch.float32).unsqueeze(0)
+            d = (torch.softmax(heads[0](h).reshape(N, 4, 33), -1) @ proj_t).numpy()
+        return modes_from_4(d)
+
+    nw_mw, nw_mh = run_without(u_w)
+    nh_mw, nh_mh = run_without(u_h)
+    out["readout_ablation"] = {
+        "remove_width_dir": {"dw_lost": float(np.median(nw_mw[lost] - base_mw[lost])),
+                             "dh_lost": float(np.median(nw_mh[lost] - base_mh[lost]))},
+        "remove_height_dir": {"dw_lost": float(np.median(nh_mw[lost] - base_mw[lost])),
+                              "dh_lost": float(np.median(nh_mh[lost] - base_mh[lost]))},
     }
 
     # E2.5 input normalization
