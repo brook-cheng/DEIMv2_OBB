@@ -14,7 +14,8 @@ from torchvision.transforms.functional import normalize
 
 sys.path.insert(0, "/mnt/d/cx/thired/deimv2_daod")
 from engine.core import YAMLConfig  # noqa: E402
-from engine.deim.dfine_utils import weighting_function  # noqa: E402
+from engine.deim.dfine_utils import weighting_function, distance2bbox_obb  # noqa: E402
+from engine.deim.obb_geometry import xywhr_to_xyxyxyxy  # noqa: E402
 
 ROOT = Path("/mnt/d/cx/thired/deimv2_daod/out/dota_study/fdr_components")
 PATTERN = os.environ.get("FDR_COMP_PATTERN", "fdr_comp_val_shard*.npz")
@@ -56,6 +57,20 @@ def target_distance(ref, gt, S=4.0):
     d1 = S / 2 * (hf - 2 * dy / ref[:, 3]); d3 = S / 2 * (hf + 2 * dy / ref[:, 3])
     dth = S * (((gt[:, 4] - ref[:, 4] + np.pi / 2) % np.pi) - np.pi / 2)
     return np.stack([d0, d1, d2, d3, dth], 1)
+
+
+def to_quads(boxes):
+    b = torch.tensor(boxes, dtype=torch.float32).clone()
+    b[:, :2] *= 1024; b[:, 2:4] *= 1024
+    return xywhr_to_xyxyxyxy(b).numpy()
+
+
+def poly_iou(a, b):
+    aa = abs(cv2.contourArea(a)); bb = abs(cv2.contourArea(b))
+    if aa <= 0 or bb <= 0:
+        return 0.0
+    inter, _ = cv2.intersectConvexConvex(a, b)
+    return max(float(inter), 0.0) / (aa + bb - max(float(inter), 0.0) + 1e-9)
 
 
 def load_model():
@@ -131,6 +146,18 @@ def main():
             "w_median": float(np.median(tgt_mode_w := tgt_modew[m & pre])) if (m & pre).any() else None,
             "h_median": float(np.median(tgt_mode_h := tgt_modeh[m & pre])) if (m & pre).any() else None,
         }
+
+    # E3.4 target decode back to GT
+    dec_t = distance2bbox_obb(torch.tensor(ref, dtype=torch.float32),
+                              torch.tensor(tgt, dtype=torch.float32), 4.0).numpy()
+    gtq = to_quads(gt_raw)
+    qd = to_quads(dec_t)
+    tiou = np.array([poly_iou(a, b) for a, b in zip(qd, gtq)])
+    out["target_decode"] = {
+        "iou_mean": float(tiou.mean()),
+        "cov50": float((tiou >= 0.5).mean()),
+        "bad": int((tiou < 0.5).sum()),
+    }
 
     # head swap
     model = load_model()
@@ -248,6 +275,24 @@ def main():
         "h_err_kept": float(np.median(ln_mh[kept] - tgt_modeh[kept])),
     }
 
+    # E2 controlled feature controls: shuffle and random features
+    rng = np.random.default_rng(0)
+    with torch.no_grad():
+        perm = rng.permutation(N)
+        hs = hfeat[perm]
+        sh_d = (torch.softmax(heads[0](hs).reshape(N, 4, 33), -1) @ proj_t).numpy()
+        sh_mw, sh_mh = modes_from_4(sh_d)
+        rand = torch.randn_like(hfeat) * hfeat.std(0, keepdim=True) + hfeat.mean(0, keepdim=True)
+        rd_d = (torch.softmax(heads[0](rand).reshape(N, 4, 33), -1) @ proj_t).numpy()
+        rd_mw, rd_mh = modes_from_4(rd_d)
+    out["feature_controls"] = {
+        "real_lost_med": [float(np.median(pred_modew[lost])), float(np.median(pred_modeh[lost]))],
+        "shuffle_lost_med": [float(np.median(sh_mw[lost])), float(np.median(sh_mh[lost]))],
+        "random_lost_med": [float(np.median(rd_mw[lost])), float(np.median(rd_mh[lost]))],
+        "shuffle_all_mean": [float(sh_mw.mean()), float(sh_mh.mean())],
+        "random_all_mean": [float(rd_mw.mean()), float(rd_mh.mean())],
+    }
+
     # geometry groups
     out["geometry"] = {}
     for name, m in [("<16", short < 16), ("16-32", (short >= 16) & (short < 32)),
@@ -290,6 +335,19 @@ def main():
             "lost_rate": float(np.mean(il[mm] < 0.5)) if mm.any() else None,
             "w_err": float(np.median(pred_modew[mm] - tgt_modew[mm])) if mm.any() else None,
             "h_err": float(np.median(pred_modeh[mm] - tgt_modeh[mm])) if mm.any() else None,
+        }
+
+    # class stratification
+    out["class"] = {}
+    for c in sorted(set(z["cls"])):
+        m = pre & (z["cls"] == c)
+        if m.sum() < 20:
+            continue
+        out["class"][c] = {
+            "n": int(m.sum()),
+            "lost_rate": float(np.mean(il[m] < 0.5)),
+            "w_err": float(np.median(pred_modew[m] - tgt_modew[m])),
+            "h_err": float(np.median(pred_modeh[m] - tgt_modeh[m])),
         }
 
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2))
