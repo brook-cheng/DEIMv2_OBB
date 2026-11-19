@@ -1,0 +1,129 @@
+{
+  "frozen_at": "2026-11-19T18:25:00+08:00",
+  "status": "FROZEN — 在查看任何 val 分析结果之前冻结（方案 v1.3 C03）",
+  "plan": "docs/engineering/20261119_1610_L0_output可视化诊断方案.md (v1.3)",
+  "model": {
+    "checkpoint": "outputs/dota15_sp_ft_rep3/best_stg2.pth",
+    "config": "configs/custom_obb/dota15/sp_ft_rep3.yml",
+    "weights_source": "ema.module",
+    "input_hw": [1024, 1024],
+    "queries": 300,
+    "hidden_dim": 256,
+    "reg_max": 32,
+    "reg_scale": 4.0
+  },
+  "data": {
+    "val_npz": "out/dota_study/fdr_components/fdr_comp_val_shard*.npz",
+    "train_npz": "out/dota_study/fdr_components/fdr_comp_train_shard*.npz",
+    "val_images": "/mnt/d/project_data/public/DOTA-V1.5/split/val_1024/images",
+    "val_labels": "/mnt/d/project_data/public/DOTA-V1.5/split/val_1024/labelTxt",
+    "note": "val/train 核心张量复用 2026-11-16 采集的 fdr_comp_* NPZ（同一 checkpoint、同一 query 协议）；V4 attention 内部量为新采集"
+  },
+  "protocol": {
+    "query": "q(g) = argmax_q quad-IoU(encoder_box[q], GT[g])；采集时用中心半径候选预筛（对 ie>=0.5 的行与全 300 query argmax 数学等价，见报告推导）",
+    "C_enc": "ie >= 0.5",
+    "pre_covered": "ie >= 0.5 且 ip >= 0.5",
+    "lost": "pre_covered 且 il < 0.5",
+    "kept": "pre_covered 且 il >= 0.5",
+    "target_semantics_default": "diagnostic",
+    "match_rule": "OBB 等价表示匹配（方案 1.6.2）：角度周期 pi，选 (w,h,θ) 或 (h,w,θ+π/2) 中 |wrap(θ_gt-θ_pre)| 更小者；仅用于 diagnostic target",
+    "reg_scale": 4.0,
+    "iou": "cv2.intersectConvexConvex 像素四边形 IoU",
+    "cluster_unit": "原始图像 ID = patch 名前 5 字符 (P####)"
+  },
+  "v1": {
+    "error": "pred_mode - diagnostic_target_mode，pred 来自 NPZ distance[:4]（d0+d2, d1+d3）",
+    "short_bins_px": [0, 16, 32, 48, 64, 1e9],
+    "aspect_bins": [1.0, 1.5, 2.0, 3.0, 4.0, 1e9],
+    "min_bin_n": 20,
+    "note": "分箱边界在冻结时选定，不在 val 上调整"
+  },
+  "v2": {
+    "feature": "head_in (256)，train 均值/方差标准化",
+    "targets": ["mode_w", "mode_h"],
+    "target_def": "diagnostic：S*(GT_matched/pre - 1)，S=4，逐维独立拟合",
+    "model": "sklearn Ridge（线性）",
+    "alpha_grid": [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0],
+    "cv_folds": 5,
+    "cv_group": "原始图像 ID (patch[:5])",
+    "cv_metric": "MAE（按维选 alpha）",
+    "baselines": {
+      "selection_pool": ["median", "mean", "pre_geom_ridge"],
+      "controls": ["shuffle_feature", "random_feature"],
+      "note": "最佳平凡参照 = selection_pool 中 train MAE 最低者；shuffle/random 仅作为对照报告，不参与最佳参照选择"
+    },
+    "pre_geom_features": ["pre_w_norm", "pre_h_norm", "pre_theta"],
+    "primary_metric": "val MAE（逐维）",
+    "rel_improvement_threshold": 0.20,
+    "success_rule": "rel_improvement >= 0.20 且 mean(Δ) 的 95% cluster bootstrap CI 上界 < 0 且无单一类别贡献 > 60% 的配对 Δ 负质量",
+    "target_near_constant_iqr": 0.2,
+    "ci_statistic": "mean_delta（不用 median Δ 代替，C03）",
+    "bootstrap": {"n_iter": 2000, "unit": "原始图像 ID", "seed": 20261119, "ci": 0.95},
+    "fit_split": "train",
+    "eval_split": "val"
+  },
+  "v3": {
+    "rows": "val pre-covered 全体；lost/kept 分别报告",
+    "directions": {
+      "lost_minus_kept_mean": "mean(head_in[lost_train]) - mean(head_in[kept_train])，单位化",
+      "to_kept_mean": "每行指向 kept_train 组均值的向量，逐行单位化",
+      "pca1": "train head_in（标准化）第一主成分，符号取最大绝对分量>0",
+      "readout_w": "head0 末层权重：W[d0 行].bin均值 + W[d2 行].bin均值，单位化（宽度 mode 读出方向）",
+      "readout_h": "head0 末层权重：W[d1 行].bin均值 + W[d3 行].bin均值，单位化（高度 mode 读出方向）"
+    },
+    "directions_note": "readout_w/readout_h 于 2026-11-19T19:40+08:00 在看 val 结果前补充冻结（机制方向：特征到 mode 的读出通道）",
+    "t_grid": [-4, -2, -1, 0, 1, 2, 4],
+    "t_unit": "t × σ，σ = train head_in 逐维 std 的中位数（t 为特征 std 单位）",
+    "decode": "协议 A：head0 输出 → softmax@project → distance；角度沿用原 deta_theta；decode 基准 = 原始 pre box",
+    "note": "只做固定 target 响应诊断；不执行 donor 端点解释（R02 已移出本轮）"
+  },
+  "v4": {
+    "collect_split": "val（5297 图全量）",
+    "capture": {
+      "attn_ref": "sigmoid(init_refs[..., :4])，L0 cross-attn 前的 4D reference",
+      "sampling_locations": "4D 分支公式：ref[:2] + offsets * num_points_scale * ref[2:4] * offset_scale",
+      "attention_weights": "softmax(attention_weights linear 输出)，[H, L*P]"
+    },
+    "metrics": {
+      "ref_center_dist_norm": "‖ref_center - gt_center‖ / gt_short（像素）",
+      "ref_inside": "ref 中心点是否在 GT 四边形内（pointPolygonTest）",
+      "sample_inside_ratio": "采样点落在 GT 内的比例（pooled + per head/level）",
+      "attn_mass_inside": "GT 内采样点的 attention 权重和（pooled + per head/level）",
+      "attn_entropy": "-Σ w log w（pooled + per head）"
+    },
+    "min_group_n": 20,
+    "note": "只做观察性描述与 lost/kept 关联；不做阶段归因（R03）"
+  },
+  "v5": {
+    "protocol": "A：固定原始 pre box、target、角度、decode 基准；只修改 head_input",
+    "rows": "val pre-covered 全体；分母固定为原始 lost/kept/pre-covered，不重选样本",
+    "interventions": [
+      {
+        "id": "I1_readout_shift",
+        "desc": "沿 head0 末层宽度/高度 readout 方向平移特征，幅度在 train 上拟合为抵消 train lost 组中位 mode 误差（frozen）"
+      },
+      {
+        "id": "I2_l2_normalize",
+        "desc": "L2 归一化 head_in 到 train pre-covered 中位范数（frozen）"
+      },
+      {
+        "id": "I3_top16_zero",
+        "desc": "置零 |∂(mode_w+mode_h)/∂h| 最大的 16 个通道（通道集合在 train 上选定，frozen）"
+      }
+    ],
+    "decode": "head0(h') → softmax@project → dist4；dist5 = [dist4, 原 deta_theta]；box = distance2bbox_obb(pre_phys, dist5, 4.0)",
+    "fallback": "GT 条件化 oracle 参照：lost 行用 original pre，kept 行用 original L0（C02：不是部署策略）",
+    "thresholds": {
+      "delta_gain_pp": 1.0,
+      "delta_keep_pp": 1.0,
+      "kept_ci_lower_pp": -2.0,
+      "quality_branch": "coverage@0.75",
+      "delta_quality_pp": 1.0
+    },
+    "admission": "方案 6.5 四步顺序；第三步未通过 = '未证明优于 fallback'（不写等价）；纯 fallback 差值为 0 不能通过第三步",
+    "bootstrap": {"n_iter": 2000, "unit": "原始图像 ID", "seed": 20261119, "ci": 0.95}
+  },
+  "c01_fgl_check": {
+    "fgl_target": "复现训练口径：GT 不做等价匹配（raw 表示），bbox2distance_obb 语义；与 diagnostic target 分别报告，差异作为诊断事实"
+  }
+}
