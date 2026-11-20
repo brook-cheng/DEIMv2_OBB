@@ -175,9 +175,11 @@ def main():
     diff_enc_diag_w = np.abs(mode_w_enc - tw_diag)
     diff_enc_diag_h = np.abs(mode_h_enc - th_diag)
     layer_c = {
-        "definition": "ACTUAL training target: engine.deim.dfine_utils.bbox2distance_obb("
-                      "pre_box, dataset_rep_GT, reg_max=32, reg_scale=4.0, up=[0.5], "
-                      "obbox_rep_dim=5) + translate_gt; matches engine/deim/deim_criterion.py",
+        "definition": "training encoding function on the selected encoder-best diagnostic pairing: "
+                      "engine.deim.dfine_utils.bbox2distance_obb(pre_box, dataset_rep_GT, "
+                      "reg_max=32, reg_scale=4.0, up=[0.5], obbox_rep_dim=5) + translate_gt; "
+                      "same function/parameters as engine/deim/deim_criterion.py, but NOT the "
+                      "criterion matcher (indices_go) target distribution",
         "call_path": {
             "criterion": "engine/deim/deim_criterion.py: bbox2distance_obb(ref_points, target_boxes, "
                          "self.reg_max, outputs['reg_scale'], outputs['up'], obbox_rep_dim=self.obbox_rep_dim)",
@@ -279,16 +281,17 @@ def main():
             "Layer B/C/D are reported separately; differences are diagnostic facts, not proof "
             "of a training-target defect.",
             "No layer was mixed into a single summary number.",
-            "Layer C uses the NPZ pre_box as the reference points, as required by the correction "
-            "spec. The real training path uses outputs['ref_points'] in "
-            "engine/deim/deim_criterion.py:loss_local (line 412) and reuses that buffer across the "
-            "layers of one forward; exact per-layer equivalence between ref_points and the L0 "
-            "pre_box is NOT established in this round and remains a caveat.",
-            "Separate potential training-path caveat, NOT resolved here and NOT used as a "
-            "conclusion: the criterion feeds ref_points/target boxes whose angle representation "
-            "(shifted-norm vs physical radians) may not match bbox2distance_obb's expectation "
-            "(see engine/deim/deim_criterion.py:424-448 and the theta handling in "
-            "engine/data/transforms/obb_transforms.py). This needs a dedicated follow-up check.",
+            "SCOPE LIMIT (re-review 20261120_1531 section 2.2): Layer C checks the TRAINING "
+            "ENCODING FUNCTION (bbox2distance_obb/translate_gt/bin mapping) on the encoder-best "
+            "query pairing selected here. The real criterion builds matcher indices (indices_go) "
+            "per forward and caches the FGL target on those pairs; this round does NOT prove the "
+            "two pairings are identical, so the Layer C values must NOT be presented as the "
+            "criterion's actual training-target distribution.",
+            "CLOSED caveat (re-review 20261120_1531 section 2.1): the earlier worry that a "
+            "shifted-normalized angle could reach bbox2distance_obb is ruled out by static code -- "
+            "the decoder outer layer converts shifted-normalized angles to physical radians before "
+            "writing out_refs, the dataset keeps physical angles, and pre_box/ref_points correspond "
+            "on the same query. No angle-representation caveat remains open.",
         ],
     }
     save_json(out, "c01_target_layers.json")

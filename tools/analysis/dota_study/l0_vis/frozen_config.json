@@ -139,6 +139,7 @@
     "analysis_entry": "bash tools/analysis/dota_study/l0_vis/run_all_analysis.sh (strict mode; regenerates every final JSON and runs verify_attn_weights.py + verify_closure.py)",
     "verify_closure_20261120": "49/49 PASS (V5 A1/A2/A3/A4/A5, V3 A6, V4 A7, C01 A8, schema A9)",
     "double_run_check_20261120": "two consecutive full-chain runs produced byte-identical JSON for all final metrics/verification files (wall-clock runtime field removed from v5_metrics.json) and array-identical v5_iou.npz; v2_deltas.npz is the audit input for V2 point estimates",
+    "review_20261120_1531": "re-review: V5 correction result PASSED; C01 conditionally accepted -- Layer C is a function-level check on the encoder-best diagnostic pairing only, NOT the criterion matcher (indices_go) target distribution; angle-representation caveat closed by static code; report wording narrowed, no re-run required",
     "removed_supplement_script": "tools/analysis/dota_study/l0_vis/v_extra.py (content moved into v1_geometry/v2_probe/v5_intervention/c01_target_fidelity); out/ patch scripts are no longer part of any result chain",
     "note": "冻结先后以文件内容标识与采集日志为准；本审核不据此认定使用 val 调参。"
   },
