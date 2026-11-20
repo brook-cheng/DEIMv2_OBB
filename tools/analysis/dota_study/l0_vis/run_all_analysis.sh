@@ -11,7 +11,7 @@ conda activate deimv2
 cd /mnt/d/cx/thired/deimv2_daod
 D=tools/analysis/dota_study/l0_vis
 echo "=== analysis chain start $(date) ==="
-for s in v1_geometry v2_probe v3_response v4_attention v5_intervention c01_target_fidelity small_object_link_report; do
+for s in v1_geometry v2_probe v3_response v4_attention v5_intervention c01_target_fidelity small_object_link_report plan_question_answers; do
   echo "--- ${s} $(date) ---"
   python "$D/${s}.py"
 done
