@@ -1,6 +1,7 @@
 {
   "frozen_at": "2026-11-19T18:25:00+08:00",
-  "status": "FROZEN — 在查看任何 val 分析结果之前冻结（方案 v1.3 C03）",
+  "status": "FROZEN — 在查看任何 val 分析结果之前冻结（方案 v1.3 C03）；2026-11-20 仅做元数据/单位纠错（见 corrections），未改任何阈值、分箱、判定口径或干预定义",
+  "revision": "2026-11-20 correction round after review docs/reviews/20261120_0929_L0_output可视化诊断编码与测试审核结果.md (I01-I08)",
   "plan": "docs/engineering/20261119_1610_L0_output可视化诊断方案.md (v1.3)",
   "model": {
     "checkpoint": "outputs/dota15_sp_ft_rep3/best_stg2.pth",
@@ -10,14 +11,16 @@
     "queries": 300,
     "hidden_dim": 256,
     "reg_max": 32,
-    "reg_scale": 4.0
+    "reg_scale": 4.0,
+    "note": "诊断轮只做推理、不更新任何权重。历史训练配置中 DINOv3STAsResAtten.finetune=True（backbone 参与过训练），与'本轮冻结诊断不更新权重'是两件事，报告措辞以此为准（review §3）。"
   },
   "data": {
-    "val_npz": "out/dota_study/fdr_components/fdr_comp_val_shard*.npz",
+    "val_npz": "out/dota_study/l0_vis/l0_vis_val_full.npz（统一 val 采集；2026-11-19 19:26-19:48，bs=4）",
+    "val_npz_legacy_unused": "out/dota_study/fdr_components/fdr_comp_val_shard*.npz（旧分片；本轮 V1-V5 val 不使用，仅 train 分片用于拟合）",
     "train_npz": "out/dota_study/fdr_components/fdr_comp_train_shard*.npz",
     "val_images": "/mnt/d/project_data/public/DOTA-V1.5/split/val_1024/images",
     "val_labels": "/mnt/d/project_data/public/DOTA-V1.5/split/val_1024/labelTxt",
-    "note": "val/train 核心张量复用 2026-11-16 采集的 fdr_comp_* NPZ（同一 checkpoint、同一 query 协议）；V4 attention 内部量为新采集"
+    "note": "val 全部指标基于统一 val NPZ（单次 realization）；train 核心张量复用 2026-11-16 采集的 fdr_comp_train_* 分片（同一 checkpoint、同一 query 协议）；V4 attention 内部量为新采集。"
   },
   "protocol": {
     "query": "q(g) = argmax_q quad-IoU(encoder_box[q], GT[g])；采集时用中心半径候选预筛（对 ie>=0.5 的行与全 300 query argmax 数学等价，见报告推导）",
@@ -124,6 +127,37 @@
     "bootstrap": {"n_iter": 2000, "unit": "原始图像 ID", "seed": 20261119, "ci": 0.95}
   },
   "c01_fgl_check": {
-    "fgl_target": "复现训练口径：GT 不做等价匹配（raw 表示），bbox2distance_obb 语义；与 diagnostic target 分别报告，差异作为诊断事实"
-  }
+    "fgl_target": "复现训练口径：GT 不做等价匹配（raw 表示），bbox2distance_obb 语义；与 diagnostic target 分别报告，差异作为诊断事实",
+    "correction_20261120": "C01 改为分层核查（collect 连续反解 / dataset 标注转换 / bbox2distance_obb+translate_gt 实际编码 / 表示匹配影响），见 tools/analysis/dota_study/l0_vis/c01_target_fidelity.py 与 c01_target_layers.json；不混算层级。"
+  },
+  "provenance": {
+    "collection_commit": "05a792fdc8b6237d4486464f2a8bdcf636550eb7",
+    "collect_script_blob_at_run": "tools/analysis/dota_study/l0_vis/collect_attn.py @ 05a792f",
+    "val_image_order": "sorted filenames in val_1024/images (Path.iterdir -> sorted), batch_size=4, no shuffling; forward conditioned on that batch composition",
+    "checkpoint_sha256": "eb04404eb4aff4b2531fa7a9d4ae31d2e49e861f8c98aa3242266c81a0093649",
+    "val_npz_sha256_20261120_review": "0f629c460c79479b59bad5c28ec174c9811be29b0c69f4acb3c1c1b29e002930",
+    "analysis_entry": "bash tools/analysis/dota_study/l0_vis/run_all_analysis.sh (strict mode; regenerates every final JSON and runs verify_attn_weights.py + verify_closure.py)",
+    "verify_closure_20261120": "49/49 PASS (V5 A1/A2/A3/A4/A5, V3 A6, V4 A7, C01 A8, schema A9)",
+    "double_run_check_20261120": "two consecutive full-chain runs produced byte-identical JSON for all final metrics/verification files (wall-clock runtime field removed from v5_metrics.json) and array-identical v5_iou.npz; v2_deltas.npz is the audit input for V2 point estimates",
+    "removed_supplement_script": "tools/analysis/dota_study/l0_vis/v_extra.py (content moved into v1_geometry/v2_probe/v5_intervention/c01_target_fidelity); out/ patch scripts are no longer part of any result chain",
+    "note": "冻结先后以文件内容标识与采集日志为准；本审核不据此认定使用 val 调参。"
+  },
+  "corrections": [
+    {
+      "at": "2026-11-20T10:50:00+08:00",
+      "basis": "docs/reviews/20261120_0929_L0_output可视化诊断编码与测试审核结果.md",
+      "kind": "metadata_and_unit_correction (no threshold / bin / protocol change)",
+      "items": [
+        "I01: 所有 V5 coverage/IoU 统一用原始 GT 四边形（gt_corners）；禁止 gt_box 矩形重建 IoU；保存 row_idx 与 baseline_restore 证据。",
+        "I02: I1 幅度单位纠错（sensitivity 为 mode/原始特征长度；a_sigma=a_raw/sigma；10σ 封顶在 σ 单位）；主拟合集合按冻结口径为 train lost 中位误差，先前误用 train pre-covered 记录为偏差；pre-covered 变体与未截断变体标注 post-hoc，不参与准入。",
+        "I03: kept CI 守卫统一 pp 尺度比较（ci_lo_pp > -2.0）。",
+        "I04: cluster bootstrap 点估计 = 原样本 mean(delta)，与 seed/n_iter 无关；CI 结构保留。",
+        "I05: C01 分层（A 连续反解 / B 标注转换 / C 实际 bin 编码 / D 表示匹配影响）。",
+        "I06: V3 归一化敏感度按 sigma 换算；补逐行响应分位数；readout 方向仅作预设方向。",
+        "I07: V5 step4 与 per-group 明细进入版本化脚本；run_all_analysis.sh 为唯一复现入口；移除 v_extra.py 与手工 patch 依赖。",
+        "I08: 报告措辞按证据降级（V1/V2/V4/C01/V5），不写无差别、无分离、数量级等超出证据的断言。",
+        "§3: V2 CV 标准化改为折内拟合；success 纳入 near-constant；V4 per-level 限定 pre-covered、per-head mass 给两种定义；V1 标签/统计名修正；撤回 train 63% 覆盖断言；修正 backbone 措辞；run_attn_val.sh 加 pipefail；新增带断言的 verify_attn_weights.py。"
+      ]
+    }
+  ]
 }

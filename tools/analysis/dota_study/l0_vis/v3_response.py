@@ -1,16 +1,24 @@
 """V3: fixed-target feature perturbation response of the L0 box head
-(plan v1.3 section 4). Protocol A: only head_input is perturbed; the pre box,
-angle offset, and decode basis stay fixed.
+(plan v1.3 section 4; corrected per review 20261120_0929 I06).
 
-h(t) = h + t*sigma*u, u unit-norm, t in {-4,-2,-1,0,1,2,4},
+Protocol A: only head_input is perturbed; the pre box, angle offset, and decode
+basis stay fixed.  h(t) = h + t*sigma*u, u unit-norm, t in {-4,-2,-1,0,1,2,4},
 sigma = median per-dim std of train head_in (frozen).
 
-Directions (frozen on train / head weights):
+Directions (preset, frozen on train / head weights):
   lost_minus_kept_mean, to_kept_mean (per row), pca1, readout_w, readout_h
+  NOTE: readout_w/readout_h are PRESET input-space directions built from the
+  mean bin weights of the head0 last layer; they are not claimed to be the
+  head's "true mode readout direction" (review 20261120_0929 I06).
 
-For each direction and t, run head0 -> dist4 -> (mode_w, mode_h), report
-delta_pred_mode, normalized sensitivity, slope jumps / saturation.
-Observational only (R02: no donor-endpoint interpretation).
+Review corrections:
+  * the sensitivity is reported in BOTH units: per t unit (sigma) and per raw
+    feature-length unit (slope_per_raw_unit = slope_per_t / sigma);
+  * per-row response ranges are recorded for every direction/t/dimension:
+    mean_signed, median_abs, p95_abs, p99_abs, max_abs, frac(|d|>0.05), frac(|d|>0.1),
+    plus lost/kept signed means -- the aggregate signed mean alone is not evidence
+    for a per-sample upper bound;
+  * the observation is descriptive only (no head-error attribution, R02).
 
 Outputs: v3_metrics.json, v3_response_curves.png, v3_response_lost_kept.png
 """
@@ -27,16 +35,33 @@ from common import (  # noqa: E402
     save_json, OUT_DIR,
 )
 
+DEVICE = "cuda:0"
+
 
 def unit(v):
     n = np.linalg.norm(v)
     return v / n if n > 1e-12 else v
 
 
+def row_stats(mode_delta: np.ndarray, lost_m: np.ndarray, kept_m: np.ndarray) -> dict:
+    a = np.abs(mode_delta)
+    return {
+        "mean_signed": float(mode_delta.mean()),
+        "median_signed": float(np.median(mode_delta)),
+        "median_abs": float(np.median(a)),
+        "p95_abs": float(np.percentile(a, 95)),
+        "p99_abs": float(np.percentile(a, 99)),
+        "max_abs": float(a.max()),
+        "frac_abs_gt_0.05": float((a > 0.05).mean()),
+        "frac_abs_gt_0.1": float((a > 0.1).mean()),
+        "lost_mean_signed": float(mode_delta[lost_m].mean()) if lost_m.any() else None,
+        "kept_mean_signed": float(mode_delta[kept_m].mean()) if kept_m.any() else None,
+    }
+
+
 def main():
     cfg = load_frozen_config()
-    v3c = cfg["v3"]
-    t_grid = np.array(v3c["t_grid"], dtype=float)
+    t_grid = np.array(cfg["v3"]["t_grid"], dtype=float)
 
     tr = load_train()
     va = load_val_unified()
@@ -44,25 +69,18 @@ def main():
 
     mva = vas["pre"]
     h = va["head_in"][mva].astype(np.float32)
-    pre = va["pre_box"][mva]
-    gt = va["gt_box"][mva]
-    il = va["il"][mva]
-    ip = va["ip"][mva]
     lost_m = vas["lost"][np.where(mva)[0]]
     kept_m = vas["kept"][np.where(mva)[0]]
     N = len(h)
     print(f"val pre-covered rows: {N} (lost {int(lost_m.sum())}, kept {int(kept_m.sum())})")
 
-    # sigma from train
     sigma = float(np.median(np.std(tr["head_in"], axis=0)))
-    print(f"sigma (median per-dim std, train) = {sigma:.4f}")
+    print(f"sigma (median per-dim std, train) = {sigma:.6f}")
 
-    # ---- directions from train ----
+    # ---- preset directions from train / head weights ----
     htr = tr["head_in"]
-    mtr_lost = trs["lost"]
-    mtr_kept = trs["kept"]
-    mean_lost = htr[mtr_lost].mean(0)
-    mean_kept = htr[mtr_kept].mean(0)
+    mean_lost = htr[trs["lost"]].mean(0)
+    mean_kept = htr[trs["kept"]].mean(0)
     u_lmk = unit(mean_lost - mean_kept)
 
     mu, sd = htr.mean(0), htr.std(0)
@@ -74,12 +92,10 @@ def main():
     if pca1[np.argmax(np.abs(pca1))] < 0:
         pca1 = -pca1
 
-    # readout directions from head0 last layer
-    head0, project, reg_scale = load_model_heads(device="cuda:0")
-    W = head0.layers[-1].weight.detach().cpu().numpy()  # [132, 256]
-    W = W.reshape(4, 33, 256)
-    u_rw = unit((W[0].mean(0) + W[2].mean(0)))
-    u_rh = unit((W[1].mean(0) + W[3].mean(0)))
+    head0, project, reg_scale = load_model_heads(device=DEVICE)
+    W = head0.layers[-1].weight.detach().cpu().numpy().reshape(4, 33, 256)
+    u_rw = unit(W[0].mean(0) + W[2].mean(0))
+    u_rh = unit(W[1].mean(0) + W[3].mean(0))
 
     directions = {
         "lost_minus_kept_mean": ("global", u_lmk),
@@ -89,20 +105,26 @@ def main():
         "readout_h": ("global", u_rh),
     }
 
-    # ---- head0 forward helper (GPU) ----
     def head_modes(h_rows):
-        x = torch.tensor(h_rows, dtype=torch.float32, device="cuda:0")
+        x = torch.tensor(h_rows, dtype=torch.float32, device=DEVICE)
         with torch.no_grad():
             logits = head0(x).reshape(-1, 4, 33)
-            probs = torch.softmax(logits, dim=-1)
-            dist4 = (probs @ project)
+            dist4 = torch.softmax(logits, dim=-1) @ project
         d4 = dist4.cpu().numpy()
-        return d4[:, 0] + d4[:, 2], d4[:, 1] + d4[:, 3]  # mode_w, mode_h
+        return d4[:, 0] + d4[:, 2], d4[:, 1] + d4[:, 3]
 
-    # baseline modes at t=0 (once)
     mw0, mh0 = head_modes(h)
 
-    results = {"sigma": sigma, "n_rows": N, "t_grid": t_grid.tolist(), "directions": {}}
+    results = {
+        "sigma": sigma,
+        "sigma_units": "feature-std units (t); slope_per_raw_unit = slope_per_t / sigma",
+        "n_rows": N,
+        "t_grid": t_grid.tolist(),
+        "directions": {},
+        "direction_note": ("readout_w/readout_h are PRESET input-space directions built from the "
+                           "mean bin weights of the head0 last layer; they are not evidence about "
+                           "the head's true mode readout channel (review 20261120_0929 I06)."),
+    }
     curves = {}
     for name, (kind, u) in directions.items():
         per_t = {}
@@ -117,6 +139,7 @@ def main():
             mw, mh = head_modes(ht)
             per_t[int(t)] = {"mw": mw, "mh": mh}
         results["directions"][name] = {
+            "kind": kind,
             "t_summary": {
                 str(int(t)): {
                     "mw_mean": float(per_t[int(t)]["mw"].mean()),
@@ -127,32 +150,42 @@ def main():
             },
         }
         curves[name] = per_t
-        dw0 = per_t[1]["mw"] - mw0
-        dh0 = per_t[1]["mh"] - mh0
-        print(f"  {name}: at t=+1  d_mode_w={float(dw0.mean()):+.4f} "
-              f"d_mode_h={float(dh0.mean()):+.4f}")
+        print(f"  {name}: at t=+1  d_mode_w={float((per_t[1]['mw'] - mw0).mean()):+.4f} "
+              f"d_mode_h={float((per_t[1]['mh'] - mh0).mean()):+.4f}")
 
-    # ---- sensitivity / slope / jump analysis ----
+    # ---- sensitivity (per t / per raw feature length) and per-row ranges ----
     ts = t_grid
-    sens = {}
     for name in directions:
         per_t = curves[name]
         mw = np.array([per_t[int(t)]["mw"] for t in ts])   # [T, N]
-        mh = np.array([per_t[int(t)]["mh"] for t in ts])   # [T, N]
-        # slopes between consecutive t steps (per row), then aggregate
-        def slope_stats(arr):
+        mh = np.array([per_t[int(t)]["mh"] for t in ts])
+        d_w = mw - mw0[None, :]
+        d_h = mh - mh0[None, :]
+        sens = {}
+        for mode, arr in (("mode_w", mw), ("mode_h", mh)):
             dt = np.diff(ts)
-            dm = np.diff(arr, axis=0) / dt[:, None]        # [T-1, N]
-            med = float(np.median(np.abs(dm)))
-            jumps = float((np.abs(dm) > 3 * med).mean())
-            return {"median_abs_slope": med, "frac_jump_gt3x": jumps}
-        sens[name] = {
-            "mode_w": {"d_at_t1": float(mw[ts == 1].mean() - mw0.mean()),
-                       "slopes": slope_stats(mw)},
-            "mode_h": {"d_at_t1": float(mh[ts == 1].mean() - mh0.mean()),
-                       "slopes": slope_stats(mh)},
-        }
-        results["directions"][name]["sensitivity"] = sens[name]
+            dm = np.diff(arr, axis=0) / dt[:, None]        # per t unit, [T-1,N]
+            med_per_t = float(np.median(np.abs(dm)))
+            sens[mode] = {
+                "d_at_t1": float(arr[ts == 1].mean() - arr[ts == 0].mean()),
+                "d_at_t2": float(arr[ts == 2].mean() - arr[ts == 0].mean()),
+                "d_at_t4": float(arr[ts == 4].mean() - arr[ts == 0].mean()),
+                "slopes": {
+                    "median_abs_slope_per_t": med_per_t,
+                    "median_abs_slope_per_raw_unit": med_per_t / sigma,
+                    "slope_unit": "mode distance units per t (sigma) or per raw feature-length unit",
+                    "frac_jump_gt3x": float((np.abs(dm) > 3 * med_per_t).mean()),
+                },
+                "per_row": {
+                    str(int(t)): row_stats(
+                        (d_w if mode == "mode_w" else d_h)[i], lost_m, kept_m)
+                    for i, t in enumerate(ts)
+                },
+                "per_row_note": ("per_row[t] describes the cross-row distribution of the per-row "
+                                 "response delta at that t; mean_signed is the aggregate signed "
+                                 "mean, max_abs/p99_abs describe the per-sample range"),
+            }
+        results["directions"][name]["sensitivity"] = sens
 
     save_json(results, "v3_metrics.json")
 
@@ -165,8 +198,7 @@ def main():
         for name in directions:
             per_t = curves[name]
             if mode == "d_mode_w":
-                ys = [per_t[int(t)]["mw"] - mw0 for t in ts]
-                ys = np.array([y.mean() for y in ys])
+                ys = np.array([(per_t[int(t)]["mw"] - mw0).mean() for t in ts])
             else:
                 ys = np.array([per_t[int(t)][key].mean() for t in ts])
             ax.plot(ts, ys, marker="o", ms=4, label=name)
@@ -175,7 +207,7 @@ def main():
             ax.set_ylabel("mean(d mode_w)")
         else:
             ax.set_ylabel(f"mean({mode})")
-        ax.set_xlabel("t (feature-std units)")
+        ax.set_xlabel("t (feature-std units; displacement = t*sigma)")
         ax.set_title(f"V3  {mode} response to perturbation")
         ax.legend(fontsize=8)
         ax.grid(alpha=0.3)
@@ -183,7 +215,6 @@ def main():
     fig.savefig(OUT_DIR / "v3_response_curves.png", dpi=150)
     plt.close(fig)
 
-    # lost vs kept response for readout_w / readout_h
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     for ax, (name, color) in zip(axes, (("readout_w", "tab:blue"), ("readout_h", "tab:red"))):
         per_t = curves[name]
@@ -191,13 +222,13 @@ def main():
         base0 = mw0 if key == "mw" else mh0
         for gname, gmask in (("lost", lost_m), ("kept", kept_m)):
             base = float(base0[gmask].mean())
-            ys = [float(np.mean(np.asarray(per_t[int(t)][key])[gmask]) - base) for t in ts]
+            ys = [float(np.asarray(per_t[int(t)][key])[gmask].mean() - base) for t in ts]
             ax.plot(ts, ys, marker="o", ms=4, label=gname,
                     color="tab:red" if gname == "lost" else "tab:green")
         ax.axhline(0, color="k", ls="--", lw=0.8)
         ax.set_xlabel("t (feature-std units)")
         ax.set_ylabel(f"mean(d mode_{'w' if name == 'readout_w' else 'h'})")
-        ax.set_title(f"V3  {name} response, lost vs kept")
+        ax.set_title(f"V3  preset direction {name}, lost vs kept (descriptive)")
         ax.legend()
         ax.grid(alpha=0.3)
     fig.tight_layout()

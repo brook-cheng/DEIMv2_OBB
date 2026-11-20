@@ -144,6 +144,21 @@ def to_quads(box_phys: np.ndarray) -> np.ndarray:
     return xywhr_to_xyxyxyxy(b).numpy()
 
 
+def iou_boxes_vs_quads(box_norm: np.ndarray, gt_corners_px: np.ndarray) -> np.ndarray:
+    """IoU of normalized (cx,cy,w,h,theta) boxes against the ORIGINAL GT quads.
+
+    Single geometry gate for all V5 coverage numbers (review 20261120_0929 I01):
+    the GT geometry is the dataset quad (``gt_corners``, pixels), never a
+    rectangle rebuilt from ``gt_box``.
+    """
+    q = to_quads(np.asarray(box_norm, dtype=np.float32))
+    gt = np.asarray(gt_corners_px, dtype=np.float32).reshape(-1, 4, 2)
+    out = np.empty(len(q), dtype=np.float64)
+    for i in range(len(q)):
+        out[i] = poly_iou(q[i], gt[i])
+    return out
+
+
 def poly_iou(a: np.ndarray, b: np.ndarray) -> float:
     aa = abs(cv2.contourArea(a))
     bb = abs(cv2.contourArea(b))
@@ -191,7 +206,13 @@ def cluster_bootstrap_mean(delta: np.ndarray, groups, n_iter: int = 2000,
     """Cluster bootstrap of mean(delta) resampling whole groups (original images).
 
     Returns (point, lo, hi, boot_samples).
+
+    A09 correction (review 20261120_0929 I04): ``point`` is the ORIGINAL-sample
+    mean(delta) — it must not depend on the bootstrap seed or on n_iter.  The CI
+    is still given by the cluster bootstrap distribution.
     """
+    delta = np.asarray(delta, dtype=np.float64)
+    point = float(np.mean(delta))
     codes, inv, cnts = np.unique(np.asarray(groups, dtype=object),
                                  return_inverse=True, return_counts=True)
     sums = np.bincount(inv, weights=delta)
@@ -200,7 +221,7 @@ def cluster_bootstrap_mean(delta: np.ndarray, groups, n_iter: int = 2000,
     idx = rng.integers(0, len(codes), size=(n_iter, len(codes)))
     boot = sums[idx].sum(1) / cnts[idx].sum(1)
     lo, hi = np.percentile(boot, [(1 - ci) / 2 * 100, (1 + ci) / 2 * 100])
-    return float(boot.mean()), float(lo), float(hi), boot
+    return point, float(lo), float(hi), boot
 
 
 def spearman(x: np.ndarray, y: np.ndarray) -> float:
@@ -210,6 +231,68 @@ def spearman(x: np.ndarray, y: np.ndarray) -> float:
         return float("nan")
     r, _ = spearmanr(x[m], y[m])
     return float(r)
+
+
+def positive_mass_share(delta: np.ndarray, group_masks: dict, min_n: int = 20) -> dict:
+    """Share of the positive delta mass contributed by each group.
+
+    Review 20261120_0929 I07: step 4 must be evaluated on a documented group
+    rule (size / aspect / class, groups with n < min_n skipped) and the largest
+    single-group share must be reported, not just a class-only share.
+
+    Returns {"groups": {gname: {label: {"n", "share"}}},
+             "max_single_group_share": float | None,
+             "max_single_group": "gname/label" | None,
+             "positive_mass": float}
+    """
+    delta = np.asarray(delta, dtype=np.float64)
+    pos = delta > 0
+    total = float(delta[pos].sum())
+    groups = {}
+    best_share, best_key = None, None
+    for gname, masks in group_masks.items():
+        rows = {}
+        for label, mask in masks.items():
+            m = np.asarray(mask, dtype=bool)
+            n = int(m.sum())
+            if n < min_n:
+                continue
+            share = float(delta[m & pos].sum() / total) if total > 0 else 0.0
+            rows[str(label)] = {"n": n, "share": share}
+            if best_share is None or share > best_share:
+                best_share, best_key = share, f"{gname}/{label}"
+        groups[gname] = rows
+    return {"groups": groups, "max_single_group_share": best_share,
+            "max_single_group": best_key, "positive_mass": total}
+
+
+def admission_decision(m_overall_pp: dict, m_kept_pp: dict, m_lost75_pp: dict,
+                       step4_max_share, thresholds_pp: dict) -> dict:
+    """Plan 6.5 four-step admission, ALL deltas/CI compared in percentage points.
+
+    Review 20261120_0929 I03: the kept CI guard is a pp quantity
+    (``kept_ci_lower_pp``); comparing it to a coverage-ratio-scale CI was a unit
+    bug.  step4 uses the max single-group share from ``positive_mass_share``.
+    """
+    thr_gain = thresholds_pp["delta_gain_pp"]
+    thr_keep = thresholds_pp["delta_keep_pp"]
+    keep_ci = thresholds_pp["kept_ci_lower_pp"]
+    thr_q = thresholds_pp["delta_quality_pp"]
+    steps = {
+        "step1_gain": bool(m_overall_pp["mean"] >= thr_gain and m_overall_pp["ci_lo"] > 0),
+        "step2_keep": bool(m_kept_pp["mean"] >= -thr_keep and m_kept_pp["ci_lo"] > keep_ci),
+        "step3_quality": bool(m_lost75_pp["mean"] >= thr_q and m_lost75_pp["ci_lo"] > 0),
+        "step4_not_single_group": bool(step4_max_share is not None
+                                       and step4_max_share < 0.60),
+    }
+    admitted = all(steps.values())
+    if admitted:
+        verdict = "training candidate"
+    elif not steps["step3_quality"]:
+        verdict = "not proven superior to fallback (step 3 failed)"
+    else:
+        verdict = "rejected (other steps failed)"
+    return {"steps": steps, "admitted": admitted, "verdict": verdict}
 
 
 # ---------------------------------------------------------------------------
