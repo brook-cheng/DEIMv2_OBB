@@ -36,10 +36,25 @@ def load(name: str):
     p = OUT_ROOT / f"official_{name}.json"
     if p.exists():
         out["official"] = json.loads(p.read_text(encoding="utf-8"))
-    p = OUT_ROOT / name / "meta.json"
+    meta_name = name[:-len("_control")] if name.endswith("_control") else name
+    p = OUT_ROOT / meta_name / "meta.json"
     if p.exists():
         out["meta"] = json.loads(p.read_text(encoding="utf-8"))
     return out
+
+
+def elapsed_of(meta: dict):
+    if not meta:
+        return None
+    for key in ("elapsed_s",):
+        if meta.get(key):
+            return meta[key]
+    for block in ("runtime", "timing"):
+        blk = meta.get(block) or {}
+        for key in ("elapsed_s", "wall_s", "total_s"):
+            if blk.get(key):
+                return blk[key]
+    return None
 
 
 def main():
@@ -64,7 +79,7 @@ def main():
         ov = pe.get("overall", {})
         st = pe.get("stratified_by_gt_short_side", {})
         meta = d.get("meta", {})
-        sec = meta.get("elapsed_s")
+        sec = elapsed_of(meta)
         row = {
             "label": LABELS.get(n, n),
             "patch_overall": {k: ov.get(k) for k in
@@ -92,7 +107,7 @@ def main():
             "elapsed_s": sec,
             "latency_ratio_vs_baseline": (sec / base_sec) if (sec and base_sec) else None,
             "n_images": meta.get("images"),
-            "params_frozen": meta.get("params_frozen", meta.get("frozen_params")),
+            "params_frozen": meta.get("frozen_parameters", meta.get("params_frozen")),
         }
         table[n] = row
 
