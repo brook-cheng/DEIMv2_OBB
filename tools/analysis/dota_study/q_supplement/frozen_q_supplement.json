@@ -1,0 +1,23 @@
+{
+  "created": "2026-11-27",
+  "plan_doc": "docs/engineering/20261121_1505_调研9.2五问补充实验方案.md",
+  "basis_config": "configs/custom_obb/dota15/sp_ft_rep3.yml",
+  "checkpoint": "outputs/dota15_sp_ft_rep3/best_stg2.pth (EMA)",
+  "val_npz": "out/dota_study/l0_vis/l0_vis_val_full.npz (2026-11-19 19:26-19:48, bs=4)",
+  "rows": 56181,
+  "patches": 2998,
+  "image_px": 1024,
+  "token_patch_px": 16,
+  "size_bins_px": [0, 8, 12, 16, 24, 32, "inf"],
+  "ar_bins": [1.0, 1.5, 2.5, "inf"],
+  "angle_threshold_deg": 5.0,
+  "angle_period": "pi; dtheta wrapped to [-pi/2, pi/2)",
+  "matched_representation": "common.match_gt(ref=pre_box, gt=gt_box): picks (w,h,theta) or (h,w,theta+pi/2) closest to pre angle",
+  "bootstrap": {
+    "n_iter": 2000,
+    "seed": 20261119,
+    "cluster": "original image id = first 5 chars of patch stem (P####)",
+    "ci": 0.95
+  },
+  "note": "Parameters frozen before running. No tuning after seeing results."
+}
