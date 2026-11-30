@@ -70,6 +70,8 @@ def main() -> None:
                     help="base LR for the head-only optimizer (default 1e-4)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default=None)
+    ap.add_argument("--bs", type=int, default=None,
+                    help="override train_dataloader.total_batch_size (for bs probe)")
     args = ap.parse_args()
 
     dist_utils.setup_distributed(0, "builtin", seed=args.seed)
@@ -90,6 +92,10 @@ def main() -> None:
     # that affects the trainable set.
     cfg.yaml_cfg["optimizer"]["lr"] = args.lr
     print(f"[head-only] optimizer.lr set to {args.lr}")
+    if args.bs is not None:
+        cfg.yaml_cfg["train_dataloader"]["total_batch_size"] = args.bs
+        cfg.yaml_cfg["val_dataloader"]["total_batch_size"] = args.bs
+        print(f"[head-only] batch size overridden to {args.bs}")
 
     solver = TASKS[cfg.yaml_cfg["task"]](cfg)
 
