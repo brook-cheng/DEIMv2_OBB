@@ -30,7 +30,11 @@ import torch
 
 # scripts live at tools/analysis/dota_study/head_only/ -> repo root is parents[4];
 # fall back to an env override so a stale remote copy can still be launched via PYTHONPATH.
-REPO = Path(os.environ.get("DSH_REPO_ROOT", Path(__file__).resolve().parents[4]))
+_env_repo = os.environ.get("DSH_REPO_ROOT")
+if _env_repo:
+    REPO = Path(_env_repo)
+else:
+    REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO))
 
 from engine.core import YAMLConfig, yaml_utils  # noqa: E402
