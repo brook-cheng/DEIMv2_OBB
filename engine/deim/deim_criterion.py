@@ -26,7 +26,7 @@ from .box_ops import (
     eiou,
     siou,
 )
-from .obb_ops import probiou, kld_loss
+from .obb_ops import probiou, kld_loss, batch_probiou, normalized_xywhr_to_pixel
 from .yolo_obb_loss import (
     canonical_side_l1_loss,
     yolo_angle_loss,
@@ -72,6 +72,7 @@ class DEIMCriterion(nn.Module):
         keep_kld=True,
         angle_lambda=3.0,
         adr_loss=False,
+        img_size=1024,
     ):
         """Create the criterion.
         Parameters:
@@ -109,6 +110,7 @@ class DEIMCriterion(nn.Module):
         self.keep_kld = keep_kld
         self.angle_lambda = angle_lambda
         self.adr_loss = adr_loss
+        self.img_size = img_size
 
         if self.box_mode == "obb" and self.adr_loss:
             required_keys = ["loss_extrect_l1", "loss_extrect_giou", "loss_offset_l1"]
@@ -172,7 +174,10 @@ class DEIMCriterion(nn.Module):
                 )
                 ious = torch.diag(ious).detach()
             elif self.box_mode == "obb":
-                ious = probiou(target_boxes, src_boxes).squeeze(-1).detach()
+                ious = probiou(
+                    normalized_xywhr_to_pixel(target_boxes, self.img_size),
+                    normalized_xywhr_to_pixel(src_boxes, self.img_size),
+                ).squeeze(-1).detach()
         else:
             ious = values
 
@@ -239,7 +244,10 @@ class DEIMCriterion(nn.Module):
                     raise ValueError(f"{self.local_iou_type} is not supported")
                 ious = torch.diag(ious).detach()
             elif self.box_mode == "obb":
-                ious = probiou(target_boxes, src_boxes).squeeze(-1).detach()
+                ious = probiou(
+                    normalized_xywhr_to_pixel(target_boxes, self.img_size),
+                    normalized_xywhr_to_pixel(src_boxes, self.img_size),
+                ).squeeze(-1).detach()
         else:
             ious = values
 
@@ -348,7 +356,7 @@ class DEIMCriterion(nn.Module):
                 )
                 if self.use_yolo_probiou:
                     losses["loss_probiou"] = yolo_probiou_loss(
-                        src_boxes, target_boxes, num_boxes
+                        src_boxes, target_boxes, num_boxes, img_size=self.img_size
                     )
                 if self.use_yolo_angle:
                     losses["loss_angle"] = yolo_angle_loss(
@@ -490,7 +498,10 @@ class DEIMCriterion(nn.Module):
                     raise ValueError(f"undefined iou type:{self.local_iou_type}")
             elif self.box_mode == "obb":
                 ious = (
-                    probiou(target_boxes, outputs["pred_boxes"][idx])
+                    probiou(
+                        normalized_xywhr_to_pixel(target_boxes, self.img_size),
+                        normalized_xywhr_to_pixel(outputs["pred_boxes"][idx], self.img_size),
+                    )
                     .squeeze(-1)
                     .detach()
                 )
@@ -829,7 +840,10 @@ class DEIMCriterion(nn.Module):
             [t["boxes"][j] for t, (_, j) in zip(targets, indices)], dim=0
         )
         if self.box_mode == "obb":
-            iou = batch_probiou(src_boxes.detach(), target_boxes)
+            iou = batch_probiou(
+                normalized_xywhr_to_pixel(src_boxes.detach(), self.img_size),
+                normalized_xywhr_to_pixel(target_boxes, self.img_size),
+            )
             iou = torch.diag(iou)
         elif self.boxes_weight_format == "iou":
             iou, _ = box_iou(

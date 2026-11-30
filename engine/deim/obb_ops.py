@@ -51,6 +51,23 @@ def _get_covariance_matrix(
     return a * cos2 + b * sin2, a * sin2 + b * cos2, (a - b) * cos * sin
 
 
+def normalized_xywhr_to_pixel(boxes: torch.Tensor, img_size) -> torch.Tensor:
+    """Convert normalized (cx,cy,w,h,theta) to pixel coords for probiou.
+
+    ``probiou``/``batch_probiou`` expect pixel-space xywhr; their eps floor is
+    only negligible at that scale. The model's ``pred_boxes``/target boxes are
+    normalized to [0,1], so training-side calls must convert first. ``img_size``
+    may be a scalar or a (H, W) pair; theta is left unchanged.
+    """
+    if isinstance(img_size, (tuple, list)):
+        h, w = float(img_size[0]), float(img_size[1])
+        scale = torch.tensor([w, h, w, h, 1.0], dtype=boxes.dtype, device=boxes.device)
+    else:
+        s = float(img_size)
+        scale = torch.tensor([s, s, s, s, 1.0], dtype=boxes.dtype, device=boxes.device)
+    return boxes * scale
+
+
 def probiou(
     obb1: torch.Tensor, obb2: torch.Tensor, CIoU: bool = False, eps: float = 1e-7
 ) -> torch.Tensor:

@@ -14,7 +14,7 @@ from typing import Dict
 import math
 
 from .box_ops import box_cxcywh_to_xyxy, generalized_box_iou, box_iou, ciou
-from .obb_ops import batch_probiou
+from .obb_ops import batch_probiou, normalized_xywhr_to_pixel
 from .chamfer_cost import chamfer_cost_obb
 from .yolo_obb_loss import compute_angle_cost_matrix
 
@@ -41,8 +41,10 @@ class HungarianMatcher(nn.Module):
         angle_factor=math.pi,
         lambda_angle=1.0,
         angle_order_alpha=1.0,
+        img_size=1024,
     ):
         super().__init__()
+        self.img_size = img_size
         self.cost_class = weight_dict.get("cost_class", 0)
         self.cost_bbox = weight_dict.get("cost_bbox", 0)
         self.cost_giou = weight_dict.get("cost_giou", 0)  # hbb
@@ -140,8 +142,8 @@ class HungarianMatcher(nn.Module):
             # # Compute iou
             if self.box_mode == "obb":
                 bbox_iou = batch_probiou(
-                    out_bbox,
-                    tgt_bbox,
+                    normalized_xywhr_to_pixel(out_bbox, self.img_size),
+                    normalized_xywhr_to_pixel(tgt_bbox, self.img_size),
                     eps=1e-8,
                 )
             elif self.box_mode == "hbb":
@@ -204,7 +206,11 @@ class HungarianMatcher(nn.Module):
                 cost_center = torch.cdist(pred_center, tgt_center, p=1)
                 cost_sides = torch.cdist(pred_sides, tgt_sides, p=1)
                 cost_bbox = cost_center + cost_sides
-                cost_probiou = -batch_probiou(out_bbox, tgt_bbox, eps=1e-8)
+                cost_probiou = -batch_probiou(
+                    normalized_xywhr_to_pixel(out_bbox, self.img_size),
+                    normalized_xywhr_to_pixel(tgt_bbox, self.img_size),
+                    eps=1e-8,
+                )
                 C = (
                     self.cost_bbox * cost_bbox
                     + self.cost_class * cost_class

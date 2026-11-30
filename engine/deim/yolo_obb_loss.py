@@ -13,7 +13,7 @@ References:
 
 import torch
 
-from engine.deim.obb_ops import probiou
+from engine.deim.obb_ops import probiou, normalized_xywhr_to_pixel
 
 
 def _assert_obb5(t: torch.Tensor, name: str) -> None:
@@ -67,12 +67,15 @@ def yolo_probiou_loss(
     pred_bboxes: torch.Tensor,
     target_bboxes: torch.Tensor,
     normalizer: float | torch.Tensor,
+    img_size=1024,
 ) -> torch.Tensor:
     """Return scalar ``(1 - ProbIoU)`` loss over matched OBB pairs.
 
     Uses the existing :func:`engine.deim.obb_ops.probiou` without masks,
-    quality weights, or detach. The sum over all matched pairs is
-    divided by *normalizer*.
+    quality weights, or detach. Boxes are expected in normalized xywhr
+    (as produced by the model) and are converted to pixel coords before the
+    probiou call, which requires pixel-space input. The sum over all matched
+    pairs is divided by *normalizer*.
     """
     _assert_obb5(pred_bboxes, "pred_bboxes")
     _assert_obb5(target_bboxes, "target_bboxes")
@@ -80,7 +83,10 @@ def yolo_probiou_loss(
     if pred_bboxes.shape[0] == 0:
         return _empty_scalar_like(pred_bboxes)
 
-    iou = probiou(pred_bboxes, target_bboxes)
+    iou = probiou(
+        normalized_xywhr_to_pixel(pred_bboxes, img_size),
+        normalized_xywhr_to_pixel(target_bboxes, img_size),
+    )
     return (1.0 - iou).sum() / normalizer
 
 
