@@ -72,6 +72,10 @@ def main() -> None:
     ap.add_argument("--device", default=None)
     ap.add_argument("--bs", type=int, default=None,
                     help="override train_dataloader.total_batch_size (for bs probe)")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="override train/val dataloader num_workers")
+    ap.add_argument("--val-every", type=int, default=1,
+                    help="run full validation only every N epochs (reuse last stats otherwise)")
     args = ap.parse_args()
 
     dist_utils.setup_distributed(0, "builtin", seed=args.seed)
@@ -96,6 +100,33 @@ def main() -> None:
         cfg.yaml_cfg["train_dataloader"]["total_batch_size"] = args.bs
         cfg.yaml_cfg["val_dataloader"]["total_batch_size"] = args.bs
         print(f"[head-only] batch size overridden to {args.bs}")
+    if args.workers is not None:
+        cfg.yaml_cfg["train_dataloader"]["num_workers"] = args.workers
+        cfg.yaml_cfg["val_dataloader"]["num_workers"] = args.workers
+        print(f"[head-only] num_workers overridden to {args.workers}")
+
+    # --- validation frequency control (A in the perf plan) -----------------
+    # det_solver calls evaluate() unconditionally each epoch. Monkey-patch it
+    # so only every N-th call actually runs full validation; other epochs
+    # reuse the last real stats (safe: early_stopping is disabled in this cfg,
+    # and reused stats never exceed the recorded best, so no spurious checkpoint).
+    if args.val_every > 1:
+        import engine.solver.det_solver as ds
+        _orig_evaluate = ds.evaluate
+        _state = {"call": 0, "stats": None, "evaluator": None}
+
+        def _throttled_evaluate(*a, **kw):
+            _state["call"] += 1
+            if _state["call"] == 1 or (_state["call"] - 1) % args.val_every == 0:
+                s, e = _orig_evaluate(*a, **kw)
+                _state["stats"], _state["evaluator"] = s, e
+                print(f"[val-throttle] call {_state['call']}: REAL validation")
+                return s, e
+            print(f"[val-throttle] call {_state['call']}: reused (skip)")
+            return _state["stats"], _state["evaluator"]
+
+        ds.evaluate = _throttled_evaluate
+        print(f"[head-only] validation throttled to every {args.val_every} epochs")
 
     solver = TASKS[cfg.yaml_cfg["task"]](cfg)
 
