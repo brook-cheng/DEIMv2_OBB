@@ -28,7 +28,9 @@ from pathlib import Path
 
 import torch
 
-REPO = Path(__file__).resolve().parents[3]
+# scripts live at tools/analysis/dota_study/head_only/ -> repo root is parents[4];
+# fall back to an env override so a stale remote copy can still be launched via PYTHONPATH.
+REPO = Path(os.environ.get("DSH_REPO_ROOT", Path(__file__).resolve().parents[4]))
 sys.path.insert(0, str(REPO))
 
 from engine.core import YAMLConfig, yaml_utils  # noqa: E402
@@ -79,10 +81,19 @@ def main() -> None:
     cfg = YAMLConfig(args.config, **update)
     if "HGNetv2" in cfg.yaml_cfg:
         cfg.yaml_cfg["HGNetv2"]["pretrained"] = False
+    # The bbox-head params fall into the optimizer's DEFAULT group (they match no
+    # dedicated regex), so override optimizer.lr directly. This is the only LR
+    # that affects the trainable set.
+    cfg.yaml_cfg["optimizer"]["lr"] = args.lr
+    print(f"[head-only] optimizer.lr set to {args.lr}")
 
     solver = TASKS[cfg.yaml_cfg["task"]](cfg)
 
-    # Freeze AFTER solver construction (tuning state already loaded inside __init__)
+    # Model + tuning state are materialized in BaseSolver._setup(), which is
+    # also called again inside fit()->train(). Call it here first so we can
+    # freeze AFTER the tuning checkpoint is loaded; fit()'s second _setup()
+    # re-binds the same model object, so the freeze persists.
+    solver._setup()
     raw_model = dist_utils.de_parallel(solver.model)
     info = freeze_except_bbox_heads(raw_model)
     print("[head-only] freeze summary:",

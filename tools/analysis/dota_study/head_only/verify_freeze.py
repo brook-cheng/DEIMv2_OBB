@@ -5,9 +5,10 @@ params are trainable, and that they match the checkpoint. No training, no
 dataloader, no GPU work beyond model construction.
 """
 import sys
+import os
 from pathlib import Path
 import torch
-REPO = Path("/mnt/d/cx/thired/deimv2_daod")
+REPO = Path(os.environ.get("DSH_REPO_ROOT", Path(__file__).resolve().parents[4]))
 sys.path.insert(0, str(REPO))
 from engine.core import YAMLConfig
 sys.path.insert(0, str(REPO / "tools/analysis/dota_study/head_only"))
