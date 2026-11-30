@@ -109,6 +109,11 @@ def main():
     res = {
         "note": ("full encoder-covered population (ie>=0.5), NO ip>=0.5 filter — "
                  "unlike the earlier L0 diagnosis which excluded pre-stage failures"),
+        "caveat_enc_column": ("enc_bbox_head's frac_iou_lt_0.5 is ALWAYS 0 by construction: "
+                              "this collection filters ie>=0.5, so encoder-stage failures "
+                              "are not in the sample. The enc mode/area numbers are still "
+                              "valid for the covered population; its failure RATE cannot be "
+                              "measured here."),
         "rows": int(len(short)),
         "formula": {"mode_w": "S*(pred_w/gt_w-1)", "mode_h": "S*(pred_h/gt_h-1)", "S": S,
                     "area_ratio": "pred_w*pred_h/(gt_w*gt_h)"},
