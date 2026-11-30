@@ -92,6 +92,9 @@ def main():
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--no-ie-filter", action="store_true",
+                    help="keep ALL GT rows (including ie<0.5) to measure enc_bbox_head failure rate; "
+                         "uses all 300 queries for the best-encoder-box search")
     args = ap.parse_args()
 
     cfg = YAMLConfig(args.config, resume=None)
@@ -150,11 +153,15 @@ def main():
             qcent = enc_q[bi].mean(axis=1)
             qrad = np.linalg.norm(enc_q[bi] - qcent[:, None, :], axis=2).max(axis=1)
             for gt in gts:
-                cand = candidates(gt["corners"], qcent, qrad, enc_q[bi].shape[0])
+                if args.no_ie_filter:
+                    # search ALL 300 encoder boxes so ie<0.5 rows are kept
+                    cand = np.arange(enc_q[bi].shape[0])
+                else:
+                    cand = candidates(gt["corners"], qcent, qrad, enc_q[bi].shape[0])
                 vals = np.array([poly_iou(enc_q[bi][j], gt["corners"]) for j in cand])
                 q = int(cand[int(np.argmax(vals))])
                 ie = float(vals.max())
-                if ie < 0.5:
+                if not args.no_ie_filter and ie < 0.5:
                     continue
                 rows.append({
                     "patch": p.stem, "short": gt["short"], "q": np.int32(q),
@@ -177,6 +184,7 @@ def main():
     np.savez_compressed(args.out, **out)
     (Path(args.out).with_suffix(".npz.meta.json")).write_text(
         json.dumps({"rows": len(rows), "patches": len(files),
+                    "no_ie_filter": bool(args.no_ie_filter),
                     "note": "enc_box = sigmoid(init_refs) = enc_topk_bbox_unact (L967)"},
                    ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"wrote {args.out} rows={len(rows)}")
