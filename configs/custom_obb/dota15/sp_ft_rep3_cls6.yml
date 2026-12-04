@@ -22,7 +22,7 @@ __include__: [
 ]
 
 # ---- 项目级配置 ----
-output_dir: ./outputs/dota15_small32
+output_dir: ./outputs/dota15_cls6
 comet_project_name: 'deimv2_obb_dota15'
 eval_spatial_size: [1024, 1024]   # 模型构造时缓存 anchor 用的输入分辨率 [H, W]
 checkpoint_freq: 10              # 每 N 个 epoch 保存一次 checkpoint
@@ -45,7 +45,7 @@ early_stopping:
   restore_best: true
 
 # ---- 训练数据: 官方 1024/200 切图 train patch ----
-# 小目标(<32px)消融配置: 数据仅含 <32px 目标; 其余模型/损失不变
+# 小目标类别子集(6类)消融配置: 数据仅含入选6类; 类别空间仍为16类
 # 增强相对 sp_fz 基线去掉 Mosaic: 切图 1024 → 训练 640 已有 0.625 缩放,
 # Mosaic(output_size 320) 会把 DOTA 小目标压没; 其余 OBB 增强保留。
 train_dataloader:
@@ -60,8 +60,8 @@ train_dataloader:
     # / 写 ~447MB/s, 无需旧机的 ext4 工作副本——旧机 9p 随机读仅 ~13MB/s)。
     # 副本不含 npy 缓存: train 侧首轮 epoch 自动构建(~47GB 落盘同目录),
     # val 侧需先跑 tools/dataset/dota15_precache.py 补齐。
-    img_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small32/train_1024/images
-    ann_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small32/train_1024/labelTxt
+    img_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small_cls6/train_1024/images
+    ann_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small_cls6/train_1024/labelTxt
     classes_file: /home/cx/cx_dir/projects/deimv2_daod/configs/custom_obb/dota15/classes.txt
     format: 'DOTA'
     transforms:
@@ -105,8 +105,8 @@ val_dataloader:
   num_workers: 2
   dataset:
     cache_images: disk    # 与 train 一致, 避免每轮 val 重复解码 5297 张 PNG
-    img_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small32/val_1024/images
-    ann_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small32/val_1024/labelTxt
+    img_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small_cls6/val_1024/images
+    ann_folder: /mnt/disk8t/cx_dir/data/datasets/DOTA-V1.5/small_cls6/val_1024/labelTxt
     classes_file: /home/cx/cx_dir/projects/deimv2_daod/configs/custom_obb/dota15/classes.txt
     format: 'DOTA'
     transforms:
