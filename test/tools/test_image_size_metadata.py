@@ -58,6 +58,27 @@ def test_scan_image_sizes_and_percentiles(tmp_path):
     assert meta["image_count"] == 2
 
 
+def test_scan_square_cli_and_require_square_loader(tmp_path):
+    _make_images(tmp_path)
+    out = tmp_path / "square_stats.json"
+    rc = scan_main([str(tmp_path / "train"), "--square", "--output", str(out)])
+    assert rc == 0
+    meta = json.loads(out.read_text(encoding="utf-8"))
+    assert meta["target_size"] == [120, 120]
+    assert meta["max_width"] == 120 and meta["max_height"] == 90
+    assert target_size_from_metadata(out, require_square=True) == (120, 120)
+
+    nonsquare = {
+        "schema_version": 1,
+        "target_size": [90, 120],
+        "target_size_order": "HW",
+    }
+    bad = tmp_path / "nonsquare.json"
+    bad.write_text(json.dumps(nonsquare), encoding="utf-8")
+    with pytest.raises(ValueError, match="square"):
+        target_size_from_metadata(bad, require_square=True)
+
+
 def test_scan_skips_corrupt_and_writes_json(tmp_path, capsys):
     _make_images(tmp_path)
     corrupt = tmp_path / "train" / "broken.png"
@@ -136,3 +157,17 @@ def test_obb_resize_accepts_size_metadata(tmp_path):
         OBBResize()
     with pytest.raises(ValueError):
         OBBResize(size=[10, 20], size_metadata=str(path))
+
+    # require_square rejects both non-square metadata and non-square literal.
+    with pytest.raises(ValueError, match="square"):
+        OBBResize(size_metadata=str(path), require_square=True)
+    with pytest.raises(ValueError, match="square"):
+        OBBResize(size=[10, 20], require_square=True)
+
+    square = tmp_path / "square_stats.json"
+    square.write_text(
+        json.dumps({"schema_version": 1, "target_size": [90, 90], "target_size_order": "HW"}),
+        encoding="utf-8",
+    )
+    assert OBBResize(size_metadata=str(square), require_square=True).size == [90, 90]
+    assert OBBResize(size=[90, 90], require_square=True).size == [90, 90]

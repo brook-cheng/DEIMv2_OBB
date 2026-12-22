@@ -227,5 +227,6 @@ class DotaDataset(DetDataset):
             "boxes": boxes,
             "labels": labels,
             "orig_size": torch.tensor([w, h]),
+            "work_size": torch.tensor([w, h]),
         }
         return img, target

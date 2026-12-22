@@ -10,6 +10,7 @@ import torch.nn.functional as F
 import torchvision
 
 from ..core import register
+from .obb_geometry import affine_obb
 
 __all__ = ["PostProcessor"]
 
@@ -35,6 +36,7 @@ class PostProcessor(nn.Module):
         num_top_queries=300,
         remap_mscoco_category=False,
         box_mode="hbb",
+        aug_size=None,
     ) -> None:
         super().__init__()
         self.use_focal_loss = use_focal_loss
@@ -43,6 +45,21 @@ class PostProcessor(nn.Module):
         self.remap_mscoco_category = remap_mscoco_category
         self.deploy_mode = False
         self.box_mode = box_mode
+        # Optional square data-pipeline size (aug_size) for OBB. When set,
+        # boxes are treated as normalized in the square aug canvas and mapped
+        # back to original image pixels via a pixel-space anisotropic fit.
+        if aug_size is not None:
+            if isinstance(aug_size, (list, tuple)):
+                if len(aug_size) != 2 or int(aug_size[0]) != int(aug_size[1]):
+                    raise ValueError(
+                        f"PostProcessor.aug_size must be a square scalar/[S,S], got {aug_size!r}"
+                    )
+                aug_size = int(aug_size[0])
+            self.aug_size = int(aug_size)
+            if self.aug_size <= 0:
+                raise ValueError(f"PostProcessor.aug_size must be positive, got {aug_size!r}")
+        else:
+            self.aug_size = None
 
     def extra_repr(self) -> str:
         return f"use_focal_loss={self.use_focal_loss}, num_classes={self.num_classes}, num_top_queries={self.num_top_queries}"
@@ -58,13 +75,37 @@ class PostProcessor(nn.Module):
             )
             bbox_pred *= orig_target_sizes.repeat(1, 2).unsqueeze(1)
         elif self.box_mode == "obb":
-            # OBB: 保留 cxcywhθ，逐维缩放到像素
             img_w = orig_target_sizes[:, 0:1]
             img_h = orig_target_sizes[:, 1:2]
-            factor = torch.cat(
-                [img_w, img_h, img_w, img_h, torch.ones_like(img_w)], dim=-1
-            ).unsqueeze(1)
-            bbox_pred = boxes * factor  # cx×W, cy×H, w×W, h×H, θ 不变(归一化到[0,π))
+            if self.aug_size is None:
+                # Legacy path: normalized boxes share the output image's
+                # aspect ratio (exact when aspect ratios are preserved).
+                factor = torch.cat(
+                    [img_w, img_h, img_w, img_h, torch.ones_like(img_w)], dim=-1
+                ).unsqueeze(1)
+                bbox_pred = boxes * factor  # cx×W, cy×H, w×W, h×H, θ 不变
+            else:
+                # Square aug canvas: decode normalized OBBs to aug pixels
+                # (theta is physical), then inverse-resize to original pixels
+                # via corner transform + proper_rect_fit.
+                s = float(self.aug_size)
+                aug_px = boxes.clone()
+                aug_px[..., 0] *= s
+                aug_px[..., 2] *= s
+                aug_px[..., 1] *= s
+                aug_px[..., 3] *= s
+                orig_w = img_w.to(device=boxes.device, dtype=boxes.dtype)
+                orig_h = img_h.to(device=boxes.device, dtype=boxes.dtype)
+                mapped = []
+                for i in range(aug_px.shape[0]):
+                    mapped.append(
+                        affine_obb(
+                            aug_px[i],
+                            sx=float(orig_w[i, 0].item()) / s,
+                            sy=float(orig_h[i, 0].item()) / s,
+                        )
+                    )
+                bbox_pred = torch.stack(mapped, dim=0)
 
         if self.use_focal_loss:
             scores = F.sigmoid(logits)

@@ -18,8 +18,12 @@ from typing import Any
 SUPPORTED_SCHEMA_VERSIONS = (1,)
 
 
-def load_image_size_metadata(path: str | Path) -> dict[str, Any]:
-    """Load and minimally validate an image-size metadata JSON file."""
+def load_image_size_metadata(path: str | Path, require_square: bool = False) -> dict[str, Any]:
+    """Load and minimally validate an image-size metadata JSON file.
+
+    With ``require_square=True``, also require ``target_size`` to be square
+    (``height == width``); used by the square-aug resize pipeline.
+    """
     metadata_path = Path(path)
     if not metadata_path.is_file():
         raise FileNotFoundError(f"image-size metadata file not found: {metadata_path}")
@@ -49,11 +53,16 @@ def load_image_size_metadata(path: str | Path) -> dict[str, Any]:
         raise ValueError(
             f"unsupported target_size_order={order!r} in {metadata_path}; expected 'HW'"
         )
+    if require_square and int(target[0]) != int(target[1]):
+        raise ValueError(
+            f"image-size metadata target_size must be square ([S, S]); got {target!r} "
+            f"in {metadata_path}. Re-run scan_image_sizes.py with --square."
+        )
     return data
 
 
-def target_size_from_metadata(path: str | Path) -> tuple[int, int]:
+def target_size_from_metadata(path: str | Path, require_square: bool = False) -> tuple[int, int]:
     """Return ``(height, width)`` from a metadata JSON file."""
-    data = load_image_size_metadata(path)
+    data = load_image_size_metadata(path, require_square=require_square)
     h, w = data["target_size"]
     return int(round(h)), int(round(w))

@@ -11,6 +11,19 @@ from ...core import register
 import torchvision.transforms.v2.functional as TF
 
 
+def _image_wh(img):
+    """Return the current image size as (W, H) for PIL images or tensors."""
+    if hasattr(img, "shape"):
+        return int(img.shape[-1]), int(img.shape[-2])
+    return int(img.size[0]), int(img.size[1])
+
+
+def _set_work_size(tgt, img):
+    """Record the current working canvas size without touching orig_size."""
+    w, h = _image_wh(img)
+    tgt["work_size"] = torch.tensor([w, h])
+
+
 @register()
 class OBBFlip(nn.Module):
     """水平翻转图像和 OBB 框（像素坐标）。"""
@@ -64,7 +77,7 @@ class OBBZoomOut(nn.Module):
         pad_right = int(random.randint(0, int(w * self.pad_level)))
 
         img = TF.pad(img, [pad_left, pad_top, pad_right, pad_bot], fill=self.fill)
-        tgt["orig_size"] = torch.tensor(img.size if hasattr(img, "size") else img.shape[-2:][::-1])
+        _set_work_size(tgt, img)
 
         # 纯平移，仅改中心，w/h/θ 不变
         if len(tgt["boxes"]) > 0:
@@ -85,7 +98,7 @@ class OBBResize(nn.Module):
     JSON（读取其中的 ``target_size``）；``size`` 与 ``size_metadata`` 二选一。
     """
 
-    def __init__(self, size=None, size_metadata=None):
+    def __init__(self, size=None, size_metadata=None, require_square=False):
         super().__init__()
         if (size is None) == (size_metadata is None):
             raise ValueError(
@@ -94,9 +107,11 @@ class OBBResize(nn.Module):
         if size_metadata is not None:
             from ..size_metadata import target_size_from_metadata
 
-            size = target_size_from_metadata(size_metadata)
+            size = target_size_from_metadata(size_metadata, require_square=require_square)
         if len(size) != 2:
             raise ValueError(f"OBBResize size must be [H, W], got {size!r}")
+        if require_square and int(size[0]) != int(size[1]):
+            raise ValueError(f"OBBResize requires a square size [S, S], got {size!r}")
         self.size = [int(size[0]), int(size[1])]  # [H, W]
 
     def forward(self, sample):
@@ -108,7 +123,7 @@ class OBBResize(nn.Module):
             w, h = img.size  # PIL
 
         img = TF.resize(img, self.size)
-        tgt["orig_size"] = torch.tensor(img.size if hasattr(img, "size") else [img.shape[-1], img.shape[-2]])
+        _set_work_size(tgt, img)
 
         H_out, W_out = self.size[0], self.size[1]
         sx = W_out / w
@@ -231,7 +246,7 @@ class OBBIoUCrop(nn.Module):
             img = img[:, y1:y2, x1:x2]
         else:
             img = TF.crop(img, y1, x1, y2 - y1, x2 - x1)
-        tgt["orig_size"] = torch.tensor(img.size if hasattr(img, "size") else [img.shape[-1], img.shape[-2]])
+        _set_work_size(tgt, img)
 
         # 纯平移：框中心减去裁剪起点，w/h/θ 不变
         if len(boxes) > 0:
