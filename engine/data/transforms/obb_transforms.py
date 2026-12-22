@@ -79,11 +79,25 @@ class OBBZoomOut(nn.Module):
 
 @register()
 class OBBResize(nn.Module):
-    """缩放图像和 OBB 框（像素坐标）。size 格式为 [H, W]（与 torchvision 一致）。"""
+    """缩放图像和 OBB 框（像素坐标）。size 格式为 [H, W]（与 torchvision 一致）。
 
-    def __init__(self, size):
+    可通过 ``size_metadata`` 引用 ``tools/dataset/scan_image_sizes.py`` 生成的
+    JSON（读取其中的 ``target_size``）；``size`` 与 ``size_metadata`` 二选一。
+    """
+
+    def __init__(self, size=None, size_metadata=None):
         super().__init__()
-        self.size = size  # [H, W]
+        if (size is None) == (size_metadata is None):
+            raise ValueError(
+                "OBBResize requires exactly one of `size` or `size_metadata`"
+            )
+        if size_metadata is not None:
+            from ..size_metadata import target_size_from_metadata
+
+            size = target_size_from_metadata(size_metadata)
+        if len(size) != 2:
+            raise ValueError(f"OBBResize size must be [H, W], got {size!r}")
+        self.size = [int(size[0]), int(size[1])]  # [H, W]
 
     def forward(self, sample):
         img, tgt, ds = sample
