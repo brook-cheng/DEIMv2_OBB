@@ -83,6 +83,14 @@ class Compose(T.Compose):
                 with_mosaic = random.random() <= self.mosaic_prob       # Probility for Mosaic
             else:
                 with_mosaic = False
+            # Mosaic and ZoomOut/IoUCrop cannot coexist in the same sample.
+            # Include both the torchvision names and the OBB-specific names.
+            mosaic_conflict_ops = (
+                'RandomZoomOut',
+                'RandomIoUCrop',
+                'OBBZoomOut',
+                'OBBIoUCrop',
+            )
             for transform in self.transforms:
                 if (type(transform).__name__ in policy_ops and cur_epoch < policy_epoch[0]):   # first stage: NoAug
                     pass
@@ -93,7 +101,7 @@ class Compose(T.Compose):
                     if (type(transform).__name__ == 'Mosaic' and not with_mosaic):      
                         pass
                     # Mosaic and Zoomout/IoUCrop can not be co-existed in the same sample
-                    elif (type(transform).__name__ == 'RandomZoomOut' or type(transform).__name__ == 'RandomIoUCrop') and with_mosaic:      
+                    elif type(transform).__name__ in mosaic_conflict_ops and with_mosaic:
                         pass
                     else:
                         sample = transform(sample)
