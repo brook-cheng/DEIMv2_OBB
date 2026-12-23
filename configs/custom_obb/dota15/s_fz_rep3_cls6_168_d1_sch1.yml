@@ -1,0 +1,193 @@
+# ============================================================================
+# [168 server] small_cls6 消融: 冻结 ViT-S/16 骨干 (08c60483) + rep3 角度表征
+# ============================================================================
+# 模型段:
+#   - 骨干 dinov3_vits16 + STA adapter, finetune=False (冻结 dinov3; adapter/encoder/decoder 训练)
+#   - STA adapter → hidden_dim 192; HybridEncoder [192,192,192]; DEIMTransformer 6层 300 query (OBB)
+#   - angle_rep=3 (解耦角度流) + obbox_rep_dim=5
+# 数据: small_cls6 子集 (6 个小目标类别, 16 类标签空间不变), 官方 1024/gap200 切图,
+#   DotaDataset 直读官方 labelTxt 格式。
+# 评估口径: 训练内 val 为 COCO 风格监控指标; 最终指标走官方 DOTA_devkit
+#   (ResultMerge + dota-v1.5_evaluation_task1, VOC07 11点 AP @ IoU 0.5)。
+# 注意: 切图训练集含 difficult=1/2 标注, loader 不区分 difficult (官方 v1.5
+#   评估脚本同样全部按 difficult=0 处理, 口径自洽)。
+# ============================================================================
+__include__: [
+  '../../runtime.yml',
+  '../../base/dataloader.yml',
+  '../../base/optimizer.yml',
+  '../../dataset/dota_detection.yml',
+  '../dataset_common.yml',
+  '../deimv2_obb_common.yml'
+]
+
+# ---- 项目级配置 ----
+output_dir: ./outputs/dota15_cls6_s_fz_d1_sch1
+comet_project_name: 'deimv2_obb_dota15'
+eval_spatial_size: [1024, 1024]   # 模型构造时缓存 anchor 用的输入分辨率 [H, W]
+checkpoint_freq: 10              # 每 N 个 epoch 保存一次 checkpoint
+num_classes: 16                 # DOTA-v1.5 全部 16 类
+
+# ---- DEIM FlatCosine 学习率调度器 ----
+epoches: 50
+warmup_iter: 5      # 仓库惯例 ~0.1*epoches
+flat_epoch: 25      # epoches // 2
+no_aug_epoch: 10     # FlatCosine 尾段: 最后 N 个 epoch LR=min (不控制数据增强)
+
+#### ES-Base: EMA mAP50_95 early stopping (保持关闭, 跑满 50 epoch)
+early_stopping:
+  enabled: False
+  metric: mAP50_95
+  mode: max
+  min_epochs: 12
+  patience: 8
+  min_delta: 0.0001
+  restore_best: true
+
+# ---- 训练数据: small_cls6 子集 train patch (来自官方 1024/200 切图) ----
+# 训练 transforms 的 ops 未包含 Mosaic; 其余 OBB 增强保留 (见下方 ops)。
+train_dataloader:
+  total_batch_size: 6
+  num_workers: 4
+  dataset:
+    type: DotaDataset
+    cache_images: disk    # 图像解码结果缓存为磁盘 npy
+    cache_ram: 0
+    img_folder: /data/cx_dir/project_data/model_test/small_cls6/train_1024/images
+    ann_folder: /data/cx_dir/project_data/model_test/small_cls6/train_1024/labelTxt
+    classes_file: ./configs/custom_obb/dota15/classes.txt
+    format: 'DOTA'
+    transforms:
+      ops:
+        - {type: RandomPhotometricDistort, p: 0.5}   # 随机色彩扰动
+        - {type: OBBZoomOut, fill: 0}                # 随机缩放 (zoom-out)
+        - {type: OBBIoUCrop, p: 0.8}                 # 基于 IoU 的随机裁剪
+        - {type: OBBSanitize, min_size: 1}           # 清理过小/无效标注
+        - {type: OBBFlip}                            # 随机水平+垂直翻转
+        - {type: OBBResize, size: [1024, 1024]}        # 1024 patch → 训练尺寸
+        - {type: OBBSanitize, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: OBBConvertBoxes, normalize: True, img_size: [1024, 1024]}
+        - {type: Normalize, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
+      # 增强调度 (container.stop_epoch_forward, 只按 policy_epoch[0] 与 policy_epoch[-1] 分段):
+      #   epoch 0-4   : 跳过 policy_ops
+      #   epoch 5-19  : 启用 policy_ops
+      #   epoch 20-49 : 跳过 policy_ops
+      #   中间边界 10 仅在启用 Mosaic 时生效 (本配置 ops 无 Mosaic)。
+      policy:
+        epoch: [5, 10, 20]
+        ops: ['RandomPhotometricDistort', 'OBBZoomOut', 'OBBIoUCrop']
+  collate_fn:
+    base_size: 1024
+    # Mixup: epoch 5-9; CopyBlend: epoch 10-19 (区间左闭右开)
+    mixup_prob: 0.5
+    mixup_epochs: [5, 10]
+    stop_epoch: 20             # stage 切换: epoch20 加载 best_stg1 并重置 EMA; 之后保存 best_stg2
+    copyblend_prob: 0.5
+    copyblend_epochs: [10, 20]
+    area_threshold: 100
+    num_objects: 3
+    with_expand: True
+    expand_ratios: [0.1, 0.25]
+    ema_restart_decay: 0.9999
+    base_size_repeat: null    # null → 不生成多尺度列表 (无多尺度训练)
+
+# ---- 验证数据: small_cls6 子集 val patch (仅训练内监控, COCO 风格指标) ----
+val_dataloader:
+  total_batch_size: 2
+  num_workers: 2
+  dataset:
+    cache_images: disk    # 与 train 一致, 避免每轮 val 重复解码 2525 张 PNG
+    img_folder: /data/cx_dir/project_data/model_test/small_cls6/val_1024/images
+    ann_folder: /data/cx_dir/project_data/model_test/small_cls6/val_1024/labelTxt
+    classes_file: ./configs/custom_obb/dota15/classes.txt
+    format: 'DOTA'
+    transforms:
+      ops:
+        - {type: OBBResize, size: [1024, 1024]}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: OBBConvertBoxes, normalize: True, img_size: [1024, 1024]}
+        - {type: Normalize, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
+
+DEIM:
+  resampler: ResizerNet # 可学习下采样: ResizerNet， ResamplerNet
+  backbone: DINOv3STAsResAtten
+  encoder: HybridEncoder
+  decoder: DEIMTransformer
+
+ResizerNet:
+  out_size: 1024
+  filters: 16
+  num_repvgg_blocks: 1
+
+# ---- Backbone: DINOv3 ViT-S/16 + STA Adapter ----
+# finetune=False 冻结 dinov3; interaction_indexes=[] 使用全部 ViT 层
+# weights_path: ViT-S/16 预训练权重 (08c60483)
+DINOv3STAsResAtten:
+  name: dinov3_vits16
+  weights_path: ./ckpts/dinov3_vits16_pretrain_lvd1689m-08c60483.pth
+  interaction_indexes: []
+  finetune: False
+  conv_inplane: 64
+  hidden_dim: 192
+  adapter_type: 'sta'
+
+# ---- Encoder: Hybrid Encoder ----
+HybridEncoder:
+  in_channels: [192, 192, 192]
+  hidden_dim: 192
+  dim_feedforward: 512
+
+# ---- Decoder: DEIMTransformer (rep3) ----
+DEIMTransformer:
+  feat_channels: [192, 192, 192]
+  hidden_dim: 192
+  dim_feedforward: 512
+  box_mode: obb
+  angle_rep: 3            # rep3: 5D refinement + 解耦角度流 (abl_rep3.yml)
+
+PostProcessor:
+  box_mode: obb
+
+# ---- Optimizer: AdamW 三组学习率 ----
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*.dinov3)(?!.*(?:norm|bn|bias)).*$'   # backbone 非 norm/bn/bias
+      lr: 0.00001
+    -
+      params: '^(?=.*.dinov3)(?=.*(?:norm|bn|bias)).*$'   # backbone norm/bn/bias
+      lr: 0.00001
+      weight_decay: 0.
+    -
+      params: '^(?=.*(?:sta|encoder|decoder))(?=.*(?:norm|bn|bias)).*$'  # adapter/encoder/decoder norm/bn/bias
+      weight_decay: 0.
+  lr: 0.0005
+  betas: [0.9, 0.999]
+  weight_decay: 0.000125
+
+# ---- Loss: DEIMCriterion (rep3 派生维度) ----
+DEIMCriterion:
+  weight_dict: {loss_mal: 2, loss_bbox: 5, loss_probiou: 5, loss_angle: 3, loss_kld: 2, loss_fgl: 0.15, loss_ddf: 1.5}
+  losses: ['mal', 'boxes', 'local']
+  use_yolo_probiou: true
+  use_yolo_angle: true
+  keep_kld: true
+  angle_lambda: 3.0
+  gamma: 1.0
+  alpha: 0.75
+  reg_max: 32
+  box_mode: obb
+  obbox_rep_dim: 5              # rep3 → 5 (rep0/2 → 6)
+
+  matcher:
+    type: HungarianMatcher
+    weight_dict: {cost_class: 2, cost_bbox: 5, cost_probiou: 5, cost_angle: 3, cost_chamfer: 2, late_cost_bbox: 0.25}
+    angle_order_alpha: 1.0
+    alpha: 0.25
+    gamma: 2.0
+    change_matcher: False
+    iou_order_alpha: 4.0
+    matcher_change_epoch: 112
+    box_mode: obb
