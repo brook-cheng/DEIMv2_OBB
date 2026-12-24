@@ -62,11 +62,13 @@ class C3K2Module(nn.Module):
             ]
         )
 
-    def forward(self, x):
+    def forward(self, x, return_c1=False):
         c1 = self.stem(x)
         c2 = self.c3k2_1(c1)  # 1/8
         c3 = self.c3k2_2(c2)  # 1/16
         c4 = self.c3k2_3(c3)  # 1/32
+        if return_c1:
+            return c1, c2, c3, c4
         return c2, c3, c4
 
 
@@ -128,12 +130,14 @@ class SpatialPriorModulev2(nn.Module):
             ]
         )
 
-    def forward(self, x):
+    def forward(self, x, return_c1=False):
         c1 = self.stem(x)
         c2 = self.conv2(c1)  # 1/8
         c3 = self.conv3(c2)  # 1/16
         c4 = self.conv4(c3)  # 1/32
 
+        if return_c1:
+            return c1, c2, c3, c4
         return c2, c3, c4
 
 
@@ -151,6 +155,7 @@ class DINOv3STAsResAtten(nn.Module):
         adapter_type="c3k2",
         conv_inplane=16,
         hidden_dim=None,
+        return_4scale=False,
     ):
         super(DINOv3STAsResAtten, self).__init__()
         if "dinov3" in name:
@@ -190,6 +195,11 @@ class DINOv3STAsResAtten(nn.Module):
         embed_dim = self.dinov3.embed_dim
         self.interaction_indexes = interaction_indexes
         self.patch_size = patch_size
+        self.return_4scale = bool(return_4scale)
+        if self.return_4scale and adapter_type not in ("sta", "c3k2"):
+            raise ValueError(
+                "return_4scale=True requires adapter_type in ('sta', 'c3k2')"
+            )
 
         if not finetune:
             self.dinov3.eval()
@@ -325,7 +335,10 @@ class DINOv3STAsResAtten(nn.Module):
         # fusion
         fused_feats = []
         if self.adapter_type in ["sta", "c3k2"]:
-            detail_feats = self.sta(x)
+            detail_feats = self.sta(x, return_c1=self.return_4scale)
+            c1 = detail_feats[0] if self.return_4scale else None
+            if self.return_4scale:
+                detail_feats = detail_feats[1:]
             for sem_feat, detail_feat in zip(sem_feats, detail_feats):
                 fused_feats.append(torch.cat([sem_feat, detail_feat], dim=1))
         else:
@@ -337,4 +350,6 @@ class DINOv3STAsResAtten(nn.Module):
 
         # save_pca_features(x, [c2, sem_feats[0], c3, sem_feats[1], c4, sem_feats[2]])
 
+        if self.return_4scale:
+            return c1, c2, c3, c4
         return c2, c3, c4
