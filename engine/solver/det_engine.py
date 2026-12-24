@@ -261,6 +261,9 @@ def train_one_epoch(
                 else t,
                 outputs,
             )
+            # LtD (scheme 2): criterion/matcher must see the warped targets in
+            # the sampled/model space; base paths do not emit this key.
+            loss_targets = outputs.pop("_loss_targets", targets)
 
             if (
                 torch.isnan(outputs["pred_boxes"]).any()
@@ -278,7 +281,7 @@ def train_one_epoch(
                 dist_utils.save_on_master(new_state, "./NaN.pth")
 
             with torch.autocast(device_type=str(device), enabled=False):
-                loss_dict = criterion(outputs, targets, **metas)
+                loss_dict = criterion(outputs, loss_targets, **metas)
 
             raise_for_nonfinite_losses(loss_dict, epoch=epoch, step=i, global_step=global_step)
 
@@ -317,7 +320,8 @@ def train_one_epoch(
 
         else:
             outputs = model(samples, targets=targets)
-            loss_dict = criterion(outputs, targets, **metas)
+            loss_targets = outputs.pop("_loss_targets", targets)
+            loss_dict = criterion(outputs, loss_targets, **metas)
             raise_for_nonfinite_losses(loss_dict, epoch=epoch, step=i, global_step=global_step)
 
             optimizer.zero_grad()

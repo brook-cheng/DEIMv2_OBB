@@ -21,3 +21,4 @@ from .postprocessor import PostProcessor
 from .deim_criterion import DEIMCriterion
 from .deim_decoder import DEIMTransformer
 from .resizer_net import ResizerNet
+from .resampler_net import ResamplerNet

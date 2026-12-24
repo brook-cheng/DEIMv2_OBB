@@ -634,6 +634,43 @@ class DEIMCriterion(nn.Module):
         assert loss in loss_map, f"do you really want to compute {loss} loss?"
         return loss_map[loss](outputs, targets, indices, num_boxes, **kwargs)
 
+    def loss_density(self, outputs):
+        """LtD density regularizer: MSE between per-sample min-max normalized
+        predicted density and box-geometry target density.
+
+        Samples with no boxes (``density_valid <= 0.5`` or an all-zero target)
+        are excluded, so empty targets never produce NaN/extra loss.
+        """
+        pred = outputs["density_pred"].float()
+        target = outputs["density_target"].float()
+        if pred.shape != target.shape:
+            raise ValueError(
+                f"density_pred {tuple(pred.shape)} != density_target {tuple(target.shape)}"
+            )
+        b = pred.shape[0]
+        p = pred.reshape(b, -1)
+        t = target.reshape(b, -1)
+        p_min = p.amin(dim=1, keepdim=True)
+        p_max = p.amax(dim=1, keepdim=True)
+        t_min = t.amin(dim=1, keepdim=True)
+        t_max = t.amax(dim=1, keepdim=True)
+        # Zero-initialized DensityNet gives an exactly uniform softmax at the
+        # start, where max-min == 0.  A tiny epsilon (1e-8) would make the
+        # normalized gradient ~1/eps and destabilize training.  Floor the
+        # range at the uniform-cell scale 1/N so the derivative stays O(1).
+        p_norm = (p - p_min) / (p_max - p_min).clamp_min(1.0 / p.shape[1])
+        t_norm = (t - t_min) / (t_max - t_min).clamp_min(1.0 / t.shape[1])
+        mse = ((p_norm - t_norm) ** 2).mean(dim=1)  # [B]
+
+        valid = outputs.get("density_valid")
+        if valid is None:
+            mask = t.sum(dim=1) > 0
+        else:
+            mask = valid.to(device=mse.device, dtype=mse.dtype) > 0.5
+        if bool(mask.any()):
+            return mse[mask].mean()
+        return pred.sum() * 0.0
+
     def forward(self, outputs, targets, epoch=0, **kwargs):
         """This performs the loss computation.
         Parameters:
@@ -828,6 +865,14 @@ class DEIMCriterion(nn.Module):
                     }
                     l_dict = {k + "_dn_pre": v for k, v in l_dict.items()}
                     losses.update(l_dict)
+
+        # LtD density regularizer (scheme 2).  Added once for the main output;
+        # detection losses above are unchanged.
+        if "density_pred" in outputs and "density_target" in outputs:
+            density_loss = self.loss_density(outputs)
+            if "loss_density" in self.weight_dict:
+                density_loss = density_loss * self.weight_dict["loss_density"]
+            losses["loss_density"] = density_loss
 
         return losses
 
