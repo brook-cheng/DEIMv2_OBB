@@ -15,6 +15,7 @@ __all__ = [
 class DEIM(nn.Module):
     __inject__ = [
         "resampler",
+        "redhf",
         "backbone",
         "encoder",
         "decoder",
@@ -26,9 +27,13 @@ class DEIM(nn.Module):
         encoder: nn.Module,
         decoder: nn.Module,
         resampler: nn.Module = None,
+        redhf: nn.Module = None,
     ):
         super().__init__()
+        if resampler is not None and redhf is not None:
+            raise ValueError("DEIM: redhf cannot be combined with resampler")
         self.resampler = resampler
+        self.redhf = redhf
         self.backbone = backbone
         self.decoder = decoder
         self.encoder = encoder
@@ -39,7 +44,27 @@ class DEIM(nn.Module):
                 return self._forward_with_deformer(x, targets)
             x = self.resampler(x)
         x = self.backbone(x)
+        c1 = None
+        if self.redhf is not None:
+            if not isinstance(x, (tuple, list)) or len(x) != 4:
+                raise ValueError(
+                    "DEIM with redhf expects backbone to return the 4-tuple "
+                    "(c1,c2,c3,c4); set DINOv3STAsResAtten.return_4scale=True"
+                )
+            c1, x = x[0], x[1:]
         x = self.encoder(x)
+        if self.redhf is not None:
+            redhf_out = self.redhf(c1, x)
+            outputs = self.decoder(
+                redhf_out["query_feats"],
+                targets,
+                mem_feats=redhf_out["mem_feats"],
+            )
+            if isinstance(outputs, dict):
+                for k in ("egss_cls", "egss_reg"):
+                    if k in redhf_out:
+                        outputs[k] = redhf_out[k]
+            return outputs
         x = self.decoder(x, targets)
 
         return x

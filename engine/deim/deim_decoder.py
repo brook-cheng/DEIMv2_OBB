@@ -474,6 +474,8 @@ class DEIMTransformer(nn.Module):
         share_score_head=False,
         box_mode="hbb",
         angle_rep=0,
+        mem_num_levels=None,
+        mem_num_points=None,
     ):
         super().__init__()
         assert len(feat_channels) <= num_levels
@@ -487,6 +489,28 @@ class DEIMTransformer(nn.Module):
         self.nhead = nhead
         self.feat_strides = feat_strides
         self.num_levels = num_levels
+        if mem_num_levels is None:
+            mem_num_levels = num_levels
+        mem_num_levels = int(mem_num_levels)
+        if mem_num_points is None:
+            if isinstance(num_points, (list, tuple)):
+                if len(num_points) != mem_num_levels:
+                    raise ValueError(
+                        f"num_points list length {len(num_points)} != mem_num_levels {mem_num_levels}"
+                    )
+                mem_num_points = list(num_points)
+            else:
+                mem_num_points = [num_points] * mem_num_levels
+        elif isinstance(mem_num_points, (int, float)):
+            mem_num_points = [int(mem_num_points)] * mem_num_levels
+        else:
+            mem_num_points = list(mem_num_points)
+        if len(mem_num_points) != mem_num_levels:
+            raise ValueError(
+                f"mem_num_points length {len(mem_num_points)} != mem_num_levels {mem_num_levels}"
+            )
+        self.mem_num_levels = mem_num_levels
+        self.mem_num_points = [int(x) for x in mem_num_points]
         self.num_classes = num_classes
         self.num_queries = num_queries
         self.eps = eps
@@ -534,8 +558,8 @@ class DEIMTransformer(nn.Module):
             dim_feedforward,
             dropout,
             activation,
-            num_levels,
-            num_points,
+            self.mem_num_levels,
+            self.mem_num_points,
             cross_attn_method=cross_attn_method,
             use_gateway=use_gateway,
         )
@@ -546,8 +570,8 @@ class DEIMTransformer(nn.Module):
             dim_feedforward,
             dropout,
             activation,
-            num_levels,
-            num_points,
+            self.mem_num_levels,
+            self.mem_num_points,
             cross_attn_method=cross_attn_method,
             layer_scale=layer_scale,
             use_gateway=use_gateway,
@@ -842,6 +866,31 @@ class DEIMTransformer(nn.Module):
         feat_flatten = torch.concat(feat_flatten, 1)
         return feat_flatten, spatial_shapes
 
+    def _get_memory_input(self, mem_feats: List[torch.Tensor]):
+        """Flatten the decoder-only memory (FSQI supports 4 levels).
+
+        Query selection uses `_get_encoder_input` on the 3-level query
+        features; FSQI adds P_hi only to this memory path, so P_hi never
+        participates in top-k / anchors.
+        """
+        if len(mem_feats) != self.mem_num_levels:
+            raise ValueError(
+                f"mem_feats has {len(mem_feats)} levels, expected {self.mem_num_levels}"
+            )
+        feat_flatten = []
+        spatial_shapes = []
+        for feat in mem_feats:
+            if feat.ndim != 4:
+                raise ValueError(f"memory feature must be 4D, got {tuple(feat.shape)}")
+            if feat.shape[1] != self.hidden_dim:
+                raise ValueError(
+                    f"memory feature channels {feat.shape[1]} != hidden_dim {self.hidden_dim}"
+                )
+            h, w = feat.shape[-2:]
+            feat_flatten.append(feat.flatten(2).permute(0, 2, 1))
+            spatial_shapes.append([h, w])
+        return torch.concat(feat_flatten, 1), spatial_shapes
+
     def _generate_anchors(
         self, spatial_shapes=None, grid_size=0.05, dtype=torch.float32, device="cpu"
     ):
@@ -1038,9 +1087,15 @@ class DEIMTransformer(nn.Module):
 
         return topk_memory, topk_logits, topk_anchors
 
-    def forward(self, feats, targets=None):
-        # input projection and embedding
-        memory, spatial_shapes = self._get_encoder_input(feats)
+    def forward(self, feats, targets=None, mem_feats=None):
+        # Query selection always uses the encoder/query features (3-level in
+        # our model).  FSQI optionally supplies a larger decoder-only memory
+        # (e.g. [P_hi, P3', P4, P5]).
+        query_memory, query_spatial_shapes = self._get_encoder_input(feats)
+        if mem_feats is None:
+            memory, spatial_shapes = query_memory, query_spatial_shapes
+        else:
+            memory, spatial_shapes = self._get_memory_input(mem_feats)
 
         # prepare denoising training
         if self.training and self.num_denoising > 0:
@@ -1070,7 +1125,7 @@ class DEIMTransformer(nn.Module):
             enc_topk_bboxes_list,
             enc_topk_logits_list,
         ) = self._get_decoder_input(
-            memory, spatial_shapes, denoising_logits, denoising_bbox_unact
+            query_memory, query_spatial_shapes, denoising_logits, denoising_bbox_unact
         )
         # decoder
         # out_bboxes: 每层预测框; out_logits: 每层输出logits; out_corners: 每层输出refinement 值

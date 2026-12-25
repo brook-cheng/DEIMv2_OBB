@@ -73,6 +73,13 @@ class DEIMCriterion(nn.Module):
         angle_lambda=3.0,
         adr_loss=False,
         img_size=1024,
+        egss_stride=8,
+        egss_r_min=0.0,
+        egss_r_max=8.0,
+        egss_cls_weight=1.0,
+        egss_reg_weight=0.10,
+        egss_cls_alpha=0.25,
+        egss_cls_gamma=2.0,
     ):
         """Create the criterion.
         Parameters:
@@ -111,6 +118,13 @@ class DEIMCriterion(nn.Module):
         self.angle_lambda = angle_lambda
         self.adr_loss = adr_loss
         self.img_size = img_size
+        self.egss_stride = egss_stride
+        self.egss_r_min = egss_r_min
+        self.egss_r_max = egss_r_max
+        self.egss_cls_weight = egss_cls_weight
+        self.egss_reg_weight = egss_reg_weight
+        self.egss_cls_alpha = egss_cls_alpha
+        self.egss_cls_gamma = egss_cls_gamma
 
         if self.box_mode == "obb" and self.adr_loss:
             required_keys = ["loss_extrect_l1", "loss_extrect_giou", "loss_offset_l1"]
@@ -671,6 +685,25 @@ class DEIMCriterion(nn.Module):
             return mse[mask].mean()
         return pred.sum() * 0.0
 
+    def loss_egss(self, outputs, targets):
+        """ReDHF EGSS training-only shallow auxiliary loss (direction 2-R)."""
+        from .redhf import compute_egss_loss
+
+        return compute_egss_loss(
+            outputs["egss_cls"],
+            outputs["egss_reg"],
+            targets,
+            img_size=self.img_size,
+            num_classes=self.num_classes,
+            stride=self.egss_stride,
+            r_min=self.egss_r_min,
+            r_max=self.egss_r_max,
+            cls_weight=self.egss_cls_weight,
+            reg_weight=self.egss_reg_weight,
+            cls_alpha=self.egss_cls_alpha,
+            cls_gamma=self.egss_cls_gamma,
+        )["loss_egss"]
+
     def forward(self, outputs, targets, epoch=0, **kwargs):
         """This performs the loss computation.
         Parameters:
@@ -873,6 +906,13 @@ class DEIMCriterion(nn.Module):
             if "loss_density" in self.weight_dict:
                 density_loss = density_loss * self.weight_dict["loss_density"]
             losses["loss_density"] = density_loss
+
+        # ReDHF EGSS auxiliary supervision (direction 2-R; training only).
+        if "egss_cls" in outputs and "egss_reg" in outputs:
+            egss_loss = self.loss_egss(outputs, targets)
+            if "loss_egss" in self.weight_dict:
+                egss_loss = egss_loss * self.weight_dict["loss_egss"]
+            losses["loss_egss"] = egss_loss
 
         return losses
 
