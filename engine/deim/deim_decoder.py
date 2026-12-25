@@ -33,6 +33,7 @@ from .obb_angle_contract import (
     shifted_norm_to_physical_rad,
     physical_rad_to_shifted_norm,
 )
+from .query_refiner import QueryContextRefiner
 
 __all__ = ["DEIMTransformer"]
 
@@ -476,6 +477,8 @@ class DEIMTransformer(nn.Module):
         angle_rep=0,
         mem_num_levels=None,
         mem_num_points=None,
+        query_refiner=False,
+        query_refiner_act="silu",
     ):
         super().__init__()
         assert len(feat_channels) <= num_levels
@@ -521,6 +524,16 @@ class DEIMTransformer(nn.Module):
 
         self.box_mode = box_mode
         self.angle_rep = angle_rep
+        self.query_refiner_enabled = bool(query_refiner)
+        self.query_refiner = (
+            QueryContextRefiner(
+                hidden_dim=hidden_dim,
+                num_levels=num_levels,
+                act=query_refiner_act,
+            )
+            if self.query_refiner_enabled
+            else None
+        )
         self.num_r_layers = num_layers
 
         # num_reg_dist: vertex bias for refienment, used in LQE
@@ -1038,7 +1051,20 @@ class DEIMTransformer(nn.Module):
         else:
             content = enc_topk_memory.detach()
 
-        enc_topk_bbox_unact = enc_topk_bbox_unact.detach()
+        if self.query_refiner is not None:
+            # Direction 3: refine top-k query content and initial reference
+            # boxes with oriented local context from all query levels. Inputs
+            # are detached to keep encoder/enc-head gradients unchanged;
+            # zero-init residual projections make this an exact identity at
+            # initialization (decoder input equals baseline query input).
+            content, enc_topk_bbox_unact = self.query_refiner(
+                content,
+                enc_topk_bbox_unact.detach(),
+                memory.detach(),
+                spatial_shapes,
+            )
+        else:
+            enc_topk_bbox_unact = enc_topk_bbox_unact.detach()
 
         if denoising_bbox_unact is not None:
             enc_topk_bbox_unact = torch.concat(

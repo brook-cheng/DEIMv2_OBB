@@ -24,3 +24,4 @@ from .resizer_net import ResizerNet
 from .resampler_net import ResamplerNet
 from .pbm_hybrid_encoder import PBMHybridEncoder
 from .redhf import ReDHF
+from .query_refiner import QueryContextRefiner
