@@ -58,7 +58,7 @@ class DEIM(nn.Module):
             outputs = self.decoder(
                 redhf_out["query_feats"],
                 targets,
-                mem_feats=redhf_out["mem_feats"],
+                mem_feats=redhf_out.get("mem_feats"),
             )
             if isinstance(outputs, dict):
                 for k in ("egss_cls", "egss_reg"):

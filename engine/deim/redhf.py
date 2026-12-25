@@ -429,12 +429,14 @@ class ReDHF(nn.Module):
         residual: bool = True,
         act: str = "silu",
         egss_enabled: bool = True,
+        fsqi_enabled: bool = True,
         egss_num_convs: int = 2,
         num_classes: int = 16,
     ):
         super().__init__()
         self.hidden_dim = hidden_dim
         self.egss_enabled = bool(egss_enabled)
+        self.fsqi_enabled = bool(fsqi_enabled)
         self.csdf = CSDF(
             hidden_dim=hidden_dim,
             c1_channels=c1_channels,
@@ -469,7 +471,7 @@ class ReDHF(nn.Module):
             "p_hi": p_hi,
             "p3_prime": p3_prime,
             "query_feats": [p3_prime, p4, p5],
-            "mem_feats": [p_hi, p3_prime, p4, p5],
+            "mem_feats": [p_hi, p3_prime, p4, p5] if self.fsqi_enabled else None,
         }
         if self.training and self.egss is not None:
             egss = self.egss(p3_prime)

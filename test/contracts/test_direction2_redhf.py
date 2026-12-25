@@ -206,6 +206,15 @@ def test_redhf_container_train_eval_contract_and_backward():
     assert len(ev["query_feats"]) == 3 and len(ev["mem_feats"]) == 4
     assert torch.allclose(ev["query_feats"][0], ev["mem_feats"][1])
 
+    # Ablation switches: EGSS off and FSQI off leave CSDF-only query features.
+    off = _small_redhf(egss_enabled=False, fsqi_enabled=False).train()
+    off_out = off(c1.detach(), [f.detach() for f in feats3])
+    assert "egss_cls" not in off_out and "egss_reg" not in off_out
+    assert off_out["mem_feats"] is None
+    assert [tuple(x.shape) for x in off_out["query_feats"]] == [
+        (2, 32, 16, 16), (2, 32, 8, 8), (2, 32, 4, 4)
+    ]
+
 
 def _make_small_transformer(mem=False, aux_loss=False):
     kwargs = dict(
@@ -403,6 +412,7 @@ def test_redhf_config_and_components_injection():
     assert g["ReDHF"]["residual"] is True
     assert g["ReDHF"]["p1_expansion"] == 1.0 and g["ReDHF"]["p1_depth_mult"] == 1.0
     assert g["ReDHF"]["act"] == "silu"
+    assert g["ReDHF"]["fsqi_enabled"] is True
     assert g["DEIMTransformer"]["mem_num_levels"] == 4
     assert list(g["DEIMTransformer"]["mem_num_points"]) == [8, 4, 4, 4]
     assert g["DEIMCriterion"]["weight_dict"]["loss_egss"] == 1.0

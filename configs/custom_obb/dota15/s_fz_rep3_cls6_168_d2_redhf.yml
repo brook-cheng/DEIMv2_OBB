@@ -142,6 +142,7 @@ ReDHF:
   residual: True          # CSDF-B 残差版；False = 论文 Eq.3 无残差
   act: silu               # 新模块沿用 neck 的 BN + SiLU
   egss_enabled: True
+  fsqi_enabled: True      # False -> 仅 CSDF(+EGSS)，decoder 保持 3-level memory (mem_num_levels 需用默认 3)
   egss_num_convs: 2
 
 # ---- Encoder: Hybrid Encoder ----
