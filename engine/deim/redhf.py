@@ -182,9 +182,16 @@ class EGSSHead(nn.Module):
         num_classes: int = 16,
         num_convs: int = 2,
         act: str = "silu",
+        cls_prior_prob: float = 0.01,
     ):
         super().__init__()
         self.num_classes = num_classes
+        cls_prior_prob = float(cls_prior_prob)
+        if not 0.0 < cls_prior_prob < 1.0:
+            raise ValueError(
+                f"cls_prior_prob must be in (0,1), got {cls_prior_prob}"
+            )
+        self.cls_prior_prob = cls_prior_prob
 
         def _tower(out_channels: int) -> nn.Sequential:
             layers: List[nn.Module] = []
@@ -203,6 +210,14 @@ class EGSSHead(nn.Module):
 
         self.cls_tower = _tower(num_classes)
         self.reg_tower = _tower(4)
+        # RetinaNet-style classification bias prior.  The focal loss is
+        # normalized by the very small number of positive P3' cells; with
+        # bias=0 the initial p=0.5 makes the ~262k negative logits dominate
+        # loss_egss (measured 873~2662 vs detection 131~176).  bias=-log((1-pi)/pi)
+        # with pi=0.01 keeps the initial foreground probability ~1%, bringing
+        # loss_egss back to O(1) without changing its formula or weight.
+        bias_value = -math.log((1.0 - cls_prior_prob) / cls_prior_prob)
+        nn.init.constant_(self.cls_tower[-1].bias, bias_value)
 
     def forward(self, p3_prime: torch.Tensor) -> Dict[str, torch.Tensor]:
         return {
@@ -431,6 +446,7 @@ class ReDHF(nn.Module):
         egss_enabled: bool = True,
         fsqi_enabled: bool = True,
         egss_num_convs: int = 2,
+        egss_cls_prior_prob: float = 0.01,
         num_classes: int = 16,
     ):
         super().__init__()
@@ -453,6 +469,7 @@ class ReDHF(nn.Module):
                 num_classes=num_classes,
                 num_convs=egss_num_convs,
                 act=act,
+                cls_prior_prob=egss_cls_prior_prob,
             )
             if self.egss_enabled
             else None

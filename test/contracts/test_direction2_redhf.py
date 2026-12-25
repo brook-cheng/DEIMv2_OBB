@@ -106,6 +106,9 @@ def test_csdf_non_residual_mode_and_backward():
 def test_egss_head_shapes_and_loss_backward():
     torch.manual_seed(2)
     head = EGSSHead(hidden_dim=32, num_classes=4, num_convs=2, act="silu")
+    expected_bias = -math.log((1.0 - 0.01) / 0.01)
+    actual_bias = head.cls_tower[-1].bias.detach()
+    assert torch.allclose(actual_bias, torch.full_like(actual_bias, expected_bias), atol=1e-5)
     p3p = torch.randn(2, 32, 16, 16, requires_grad=True)
     out = head(p3p)
     assert out["cls_logits"].shape == (2, 4, 16, 16)
@@ -134,6 +137,35 @@ def test_egss_head_shapes_and_loss_backward():
     assert res["positive_mask"].any()
     res["loss_egss"].backward()
     assert p3p.grad is not None and torch.isfinite(p3p.grad).all()
+
+
+def test_egss_initial_classification_loss_is_calibrated():
+    # Regression guard for the bias=0 focal-loss explosion: on a realistic
+    # 128x128 P3' grid with only a few positive cells, the prior π=0.01 keeps
+    # initial loss_egss_cls O(1) instead of hundreds/thousands.
+    head = EGSSHead(hidden_dim=8, num_classes=4, num_convs=0, act="silu")
+    # num_convs=0: tower is just the final 1x1 Conv, whose bias has prior π=0.01.
+    p3p = torch.zeros(1, 8, 128, 128)
+    out = head(p3p)
+    # 64px x 64px at 1024 input -> r = sqrt(64*64)/8 = 8, included at r_max=8.
+    boxes = torch.tensor([[0.5, 0.5, 0.0625, 0.0625, 0.0]])
+    targets = [{"boxes": boxes, "labels": torch.tensor([1])}]
+    res = compute_egss_loss(
+        out["cls_logits"],
+        out["reg"],
+        targets,
+        img_size=1024,
+        num_classes=4,
+        stride=8,
+        r_min=0.0,
+        r_max=8.0,
+        cls_weight=1.0,
+        reg_weight=0.10,
+    )
+    # With the old bias=0 initialization this was hundreds/thousands.
+    assert res["positive_mask"].any()
+    assert torch.isfinite(res["loss_egss_cls"])
+    assert res["loss_egss_cls"].item() < 10.0
 
 
 def test_egss_rotated_ellipse_and_r_max_8_vs_16():

@@ -144,6 +144,7 @@ ReDHF:
   egss_enabled: True
   fsqi_enabled: True      # False -> 仅 CSDF(+EGSS)，decoder 保持 3-level memory (mem_num_levels 需用默认 3)
   egss_num_convs: 2
+  egss_cls_prior_prob: 0.01   # RetinaNet式 cls bias初值 -log((1-pi)/pi)，修复初始 loss_egss_cls 量级
 
 # ---- Encoder: Hybrid Encoder ----
 HybridEncoder:
