@@ -31,12 +31,12 @@ checkpoint_freq: 10              # 每 N 个 epoch 保存一次 checkpoint
 num_classes: 16                 # DOTA-v1.5 全部 16 类
 
 # ---- DEIM FlatCosine 学习率调度器 ----
-epoches: 50
-warmup_iter: 5      # 仓库惯例 ~0.1*epoches
-flat_epoch: 25      # epoches // 2
-no_aug_epoch: 10     # FlatCosine 尾段: 最后 N 个 epoch LR=min (不控制数据增强)
+epoches: 90
+warmup_iter: 9      # 仓库惯例 ~0.1*epoches
+flat_epoch: 45      # epoches // 2
+no_aug_epoch: 18     # FlatCosine 尾段: 最后 N 个 epoch LR=min (不控制数据增强)
 
-#### ES-Base: EMA mAP50_95 early stopping (保持关闭, 跑满 50 epoch)
+#### ES-Base: EMA mAP50_95 early stopping (保持关闭, 跑满 90 epoch)
 early_stopping:
   enabled: False
   metric: mAP50_95
@@ -72,21 +72,21 @@ train_dataloader:
         - {type: OBBConvertBoxes, normalize: True, img_size: [1024, 1024]}
         - {type: Normalize, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
       # 增强调度 (container.stop_epoch_forward, 只按 policy_epoch[0] 与 policy_epoch[-1] 分段):
-      #   epoch 0-4   : 跳过 policy_ops
-      #   epoch 5-19  : 启用 policy_ops
-      #   epoch 20-49 : 跳过 policy_ops
-      #   中间边界 10 仅在启用 Mosaic 时生效 (本配置 ops 无 Mosaic)。
+      #   epoch 0-8   : 跳过 policy_ops
+      #   epoch 9-39  : 启用 policy_ops
+      #   epoch 40-89 : 跳过 policy_ops
+      #   中间边界 18 仅在启用 Mosaic 时生效 (本配置 ops 无 Mosaic)。
       policy:
-        epoch: [5, 10, 20]
+        epoch: [9, 18, 40]
         ops: ['RandomPhotometricDistort', 'OBBZoomOut', 'OBBIoUCrop']
   collate_fn:
     base_size: 1024
-    # Mixup: epoch 5-9; CopyBlend: epoch 10-19 (区间左闭右开)
+    # Mixup: epoch 9-17; CopyBlend: epoch 18-39 (区间左闭右开)
     mixup_prob: 0.5
-    mixup_epochs: [5, 10]
-    stop_epoch: 20             # stage 切换: epoch20 加载 best_stg1 并重置 EMA; 之后保存 best_stg2
+    mixup_epochs: [9, 18]
+    stop_epoch: 40             # stage 切换: epoch40 加载 best_stg1 并重置 EMA; 之后保存 best_stg2
     copyblend_prob: 0.5
-    copyblend_epochs: [10, 20]
+    copyblend_epochs: [18, 40]
     area_threshold: 100
     num_objects: 3
     with_expand: True
