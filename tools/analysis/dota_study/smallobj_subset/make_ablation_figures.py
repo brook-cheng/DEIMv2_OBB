@@ -44,7 +44,10 @@ SHORT = {
 COLORS = {k: c for _, k, c in MODELS}
 BINS = ["<8", "[8,12)", "[12,16)", "[16,24)", "[24,32)", ">=32"]
 BIN_LABELS = ["<8px", "[8,12)", "[12,16)", "[16,24)", "[24,32)", ">=32px"]
-METRIC_LABEL = {"AP50": "AP50", "AP75": "AP75", "mAP50_95": "mAP50-95"}
+METRIC_LABEL = {
+    "AP50": "AP50", "AP75": "AP75", "mAP50_95": "mAP50-95",
+    "mAP50": "AP50", "mAP75": "AP75",
+}
 METRIC_COLORS = {"AP50": "#4C78A8", "AP75": "#F58518", "mAP50_95": "#54A24B"}
 
 
