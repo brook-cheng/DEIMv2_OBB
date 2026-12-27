@@ -58,8 +58,6 @@ class HungarianMatcher(nn.Module):
         # Disabled by default (0.0); only meaningful for box_mode='obb'.
         self.cost_gaussian = float(cost_gaussian)
         self.gaussian_size_norm = float(gaussian_size_norm)
-        if self.cost_gaussian != 0.0 and self.box_mode != "obb":
-            raise ValueError("cost_gaussian is only supported for box_mode='obb'")
         if self.cost_gaussian < 0.0:
             raise ValueError("cost_gaussian must be non-negative")
         if not (self.gaussian_size_norm > 0.0):
@@ -80,6 +78,8 @@ class HungarianMatcher(nn.Module):
         self.alpha = alpha
         self.gamma = gamma
         self.box_mode = box_mode
+        if self.cost_gaussian != 0.0 and self.box_mode != "obb":
+            raise ValueError("cost_gaussian is only supported for box_mode='obb'")
         # Planned: use this factor to scale the matcher angle cost.
         self.angle_factor = angle_factor
         self.lambda_angle = lambda_angle
