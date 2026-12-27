@@ -78,9 +78,11 @@ class DEIMCriterion(nn.Module):
         egss_r_max=8.0,
         egss_cls_weight=1.0,
         egss_reg_weight=0.10,
-        egss_cls_alpha=0.25,
-        egss_cls_gamma=2.0,
-    ):
+    egss_cls_alpha=0.25,
+    egss_cls_gamma=2.0,
+    use_gaussian_loss=False,
+    gaussian_size_norm=0.05,
+):
         """Create the criterion.
         Parameters:
             matcher: module able to compute a matching between targets and proposals.
@@ -125,6 +127,14 @@ class DEIMCriterion(nn.Module):
         self.egss_reg_weight = egss_reg_weight
         self.egss_cls_alpha = egss_cls_alpha
         self.egss_cls_gamma = egss_cls_gamma
+        # Choice D4: optional tiny-object-aware rotated-Gaussian NWD loss.
+        self.use_gaussian_loss = bool(use_gaussian_loss)
+        self.gaussian_size_norm = float(gaussian_size_norm)
+        if self.use_gaussian_loss:
+            if self.box_mode != "obb":
+                raise ValueError("use_gaussian_loss is only supported for box_mode='obb'")
+            if not (self.gaussian_size_norm > 0.0):
+                raise ValueError("gaussian_size_norm must be positive")
 
         if self.box_mode == "obb" and self.adr_loss:
             required_keys = ["loss_extrect_l1", "loss_extrect_giou", "loss_offset_l1"]
@@ -416,6 +426,17 @@ class DEIMCriterion(nn.Module):
                 losses["loss_bbox"] = loss_bbox.sum() / num_boxes
                 loss_kld = kld_loss(src_boxes, target_boxes, reduction="none")
                 losses["loss_kld"] = loss_kld.sum() / num_boxes
+
+        if self.use_gaussian_loss and self.box_mode == "obb":
+            from .obb_gaussian import gaussian_obb_loss
+
+            loss_gaussian = gaussian_obb_loss(
+                src_boxes,
+                target_boxes,
+                size_norm=self.gaussian_size_norm,
+                reduction="none",
+            )
+            losses["loss_gaussian"] = loss_gaussian.sum() / num_boxes
 
         return losses
 
