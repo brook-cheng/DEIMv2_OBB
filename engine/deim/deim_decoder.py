@@ -35,6 +35,7 @@ from .obb_angle_contract import (
 )
 from .query_refiner import QueryContextRefiner
 from .tiny_query_quota import allocate_tiny_quota_indices
+from .tiny_patch_injector import TinyPatchInjector
 
 __all__ = ["DEIMTransformer"]
 
@@ -483,6 +484,11 @@ class DEIMTransformer(nn.Module):
         tiny_query_quota=False,
         tiny_query_ratio=0.25,
         tiny_query_size_threshold=0.08,
+        tiny_patch_inject=False,
+        tiny_patch_level=0,
+        tiny_patch_kernel=3,
+        tiny_patch_act="silu",
+        tiny_patch_min_half=None,
     ):
         super().__init__()
         assert len(feat_channels) <= num_levels
@@ -552,6 +558,22 @@ class DEIMTransformer(nn.Module):
                 raise ValueError("tiny_query_ratio must be >= 0")
             if not (self.tiny_query_size_threshold > 0.0):
                 raise ValueError("tiny_query_size_threshold must be positive")
+        # Choice D6: TASI-style target-aware shallow sparse patch injection.
+        # Zero-init final linear keeps the decoder input exactly baseline at
+        # initialization; tiny_mask comes from D5 when both are enabled.
+        self.tiny_patch_inject_enabled = bool(tiny_patch_inject)
+        self.tiny_patch_injector = (
+            TinyPatchInjector(
+                hidden_dim=hidden_dim,
+                num_levels=num_levels,
+                level=tiny_patch_level,
+                patch_kernel=tiny_patch_kernel,
+                act=tiny_patch_act,
+                min_half=tiny_patch_min_half,
+            )
+            if self.tiny_patch_inject_enabled
+            else None
+        )
         self.num_r_layers = num_layers
 
         # num_reg_dist: vertex bias for refienment, used in LQE
@@ -1098,6 +1120,19 @@ class DEIMTransformer(nn.Module):
             )
         else:
             enc_topk_bbox_unact = enc_topk_bbox_unact.detach()
+
+        if self.tiny_patch_injector is not None:
+            # D6: inject shallow (P3 by default) local context into selected
+            # query contents. Geometry/ref and shallow memory are detached so
+            # this branch does not add encoder gradients; only the injector's
+            # own zero-initialized residual learns via the main decoder loss.
+            content = self.tiny_patch_injector(
+                content,
+                enc_topk_bbox_unact.detach(),
+                memory.detach(),
+                spatial_shapes,
+                tiny_mask,
+            )
 
         if denoising_bbox_unact is not None:
             enc_topk_bbox_unact = torch.concat(

@@ -26,3 +26,4 @@ from .pbm_hybrid_encoder import PBMHybridEncoder
 from .redhf import ReDHF
 from .query_refiner import QueryContextRefiner
 from .tiny_query_quota import TinyQueryQuotaSelector
+from .tiny_patch_injector import TinyPatchInjector
