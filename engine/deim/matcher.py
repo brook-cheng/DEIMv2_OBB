@@ -17,6 +17,7 @@ from .box_ops import box_cxcywh_to_xyxy, generalized_box_iou, box_iou, ciou
 from .obb_ops import batch_probiou, normalized_xywhr_to_pixel
 from .chamfer_cost import chamfer_cost_obb
 from .yolo_obb_loss import compute_angle_cost_matrix
+from .obb_gaussian import gaussian_nwd_matrix
 
 from ..core import register
 import numpy as np
@@ -42,6 +43,8 @@ class HungarianMatcher(nn.Module):
         lambda_angle=1.0,
         angle_order_alpha=1.0,
         img_size=1024,
+        cost_gaussian=0.0,
+        gaussian_size_norm=0.05,
     ):
         super().__init__()
         self.img_size = img_size
@@ -51,6 +54,14 @@ class HungarianMatcher(nn.Module):
         self.cost_chamfer = weight_dict.get("cost_chamfer", 0)  # obb
         self.cost_probiou = weight_dict.get("cost_probiou", 0)  # obb
         self.cost_angle = weight_dict.get("cost_angle", 0)
+        # Choice D4: tiny-object-aware rotated-Gaussian NWD matching cost.
+        # Disabled by default (0.0); only meaningful for box_mode='obb'.
+        self.cost_gaussian = float(cost_gaussian)
+        self.gaussian_size_norm = float(gaussian_size_norm)
+        if self.cost_gaussian < 0.0:
+            raise ValueError("cost_gaussian must be non-negative")
+        if not (self.gaussian_size_norm > 0.0):
+            raise ValueError("gaussian_size_norm must be positive")
         self.late_cost_bbox = weight_dict.get("late_cost_bbox", 0.0)
 
         self.change_matcher = change_matcher
@@ -67,6 +78,8 @@ class HungarianMatcher(nn.Module):
         self.alpha = alpha
         self.gamma = gamma
         self.box_mode = box_mode
+        if self.cost_gaussian != 0.0 and self.box_mode != "obb":
+            raise ValueError("cost_gaussian is only supported for box_mode='obb'")
         # Planned: use this factor to scale the matcher angle cost.
         self.angle_factor = angle_factor
         self.lambda_angle = lambda_angle
@@ -176,6 +189,15 @@ class HungarianMatcher(nn.Module):
                     * torch.pow(angle_quality, self.angle_order_alpha)
                 )
                 C = -geometry_quality + self.late_cost_bbox * cost_bbox
+                if self.cost_gaussian != 0.0:
+                    C = C + self.cost_gaussian * (
+                        1.0
+                        - gaussian_nwd_matrix(
+                            out_bbox,
+                            tgt_bbox,
+                            size_norm=self.gaussian_size_norm,
+                        )
+                    )
             else:
                 # Final cost matrix
                 C = (-1) * (class_score * torch.pow(bbox_iou, self.iou_order_alpha))
@@ -224,6 +246,15 @@ class HungarianMatcher(nn.Module):
                     )
                 if self.cost_chamfer > 0:
                     C += self.cost_chamfer * chamfer_cost_obb(out_bbox, tgt_bbox)
+                if self.cost_gaussian != 0.0:
+                    C = C + self.cost_gaussian * (
+                        1.0
+                        - gaussian_nwd_matrix(
+                            out_bbox,
+                            tgt_bbox,
+                            size_norm=self.gaussian_size_norm,
+                        )
+                    )
             elif self.box_mode == "hbb":
                 # Compute the L1 cost between boxes
                 cost_bbox = torch.cdist(out_bbox, tgt_bbox, p=1)

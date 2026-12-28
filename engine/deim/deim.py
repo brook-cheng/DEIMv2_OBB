@@ -16,6 +16,8 @@ class DEIM(nn.Module):
     __inject__ = [
         "resampler",
         "redhf",
+        "hfsp",
+        "fbrt",
         "backbone",
         "encoder",
         "decoder",
@@ -28,12 +30,20 @@ class DEIM(nn.Module):
         decoder: nn.Module,
         resampler: nn.Module = None,
         redhf: nn.Module = None,
+        hfsp: nn.Module = None,
+        fbrt: nn.Module = None,
     ):
         super().__init__()
         if resampler is not None and redhf is not None:
             raise ValueError("DEIM: redhf cannot be combined with resampler")
+        if hfsp is not None and fbrt is not None:
+            raise ValueError(
+                "DEIM: hfsp and fbrt are alternative neck adapters; enable only one"
+            )
         self.resampler = resampler
         self.redhf = redhf
+        self.hfsp = hfsp
+        self.fbrt = fbrt
         self.backbone = backbone
         self.decoder = decoder
         self.encoder = encoder
@@ -53,6 +63,10 @@ class DEIM(nn.Module):
                 )
             c1, x = x[0], x[1:]
         x = self.encoder(x)
+        if self.hfsp is not None:
+            x = self.hfsp(x)
+        elif self.fbrt is not None:
+            x = self.fbrt(x)
         if self.redhf is not None:
             redhf_out = self.redhf(c1, x)
             outputs = self.decoder(
@@ -75,6 +89,10 @@ class DEIM(nn.Module):
         df = self.resampler(x, targets if use_targets else None)
         x = self.backbone(df["x"])
         x = self.encoder(x)
+        if self.hfsp is not None:
+            x = self.hfsp(x)
+        elif self.fbrt is not None:
+            x = self.fbrt(x)
 
         if not use_targets:
             outputs = self.decoder(x)

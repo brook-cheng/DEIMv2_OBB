@@ -21,9 +21,15 @@ __all__ = [
 INCLUDE_KEY = '__include__'
 
 
-def load_config(file_path, cfg=dict()):
+def load_config(file_path, cfg=None):
     """load config
     """
+    # A fresh top-level dict is required for every call.  Using a mutable
+    # default here leaks top-level keys between unrelated YAMLConfig loads
+    # (e.g. a previous experiment's model overrides remain in the next one).
+    # Recursive __include__ calls still share the explicit ``cfg`` object.
+    if cfg is None:
+        cfg = {}
     _, ext = os.path.splitext(file_path)
     assert ext in ['.yml', '.yaml'], "only support yaml files"
 

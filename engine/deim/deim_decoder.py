@@ -34,6 +34,8 @@ from .obb_angle_contract import (
     physical_rad_to_shifted_norm,
 )
 from .query_refiner import QueryContextRefiner
+from .tiny_query_quota import allocate_tiny_quota_indices
+from .tiny_patch_injector import TinyPatchInjector
 
 __all__ = ["DEIMTransformer"]
 
@@ -479,6 +481,14 @@ class DEIMTransformer(nn.Module):
         mem_num_points=None,
         query_refiner=False,
         query_refiner_act="silu",
+        tiny_query_quota=False,
+        tiny_query_ratio=0.25,
+        tiny_query_size_threshold=0.08,
+        tiny_patch_inject=False,
+        tiny_patch_level=0,
+        tiny_patch_kernel=3,
+        tiny_patch_act="silu",
+        tiny_patch_min_half=None,
     ):
         super().__init__()
         assert len(feat_channels) <= num_levels
@@ -532,6 +542,36 @@ class DEIMTransformer(nn.Module):
                 act=query_refiner_act,
             )
             if self.query_refiner_enabled
+            else None
+        )
+        # Choice D5: DPGS-inspired tiny-anchor query quota (fixed total top-k).
+        # Default off; parameter-free; only the query selection indices change.
+        self.tiny_query_quota_enabled = bool(tiny_query_quota)
+        self.tiny_query_ratio = float(tiny_query_ratio)
+        self.tiny_query_size_threshold = float(tiny_query_size_threshold)
+        if self.tiny_query_quota_enabled:
+            if query_select_method != "default":
+                raise ValueError(
+                    "tiny_query_quota requires query_select_method='default'"
+                )
+            if self.tiny_query_ratio < 0.0:
+                raise ValueError("tiny_query_ratio must be >= 0")
+            if not (self.tiny_query_size_threshold > 0.0):
+                raise ValueError("tiny_query_size_threshold must be positive")
+        # Choice D6: TASI-style target-aware shallow sparse patch injection.
+        # Zero-init final linear keeps the decoder input exactly baseline at
+        # initialization; tiny_mask comes from D5 when both are enabled.
+        self.tiny_patch_inject_enabled = bool(tiny_patch_inject)
+        self.tiny_patch_injector = (
+            TinyPatchInjector(
+                hidden_dim=hidden_dim,
+                num_levels=num_levels,
+                level=tiny_patch_level,
+                patch_kernel=tiny_patch_kernel,
+                act=tiny_patch_act,
+                min_half=tiny_patch_min_half,
+            )
+            if self.tiny_patch_inject_enabled
             else None
         )
         self.num_r_layers = num_layers
@@ -1022,9 +1062,24 @@ class DEIMTransformer(nn.Module):
         enc_outputs_logits: torch.Tensor = self.enc_score_head(memory)
 
         # select topk queries
-        enc_topk_memory, enc_topk_logits, enc_topk_anchors = self._select_topk(
-            memory, enc_outputs_logits, anchors, self.num_queries
-        )
+        tiny_mask = None
+        if self.tiny_query_quota_enabled:
+            topk_ind, tiny_mask = allocate_tiny_quota_indices(
+                enc_outputs_logits,
+                anchors,
+                self.num_queries,
+                tiny_ratio=self.tiny_query_ratio,
+                size_threshold=self.tiny_query_size_threshold,
+            )
+            enc_topk_memory, enc_topk_logits, enc_topk_anchors = (
+                self._select_topk_by_indices(
+                    memory, enc_outputs_logits, anchors, topk_ind
+                )
+            )
+        else:
+            enc_topk_memory, enc_topk_logits, enc_topk_anchors = self._select_topk(
+                memory, enc_outputs_logits, anchors, self.num_queries
+            )
 
         enc_topk_bbox_unact: torch.Tensor = (
             self.enc_bbox_head(enc_topk_memory) + enc_topk_anchors
@@ -1065,6 +1120,19 @@ class DEIMTransformer(nn.Module):
             )
         else:
             enc_topk_bbox_unact = enc_topk_bbox_unact.detach()
+
+        if self.tiny_patch_injector is not None:
+            # D6: inject shallow (P3 by default) local context into selected
+            # query contents. Geometry/ref and shallow memory are detached so
+            # this branch does not add encoder gradients; only the injector's
+            # own zero-initialized residual learns via the main decoder loss.
+            content = self.tiny_patch_injector(
+                content,
+                enc_topk_bbox_unact.detach(),
+                memory.detach(),
+                spatial_shapes,
+                tiny_mask,
+            )
 
         if denoising_bbox_unact is not None:
             enc_topk_bbox_unact = torch.concat(
@@ -1111,6 +1179,36 @@ class DEIMTransformer(nn.Module):
             dim=1, index=topk_ind.unsqueeze(-1).repeat(1, 1, memory.shape[-1])
         )
 
+        return topk_memory, topk_logits, topk_anchors
+
+    def _select_topk_by_indices(
+        self,
+        memory: torch.Tensor,
+        outputs_logits: torch.Tensor,
+        outputs_anchors_unact: torch.Tensor,
+        topk_ind: torch.Tensor,
+    ):
+        """Gather top-k memory/logits/anchors for externally selected indices."""
+        topk_anchors = outputs_anchors_unact.gather(
+            dim=1,
+            index=topk_ind.unsqueeze(-1).repeat(
+                1, 1, outputs_anchors_unact.shape[-1]
+            ),
+        )
+        topk_logits = (
+            outputs_logits.gather(
+                dim=1,
+                index=topk_ind.unsqueeze(-1).repeat(
+                    1, 1, outputs_logits.shape[-1]
+                ),
+            )
+            if self.training
+            else None
+        )
+        topk_memory = memory.gather(
+            dim=1,
+            index=topk_ind.unsqueeze(-1).repeat(1, 1, memory.shape[-1]),
+        )
         return topk_memory, topk_logits, topk_anchors
 
     def forward(self, feats, targets=None, mem_feats=None):
