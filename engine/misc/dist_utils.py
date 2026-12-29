@@ -45,13 +45,18 @@ def setup_distributed(
         LOCAL_RANK = int(os.getenv("LOCAL_RANK", -1))
         WORLD_SIZE = int(os.getenv("WORLD_SIZE", 1))
 
+        # Bind the CUDA device before creating the process group / first
+        # barrier. NCCL binds a communicator to the process's current CUDA
+        # device; both ranks still on cuda:0 abort with "Duplicate GPU detected".
+        if RANK >= 0 and LOCAL_RANK >= 0:
+            torch.cuda.set_device(LOCAL_RANK)
+
         # torch.distributed.init_process_group(backend=backend, init_method='env://')
         torch.distributed.init_process_group(init_method="env://")
         torch.distributed.barrier()
 
         rank = torch.distributed.get_rank()
         print(f"Rank {rank}, Local Rank {LOCAL_RANK}, World Size {WORLD_SIZE}")
-        torch.cuda.set_device(LOCAL_RANK)
         torch.cuda.empty_cache()
         enabled_dist = True
         if get_rank() == print_rank:

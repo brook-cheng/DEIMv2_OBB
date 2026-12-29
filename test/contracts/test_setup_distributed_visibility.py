@@ -14,7 +14,8 @@ Contract:
 * plain single-process context (no ``RANK``) → init failure stays silent
   (that IS the normal non-distributed path).
 * success path sets the CUDA device from ``LOCAL_RANK`` (multi-node correct),
-  not the global rank.
+  not the global rank, and does so before the first collective (NCCL binds
+  each rank's communicator to the current CUDA device).
 
 Run:
     pytest test/contracts/test_setup_distributed_visibility.py -v
@@ -61,6 +62,8 @@ def test_torchrun_context_init_failure_raises(monkeypatch, capsys):
     def _boom(*a, **k):
         raise RuntimeError("nccl init exploded")
 
+    # LOCAL_RANK is a fake value here; don't require that many real GPUs.
+    monkeypatch.setattr(torch.cuda, "set_device", lambda d: None)
     monkeypatch.setattr(torch.distributed, "init_process_group", _boom)
     with pytest.raises(RuntimeError, match="nccl init exploded"):
         dist_utils.setup_distributed()
@@ -92,18 +95,28 @@ def test_success_path_sets_device_from_local_rank(monkeypatch, capsys):
     monkeypatch.setenv("LOCAL_RANK", "1")
     monkeypatch.setenv("WORLD_SIZE", "4")
 
-    monkeypatch.setattr(
-        torch.distributed, "init_process_group", lambda *a, **k: None
-    )
-    monkeypatch.setattr(torch.distributed, "barrier", lambda *a, **k: None)
+    events = []
+
+    def _set_device(d):
+        events.append(("set_device", d))
+
+    def _init(*a, **k):
+        events.append(("init_process_group", None))
+
+    def _barrier(*a, **k):
+        events.append(("barrier", None))
+
+    monkeypatch.setattr(torch.cuda, "set_device", _set_device)
+    monkeypatch.setattr(torch.distributed, "init_process_group", _init)
+    monkeypatch.setattr(torch.distributed, "barrier", _barrier)
     monkeypatch.setattr(torch.distributed, "get_rank", lambda: 3)
     monkeypatch.setattr(dist_utils, "get_rank", lambda: 3)
-    set_device_calls = []
-    monkeypatch.setattr(
-        torch.cuda, "set_device", lambda d: set_device_calls.append(d)
-    )
     monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
 
     enabled = dist_utils.setup_distributed()
     assert enabled is True
-    assert set_device_calls == [1], "device must come from LOCAL_RANK, not RANK"
+    assert events[0] == ("set_device", 1), (
+        "device must come from LOCAL_RANK and be bound before NCCL init"
+    )
+    assert events.index(("init_process_group", None)) > 0
+    assert events.index(("barrier", None)) > events.index(("init_process_group", None))
