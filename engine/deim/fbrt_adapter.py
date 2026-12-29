@@ -130,7 +130,7 @@ class _FCMBlock(nn.Module):
         pos = self.pos(x)
 
         # omega_1: adaptive average pooling -> bottleneck MLP -> sigmoid.
-        pooled = F.adaptive_avg_pool2d(sem, output_size=1)
+        pooled = F.adaptive_avg_pool2d(sem, 1)
         w_ch = torch.sigmoid(self.ch_fc2(self.act(self.ch_fc1(pooled))))
 
         # omega_2: channel avg/max descriptor -> 3x3 conv -> sigmoid.
