@@ -25,7 +25,7 @@ TRAIN_IMG=/data/cx_dir/project_data/model_test/small_cls6/train_1024/images
 TRAIN_ANN=/data/cx_dir/project_data/model_test/small_cls6/train_1024/labelTxt
 VAL_IMG=/data/cx_dir/project_data/model_test/small_cls6/val_1024/images
 VAL_ANN=/data/cx_dir/project_data/model_test/small_cls6/val_1024/labelTxt
-NEED_FREE_MIB="${A1_NEED_FREE_MIB:-19000}"
+NEED_FREE_MIB="${A1_NEED_FREE_MIB:-22000}"
 
 DRY_RUN=0
 if [ "${1:-}" = "--check" ]; then
