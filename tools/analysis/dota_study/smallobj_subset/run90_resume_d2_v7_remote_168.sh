@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # 2026-12-30 continuation dispatcher after the d2_redhf OOM on 168.
 #
-# Resumes only the interrupted d2 -> d7/d8 branch:
+# Resumes only the interrupted d2 -> d7 branch:
 #   - d2_redhf 2-rank DDP on GPU0+GPU1 alone (--resume auto; last.pth is epoch 4)
-#   - after d2 finishes successfully: d8_fbrt on GPU0 and d7_hfsp on GPU1 (fresh)
+#   - after d2 finishes successfully: d7_hfsp on GPU1 (fresh)
+#
+# D8 FBRT is DISABLED on 168 by default: it is trained on the private 4080S.
+# With ENABLE_D8=0 the D8 config/checkpoint preflight, log backup and launch
+# are skipped; D7 still runs normally after D2. Set ENABLE_D8=1 only when D8
+# must run on 168.
 #
 # The still-running GPU2 chain (d4_gauss -> d6_tasi) is owned by the existing
 # run90_recovery tmux session and is deliberately not touched here.
@@ -37,6 +42,8 @@ CFG_DIR=./configs/custom_obb/dota15
 CFG_RED="$CFG_DIR/s_fz_rep3_cls6_168_d2_redhf.yml"
 CFG_D7="$CFG_DIR/s_fz_rep3_cls6_168_d7_hfsp.yml"
 CFG_D8="$CFG_DIR/s_fz_rep3_cls6_168_d8_fbrt.yml"
+
+ENABLE_D8="${ENABLE_D8:-0}"
 
 OUTRED="$REPO/outputs/dota15_cls6_s_fz_d2_redhf_90ep"
 OUTD7="$REPO/outputs/dota15_cls6_s_fz_d7_hfsp_90ep"
@@ -113,7 +120,20 @@ run_ddp() {
 mark "D2_RESUME_START $(date '+%F %T')"
 log "===== D2 RESUME START $(date '+%F %T') stamp=$STAMP ====="
 
-for cfg in "$CFG_RED" "$CFG_D7" "$CFG_D8"; do
+case "$ENABLE_D8" in
+  0|1) ;;
+  *)
+    log "ABORT: ENABLE_D8 must be 0 or 1, got '$ENABLE_D8'"
+    mark "ABORT_BAD_ENABLE_D8"
+    exit 1
+    ;;
+esac
+
+PREFLIGHT_CFGS=("$CFG_RED" "$CFG_D7")
+if [ "$ENABLE_D8" = "1" ]; then
+  PREFLIGHT_CFGS+=("$CFG_D8")
+fi
+for cfg in "${PREFLIGHT_CFGS[@]}"; do
   if [ ! -f "$cfg" ]; then
     log "ABORT: missing config $cfg"
     mark "ABORT_MISSING_CONFIG $cfg"
@@ -125,7 +145,11 @@ if [ ! -s "$OUTRED/last.pth" ]; then
   mark "ABORT_MISSING_CKPT d2_redhf"
   exit 1
 fi
-for pair in "d7_hfsp:$OUTD7" "d8_fbrt:$OUTD8"; do
+FRESH_PAIRS=("d7_hfsp:$OUTD7")
+if [ "$ENABLE_D8" = "1" ]; then
+  FRESH_PAIRS+=("d8_fbrt:$OUTD8")
+fi
+for pair in "${FRESH_PAIRS[@]}"; do
   name=${pair%%:*}; out=${pair#*:}
   if [ -f "$out/last.pth" ]; then
     log "ABORT: unexpected existing checkpoint $out/last.pth for fresh $name"
@@ -142,7 +166,12 @@ if ! wait_free "$GPU1" 30000 120; then mark "ABORT_GPU1_NOT_FREE"; log "ABORT GP
 
 backup_logs d2_redhf "$OUTRED" || { mark "ABORT_BACKUP_LOG d2_redhf"; exit 1; }
 backup_logs d7_hfsp "$OUTD7" || { mark "ABORT_BACKUP_LOG d7_hfsp"; exit 1; }
-backup_logs d8_fbrt "$OUTD8" || { mark "ABORT_BACKUP_LOG d8_fbrt"; exit 1; }
+if [ "$ENABLE_D8" = "1" ]; then
+  backup_logs d8_fbrt "$OUTD8" || { mark "ABORT_BACKUP_LOG d8_fbrt"; exit 1; }
+else
+  log "d8_fbrt DISABLED on 168 (ENABLE_D8=$ENABLE_D8); skip D8 config/checkpoint preflight, log backup and launch"
+  mark "D8_DISABLED_ON_168"
+fi
 
 # ---------------------------------------------------------------- d2 resume
 log "Launching d2_redhf --resume auto on GPU0+GPU1 only"
@@ -155,27 +184,46 @@ if [ "$RC_RED" -ne 0 ]; then
 fi
 mark "D2_RESUME_DONE $(date '+%F %T')"
 
-# ---------------------------------------------------------------- d8/d7 fresh
-if wait_free "$GPU0" 19000 300 && wait_free "$GPU1" 19000 300; then
-  ( run_single d8_fbrt "$CFG_D8" "$GPU0" "$OUTD8" ) &
-  P_D8=$!
-  ( run_single d7_hfsp "$CFG_D7" "$GPU1" "$OUTD7" ) &
-  P_D7=$!
-  wait "$P_D8"; RC_D8=$?
-  wait "$P_D7"; RC_D7=$?
-  log "STAGE3_DONE d8_fbrt=$RC_D8 d7_hfsp=$RC_D7 $(date '+%F %T')"
-  mark "STAGE3_DONE d8_fbrt=$RC_D8 d7_hfsp=$RC_D7"
+# ---------------------------------------------------------------- d7 (and optional d8)
+if [ "$ENABLE_D8" = "1" ]; then
+  if wait_free "$GPU0" 19000 300 && wait_free "$GPU1" 19000 300; then
+    ( run_single d8_fbrt "$CFG_D8" "$GPU0" "$OUTD8" ) &
+    P_D8=$!
+    ( run_single d7_hfsp "$CFG_D7" "$GPU1" "$OUTD7" ) &
+    P_D7=$!
+    wait "$P_D8"; RC_D8=$?
+    wait "$P_D7"; RC_D7=$?
+    D8_FIELD="d8_fbrt=$RC_D8"
+  else
+    mark "STAGE3_SKIPPED GPU0_or_GPU1_not_free"
+    log "STAGE3_SKIPPED GPU0 or GPU1 not free"
+    exit 94
+  fi
 else
-  mark "STAGE3_SKIPPED GPU0_or_GPU1_not_free"
-  log "STAGE3_SKIPPED GPU0 or GPU1 not free"
-  exit 94
+  if wait_free "$GPU1" 19000 300; then
+    run_single d7_hfsp "$CFG_D7" "$GPU1" "$OUTD7"
+    RC_D7=$?
+    RC_D8=0
+    D8_FIELD="d8_fbrt=disabled"
+  else
+    mark "STAGE3_SKIPPED GPU1_not_free"
+    log "STAGE3_SKIPPED GPU1 not free"
+    exit 94
+  fi
 fi
 
-if [ "$RC_D8" -eq 0 ] && [ "$RC_D7" -eq 0 ]; then
+log "STAGE3_DONE $D8_FIELD d7_hfsp=$RC_D7 $(date '+%F %T')"
+mark "STAGE3_DONE $D8_FIELD d7_hfsp=$RC_D7"
+
+D8_OK=1
+if [ "$ENABLE_D8" = "1" ] && [ "$RC_D8" -ne 0 ]; then
+  D8_OK=0
+fi
+if [ "$RC_D7" -eq 0 ] && [ "$D8_OK" -eq 1 ]; then
   mark "D2_RESUME_ALL_DONE $(date '+%F %T')"
   log "===== D2 RESUME ALL DONE $(date '+%F %T') ====="
   exit 0
 fi
-mark "D2_RESUME_PARTIAL d8_fbrt=$RC_D8 d7_hfsp=$RC_D7"
-log "===== D2 RESUME PARTIAL d8_fbrt=$RC_D8 d7_hfsp=$RC_D7 ====="
+mark "D2_RESUME_PARTIAL $D8_FIELD d7_hfsp=$RC_D7"
+log "===== D2 RESUME PARTIAL $D8_FIELD d7_hfsp=$RC_D7 ====="
 exit 1
