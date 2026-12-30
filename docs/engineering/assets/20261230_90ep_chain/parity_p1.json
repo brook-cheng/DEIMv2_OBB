@@ -1,0 +1,158 @@
+[
+ {
+  "model": "sfz",
+  "ckpt": "last",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 13.3
+ },
+ {
+  "model": "sfz",
+  "ckpt": "best2",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 13.4
+ },
+ {
+  "model": "d1_sch1",
+  "ckpt": "last",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 12.9
+ },
+ {
+  "model": "d1_sch1",
+  "ckpt": "best2",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 12.7
+ },
+ {
+  "model": "d1_sch2",
+  "ckpt": "last",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 12.8
+ },
+ {
+  "model": "d1_sch2",
+  "ckpt": "best2",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 13.2
+ },
+ {
+  "model": "d2_tinyformer",
+  "ckpt": "last",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 11.6
+ },
+ {
+  "model": "d2_tinyformer",
+  "ckpt": "best2",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 10.9
+ },
+ {
+  "model": "d3_qrefiner",
+  "ckpt": "last",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 12.3
+ },
+ {
+  "model": "d3_qrefiner",
+  "ckpt": "best2",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 11.8
+ },
+ {
+  "model": "d5_dpgs",
+  "ckpt": "last",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 13.1
+ },
+ {
+  "model": "d5_dpgs",
+  "ckpt": "best2",
+  "ok": true,
+  "diff": {
+   "raw_boxes": 0.0,
+   "raw_logits": 0.0,
+   "boxes": 0.0,
+   "scores": 0.0,
+   "labels_equal": true
+  },
+  "seconds": 12.5
+ }
+]

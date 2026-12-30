@@ -1,0 +1,341 @@
+{
+ "model": "d5_dpgs",
+ "ckpt": "last",
+ "limit": null,
+ "n_patches": 2525,
+ "n_gt": 49376,
+ "elapsed_s": 692.2117822730215,
+ "cf_info": {
+  "before": 0.25,
+  "after": 0.0,
+  "tiny_query_quota_enabled": false,
+  "r0_interpretation": "explicit no-quota path"
+ },
+ "gt_e_coverage": {
+  "<8": {
+   "n_gt": 2927,
+   "base_cov": 2466,
+   "base_cov_rate": 0.8425008541168432,
+   "official_cov": 2467,
+   "official_cov_rate": 0.8428425008541168,
+   "delta_cov": 0.00034164673727365904,
+   "delta_cov_ci95": [
+    0.0,
+    0.0013126862383402661
+   ],
+   "rescued": 1,
+   "rescued_rate": 0.00034164673727365904,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 1,
+   "outcomes": {
+    "rescued": {
+     "n": 1,
+     "final_TP": 0,
+     "final_TP_rate": 0.0
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 2466,
+     "final_TP": 2355,
+     "final_TP_rate": 0.9549878345498783
+    },
+    "neither": {
+     "n": 460,
+     "final_TP": 86,
+     "final_TP_rate": 0.18695652173913044
+    },
+    "not_rescued": {
+     "n": 2926,
+     "final_TP": 2441,
+     "final_TP_rate": 0.8342447026657553
+    }
+   }
+  },
+  "[8,12)": {
+   "n_gt": 13297,
+   "base_cov": 12337,
+   "base_cov_rate": 0.9278032638941115,
+   "official_cov": 12345,
+   "official_cov_rate": 0.9284049033616605,
+   "delta_cov": 0.0006016394675490712,
+   "delta_cov_ci95": [
+    0.0001888193765518164,
+    0.0012195680960618326
+   ],
+   "rescued": 8,
+   "rescued_rate": 0.0006016394675490712,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 8,
+   "outcomes": {
+    "rescued": {
+     "n": 8,
+     "final_TP": 4,
+     "final_TP_rate": 0.5
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 12337,
+     "final_TP": 12154,
+     "final_TP_rate": 0.9851665721001864
+    },
+    "neither": {
+     "n": 952,
+     "final_TP": 71,
+     "final_TP_rate": 0.07457983193277311
+    },
+    "not_rescued": {
+     "n": 13289,
+     "final_TP": 12225,
+     "final_TP_rate": 0.9199337798178945
+    }
+   }
+  },
+  "[12,16)": {
+   "n_gt": 13243,
+   "base_cov": 12107,
+   "base_cov_rate": 0.9142188325908027,
+   "official_cov": 12112,
+   "official_cov_rate": 0.9145963905459488,
+   "delta_cov": 0.0003775579551461149,
+   "delta_cov_ci95": [
+    7.486657011438764e-05,
+    0.0008586093648549742
+   ],
+   "rescued": 5,
+   "rescued_rate": 0.0003775579551461149,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 5,
+   "outcomes": {
+    "rescued": {
+     "n": 5,
+     "final_TP": 2,
+     "final_TP_rate": 0.4
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 12107,
+     "final_TP": 11994,
+     "final_TP_rate": 0.9906665565375402
+    },
+    "neither": {
+     "n": 1131,
+     "final_TP": 40,
+     "final_TP_rate": 0.03536693191865606
+    },
+    "not_rescued": {
+     "n": 13238,
+     "final_TP": 12034,
+     "final_TP_rate": 0.909049705393564
+    }
+   }
+  },
+  "[16,24)": {
+   "n_gt": 14310,
+   "base_cov": 13361,
+   "base_cov_rate": 0.9336827393431167,
+   "official_cov": 13369,
+   "official_cov_rate": 0.9342417889587701,
+   "delta_cov": 0.0005590496156533892,
+   "delta_cov_ci95": [
+    0.0001260528061425483,
+    0.0012708960362831174
+   ],
+   "rescued": 8,
+   "rescued_rate": 0.0005590496156533892,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 8,
+   "outcomes": {
+    "rescued": {
+     "n": 8,
+     "final_TP": 3,
+     "final_TP_rate": 0.375
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 13361,
+     "final_TP": 13171,
+     "final_TP_rate": 0.985779507521892
+    },
+    "neither": {
+     "n": 941,
+     "final_TP": 23,
+     "final_TP_rate": 0.024442082890541977
+    },
+    "not_rescued": {
+     "n": 14302,
+     "final_TP": 13194,
+     "final_TP_rate": 0.9225283177178017
+    }
+   }
+  },
+  "[24,32)": {
+   "n_gt": 4355,
+   "base_cov": 4164,
+   "base_cov_rate": 0.956142365097589,
+   "official_cov": 4166,
+   "official_cov_rate": 0.956601607347876,
+   "delta_cov": 0.0004592422502870264,
+   "delta_cov_ci95": [
+    0.0,
+    0.0012824931956648162
+   ],
+   "rescued": 2,
+   "rescued_rate": 0.0004592422502870264,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 2,
+   "outcomes": {
+    "rescued": {
+     "n": 2,
+     "final_TP": 0,
+     "final_TP_rate": 0.0
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 4164,
+     "final_TP": 4080,
+     "final_TP_rate": 0.9798270893371758
+    },
+    "neither": {
+     "n": 189,
+     "final_TP": 6,
+     "final_TP_rate": 0.031746031746031744
+    },
+    "not_rescued": {
+     "n": 4353,
+     "final_TP": 4086,
+     "final_TP_rate": 0.9386629910406616
+    }
+   }
+  },
+  ">=32": {
+   "n_gt": 1244,
+   "base_cov": 1188,
+   "base_cov_rate": 0.954983922829582,
+   "official_cov": 1191,
+   "official_cov_rate": 0.957395498392283,
+   "delta_cov": 0.002411575562700965,
+   "delta_cov_ci95": [
+    0.0,
+    0.005421314333493438
+   ],
+   "rescued": 3,
+   "rescued_rate": 0.002411575562700965,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 3,
+   "outcomes": {
+    "rescued": {
+     "n": 3,
+     "final_TP": 0,
+     "final_TP_rate": 0.0
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 1188,
+     "final_TP": 1157,
+     "final_TP_rate": 0.9739057239057239
+    },
+    "neither": {
+     "n": 53,
+     "final_TP": 11,
+     "final_TP_rate": 0.20754716981132076
+    },
+    "not_rescued": {
+     "n": 1241,
+     "final_TP": 1168,
+     "final_TP_rate": 0.9411764705882353
+    }
+   }
+  },
+  "all": {
+   "n_gt": 49376,
+   "base_cov": 45623,
+   "base_cov_rate": 0.9239914128321451,
+   "official_cov": 45650,
+   "official_cov_rate": 0.9245382372002592,
+   "delta_cov": 0.0005468243681140635,
+   "delta_cov_ci95": [
+    0.0003030698596744941,
+    0.0008748811249711239
+   ],
+   "rescued": 27,
+   "rescued_rate": 0.0005468243681140635,
+   "harmed": 0,
+   "harmed_rate": 0.0,
+   "net_rescue": 27,
+   "outcomes": {
+    "rescued": {
+     "n": 27,
+     "final_TP": 9,
+     "final_TP_rate": 0.3333333333333333
+    },
+    "harmed": {
+     "n": 0,
+     "final_TP": 0,
+     "final_TP_rate": null
+    },
+    "both": {
+     "n": 45623,
+     "final_TP": 44911,
+     "final_TP_rate": 0.9843938364421454
+    },
+    "neither": {
+     "n": 3726,
+     "final_TP": 237,
+     "final_TP_rate": 0.06360708534621579
+    },
+    "not_rescued": {
+     "n": 49349,
+     "final_TP": 45148,
+     "final_TP_rate": 0.9148716286044297
+    }
+   }
+  }
+ },
+ "selection": {
+  "n_patches": 2525,
+  "jaccard_mean": 0.632308840751648,
+  "jaccard_median": 0.6348773837089539,
+  "delta_fraction_mean": 0.28670361638069153,
+  "rescue_tokens_mean": 86.0110891089109,
+  "rescue_tokens_per_patch_unique_mean": 86.0110891089109,
+  "base_tiny_prior_per_patch_mean": 188.73663366336635,
+  "official_tiny_prior_per_patch_mean": 242.8649504950495,
+  "official_quota_group1_per_patch_mean": 75.0,
+  "base_P3_per_patch_mean": 274.7334653465347,
+  "official_P3_per_patch_mean": 242.8649504950495
+ },
+ "base_selected_centers_in_gt_mean": 1.5148655217109528,
+ "base_selected_centers_zero_frac": 0.06883911211924822,
+ "base_selected_centers_zero_frac_b0": 0.1527160915613256,
+ "base_selected_centers_mean_b0": 1.076187222412026
+}

@@ -1,0 +1,9 @@
+{
+ "resampling_unit": "original DOTA source image (orig_id = patch filename prefix before '__')",
+ "n_patches": 2525,
+ "n_clusters": 377,
+ "n_boot": 2000,
+ "rng_seed": 20261230,
+ "ci_method": "percentile 2.5/97.5 of paired cluster-bootstrap diff (model - baseline sfz, same checkpoint tag)",
+ "note": "m_resid_ratio excluded: legacy denominator rms(naive_resid)=0 for d1_sch1 (input/output both 1024)"
+}

@@ -1,0 +1,1466 @@
+{
+ "sfz": {
+  "best2": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 69396,
+     "covered_rate": 0.09161188118811882,
+     "mean_best_iou": 0.08390066772699356
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 69396,
+     "covered_rate": 0.09161188118811882,
+     "mean_best_iou": 0.08390066772699356
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 80002,
+     "covered_rate": 0.10561320132013201,
+     "mean_best_iou": 0.09143652766942978
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 79855,
+     "covered_rate": 0.10541914191419142,
+     "mean_best_iou": 0.0906786099076271
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 82851,
+     "covered_rate": 0.10937425742574257,
+     "mean_best_iou": 0.09338650852441788
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 84048,
+     "covered_rate": 0.11095445544554455,
+     "mean_best_iou": 0.09462673217058182
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 84254,
+     "covered_rate": 0.11122640264026402,
+     "mean_best_iou": 0.09490680694580078
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 84328,
+     "covered_rate": 0.11132409240924092,
+     "mean_best_iou": 0.09499470144510269
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 84328,
+     "covered_rate": 0.11132409240924092,
+     "mean_best_iou": 0.09499572962522507
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 84328,
+     "covered_rate": 0.11132409240924092,
+     "mean_best_iou": 0.09499572962522507
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44542,
+     "rate": 0.0588013201320132
+    },
+    "CLASS": {
+     "count": 1034,
+     "rate": 0.001365016501650165
+    },
+    "LOC": {
+     "count": 8647,
+     "rate": 0.011415181518151815
+    },
+    "DUP": {
+     "count": 12940,
+     "rate": 0.017082508250825083
+    },
+    "BG": {
+     "count": 158981,
+     "rate": 0.20987590759075908
+    },
+    "none": {
+     "count": 531356,
+     "rate": 0.7014600660066007
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 733930,
+     "E_cov_rate": 0.09436867276170752,
+     "final_cov_rate": 0.11402041066586732,
+     "final_TP_rate": 0.06068834902511139,
+     "mean_score_final": 0.1147468090057373
+    },
+    "P4": {
+     "n": 17509,
+     "E_cov_rate": 0.007767433891141698,
+     "final_cov_rate": 0.035867268262036664,
+     "final_TP_rate": 5.711348449368896e-05,
+     "mean_score_final": 0.0020068290177732706
+    },
+    "P5": {
+     "n": 6061,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.0028048176868503546,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0008768567349761724
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.09161188118811882,
+     "final_cov_rate": 0.11132409240924092,
+     "final_TP_rate": 0.0588013201320132
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 68305,
+    "E_cov_final_fail": 1091,
+    "E_fail_final_cov": 16023,
+    "E_fail_final_fail": 672081,
+    "final_recovery_rate_given_E_fail": 0.023285724250985317,
+    "final_survival_rate_given_E_cov": 0.9842786327742233
+   }
+  },
+  "last": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 69038,
+     "covered_rate": 0.09113927392739274,
+     "mean_best_iou": 0.08339332044124603
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 69038,
+     "covered_rate": 0.09113927392739274,
+     "mean_best_iou": 0.08339332044124603
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 79548,
+     "covered_rate": 0.10501386138613861,
+     "mean_best_iou": 0.09082489460706711
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 79242,
+     "covered_rate": 0.10460990099009901,
+     "mean_best_iou": 0.0900384932756424
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 82317,
+     "covered_rate": 0.10866930693069307,
+     "mean_best_iou": 0.09268871694803238
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 83565,
+     "covered_rate": 0.11031683168316832,
+     "mean_best_iou": 0.09388278424739838
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 83744,
+     "covered_rate": 0.11055313531353135,
+     "mean_best_iou": 0.0941610261797905
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 83867,
+     "covered_rate": 0.11071551155115511,
+     "mean_best_iou": 0.09424575418233871
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 83876,
+     "covered_rate": 0.11072739273927393,
+     "mean_best_iou": 0.09424358606338501
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 83876,
+     "covered_rate": 0.11072739273927393,
+     "mean_best_iou": 0.09424358606338501
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44541,
+     "rate": 0.0588
+    },
+    "CLASS": {
+     "count": 1001,
+     "rate": 0.0013214521452145215
+    },
+    "LOC": {
+     "count": 8060,
+     "rate": 0.01064026402640264
+    },
+    "DUP": {
+     "count": 12428,
+     "rate": 0.016406600660066006
+    },
+    "BG": {
+     "count": 154989,
+     "rate": 0.2046059405940594
+    },
+    "none": {
+     "count": 536481,
+     "rate": 0.7082257425742574
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 733049,
+     "E_cov_rate": 0.09396779751421801,
+     "final_cov_rate": 0.11348627445095757,
+     "final_TP_rate": 0.06075855774989121,
+     "mean_score_final": 0.114466093480587
+    },
+    "P4": {
+     "n": 18040,
+     "E_cov_rate": 0.008592017738359202,
+     "final_cov_rate": 0.03713968957871397,
+     "final_TP_rate": 0.00011086474501108647,
+     "mean_score_final": 0.0019188820151612163
+    },
+    "P5": {
+     "n": 6411,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.002339728591483388,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0007641802076250315
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.09113927392739274,
+     "final_cov_rate": 0.11072739273927393,
+     "final_TP_rate": 0.0588
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 67989,
+    "E_cov_final_fail": 1049,
+    "E_fail_final_cov": 15887,
+    "E_fail_final_fail": 672575,
+    "final_recovery_rate_given_E_fail": 0.023076073915481173,
+    "final_survival_rate_given_E_cov": 0.9848054694516064
+   }
+  }
+ },
+ "d1_sch1": {
+  "best2": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 69576,
+     "covered_rate": 0.09184950495049506,
+     "mean_best_iou": 0.0846555158495903
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 69576,
+     "covered_rate": 0.09184950495049506,
+     "mean_best_iou": 0.0846555158495903
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 79716,
+     "covered_rate": 0.10523564356435644,
+     "mean_best_iou": 0.09167751669883728
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 79699,
+     "covered_rate": 0.10521320132013201,
+     "mean_best_iou": 0.09161975979804993
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 83184,
+     "covered_rate": 0.10981386138613862,
+     "mean_best_iou": 0.09474048763513565
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 84635,
+     "covered_rate": 0.11172937293729374,
+     "mean_best_iou": 0.09585995972156525
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 84672,
+     "covered_rate": 0.11177821782178218,
+     "mean_best_iou": 0.0959000512957573
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 84687,
+     "covered_rate": 0.1117980198019802,
+     "mean_best_iou": 0.0959218442440033
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 84702,
+     "covered_rate": 0.11181782178217822,
+     "mean_best_iou": 0.09592483192682266
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 84702,
+     "covered_rate": 0.11181782178217822,
+     "mean_best_iou": 0.09592483192682266
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44651,
+     "rate": 0.05894521452145215
+    },
+    "CLASS": {
+     "count": 1101,
+     "rate": 0.0014534653465346535
+    },
+    "LOC": {
+     "count": 8683,
+     "rate": 0.011462706270627062
+    },
+    "DUP": {
+     "count": 14540,
+     "rate": 0.019194719471947196
+    },
+    "BG": {
+     "count": 170120,
+     "rate": 0.22458085808580858
+    },
+    "none": {
+     "count": 518405,
+     "rate": 0.6843630363036304
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 721149,
+     "E_cov_rate": 0.09550730847577962,
+     "final_cov_rate": 0.11513848039725494,
+     "final_TP_rate": 0.06190814935609701,
+     "mean_score_final": 0.11777885258197784
+    },
+    "P4": {
+     "n": 24310,
+     "E_cov_rate": 0.028794734677087618,
+     "final_cov_rate": 0.06832579185520361,
+     "final_TP_rate": 0.00024681201151789385,
+     "mean_score_final": 0.005302357487380505
+    },
+    "P5": {
+     "n": 12041,
+     "E_cov_rate": 8.304958059961797e-05,
+     "final_cov_rate": 0.0007474462253965618,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0009916978888213634
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.09184950495049506,
+     "final_cov_rate": 0.11181782178217822,
+     "final_TP_rate": 0.05894521452145215
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 68469,
+    "E_cov_final_fail": 1107,
+    "E_fail_final_cov": 16233,
+    "E_fail_final_fail": 671691,
+    "final_recovery_rate_given_E_fail": 0.023597083398747536,
+    "final_survival_rate_given_E_cov": 0.9840893411521214
+   }
+  },
+  "last": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 69404,
+     "covered_rate": 0.09162244224422442,
+     "mean_best_iou": 0.0846189484000206
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 69404,
+     "covered_rate": 0.09162244224422442,
+     "mean_best_iou": 0.0846189484000206
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 79612,
+     "covered_rate": 0.10509834983498349,
+     "mean_best_iou": 0.09162483364343643
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 79600,
+     "covered_rate": 0.10508250825082509,
+     "mean_best_iou": 0.09156573563814163
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 83151,
+     "covered_rate": 0.10977029702970297,
+     "mean_best_iou": 0.09469420462846756
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 84573,
+     "covered_rate": 0.11164752475247525,
+     "mean_best_iou": 0.0957954078912735
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 84624,
+     "covered_rate": 0.11171485148514851,
+     "mean_best_iou": 0.09582135081291199
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 84622,
+     "covered_rate": 0.11171221122112211,
+     "mean_best_iou": 0.09583514928817749
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 84634,
+     "covered_rate": 0.11172805280528053,
+     "mean_best_iou": 0.0958370640873909
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 84634,
+     "covered_rate": 0.11172805280528053,
+     "mean_best_iou": 0.0958370789885521
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44655,
+     "rate": 0.05895049504950495
+    },
+    "CLASS": {
+     "count": 1100,
+     "rate": 0.0014521452145214522
+    },
+    "LOC": {
+     "count": 8566,
+     "rate": 0.011308250825082508
+    },
+    "DUP": {
+     "count": 14351,
+     "rate": 0.018945214521452144
+    },
+    "BG": {
+     "count": 166856,
+     "rate": 0.22027194719471946
+    },
+    "none": {
+     "count": 521972,
+     "rate": 0.6890719471947194
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 721286,
+     "E_cov_rate": 0.09526595552942937,
+     "final_cov_rate": 0.11505283618425978,
+     "final_TP_rate": 0.06189639061343212,
+     "mean_score_final": 0.1175791323184967
+    },
+    "P4": {
+     "n": 24306,
+     "E_cov_rate": 0.028388052332757343,
+     "final_cov_rate": 0.06739076771167613,
+     "final_TP_rate": 0.0004114210483008311,
+     "mean_score_final": 0.005030867177993059
+    },
+    "P5": {
+     "n": 11908,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.0008397715821296608,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0009335745126008987
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.09162244224422442,
+     "final_cov_rate": 0.11172805280528053,
+     "final_TP_rate": 0.05895049504950495
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 68280,
+    "E_cov_final_fail": 1124,
+    "E_fail_final_cov": 16354,
+    "E_fail_final_fail": 671742,
+    "final_recovery_rate_given_E_fail": 0.023767032507092032,
+    "final_survival_rate_given_E_cov": 0.983804968013371
+   }
+  }
+ },
+ "d1_sch2": {
+  "best2": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 68929,
+     "covered_rate": 0.0909953795379538,
+     "mean_best_iou": 0.08732792735099792
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 68929,
+     "covered_rate": 0.0909953795379538,
+     "mean_best_iou": 0.08732792735099792
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 80093,
+     "covered_rate": 0.10573333333333333,
+     "mean_best_iou": 0.09524574875831604
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 80248,
+     "covered_rate": 0.10593795379537954,
+     "mean_best_iou": 0.0947621688246727
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 84302,
+     "covered_rate": 0.11128976897689768,
+     "mean_best_iou": 0.09863166511058807
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 86185,
+     "covered_rate": 0.11377557755775577,
+     "mean_best_iou": 0.10025616735219955
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 86312,
+     "covered_rate": 0.11394323432343234,
+     "mean_best_iou": 0.10038266330957413
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 86335,
+     "covered_rate": 0.11397359735973597,
+     "mean_best_iou": 0.10040313750505447
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 86354,
+     "covered_rate": 0.1139986798679868,
+     "mean_best_iou": 0.10042525827884674
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 86354,
+     "covered_rate": 0.1139986798679868,
+     "mean_best_iou": 0.10042525827884674
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44441,
+     "rate": 0.05866798679867987
+    },
+    "CLASS": {
+     "count": 1327,
+     "rate": 0.0017518151815181517
+    },
+    "LOC": {
+     "count": 15515,
+     "rate": 0.02048184818481848
+    },
+    "DUP": {
+     "count": 15446,
+     "rate": 0.02039075907590759
+    },
+    "BG": {
+     "count": 190293,
+     "rate": 0.2512118811881188
+    },
+    "none": {
+     "count": 490478,
+     "rate": 0.6474957095709571
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 699481,
+     "E_cov_rate": 0.09446289463187706,
+     "final_cov_rate": 0.11440482300448475,
+     "final_TP_rate": 0.0634656266574789,
+     "mean_score_final": 0.12407052516937256
+    },
+    "P4": {
+     "n": 48545,
+     "E_cov_rate": 0.05874961376042847,
+     "final_cov_rate": 0.13027088268616746,
+     "final_TP_rate": 0.0009887733031208156,
+     "mean_score_final": 0.007648520637303591
+    },
+    "P5": {
+     "n": 9474,
+     "E_cov_rate": 0.00021110407430863416,
+     "final_cov_rate": 0.0006333122229259025,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0017280584434047341
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.0909953795379538,
+     "final_cov_rate": 0.1139986798679868,
+     "final_TP_rate": 0.05866798679867987
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 67348,
+    "E_cov_final_fail": 1581,
+    "E_fail_final_cov": 19006,
+    "E_fail_final_fail": 669565,
+    "final_recovery_rate_given_E_fail": 0.02760209186852191,
+    "final_survival_rate_given_E_cov": 0.9770633550464971
+   }
+  },
+  "last": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 69135,
+     "covered_rate": 0.09126732673267327,
+     "mean_best_iou": 0.08755378425121307
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 69135,
+     "covered_rate": 0.09126732673267327,
+     "mean_best_iou": 0.08755378425121307
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 80380,
+     "covered_rate": 0.10611221122112212,
+     "mean_best_iou": 0.09559783339500427
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 80589,
+     "covered_rate": 0.10638811881188119,
+     "mean_best_iou": 0.09515325725078583
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 84717,
+     "covered_rate": 0.11183762376237624,
+     "mean_best_iou": 0.09914789348840714
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 86550,
+     "covered_rate": 0.11425742574257426,
+     "mean_best_iou": 0.10072699934244156
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 86682,
+     "covered_rate": 0.11443168316831683,
+     "mean_best_iou": 0.10086215287446976
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 86676,
+     "covered_rate": 0.11442376237623762,
+     "mean_best_iou": 0.1008860170841217
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 86692,
+     "covered_rate": 0.11444488448844885,
+     "mean_best_iou": 0.1009068563580513
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 86692,
+     "covered_rate": 0.11444488448844885,
+     "mean_best_iou": 0.1009068489074707
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44442,
+     "rate": 0.05866930693069307
+    },
+    "CLASS": {
+     "count": 1259,
+     "rate": 0.001662046204620462
+    },
+    "LOC": {
+     "count": 15167,
+     "rate": 0.020022442244224423
+    },
+    "DUP": {
+     "count": 14565,
+     "rate": 0.019227722772277227
+    },
+    "BG": {
+     "count": 186851,
+     "rate": 0.24666798679867988
+    },
+    "none": {
+     "count": 495216,
+     "rate": 0.653750495049505
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 698526,
+     "E_cov_rate": 0.0946822308690013,
+     "final_cov_rate": 0.11468864437401041,
+     "final_TP_rate": 0.06355955254349874,
+     "mean_score_final": 0.12375406920909882
+    },
+    "P4": {
+     "n": 51225,
+     "E_cov_rate": 0.058487066861883846,
+     "final_cov_rate": 0.12831625183016104,
+     "final_TP_rate": 0.0008589555880917521,
+     "mean_score_final": 0.007359507028013468
+    },
+    "P5": {
+     "n": 7749,
+     "E_cov_rate": 0.0001290489095367144,
+     "final_cov_rate": 0.0007742934572202865,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0016761008882895112
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.09126732673267327,
+     "final_cov_rate": 0.11444488448844885,
+     "final_TP_rate": 0.05866930693069307
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 67553,
+    "E_cov_final_fail": 1582,
+    "E_fail_final_cov": 19139,
+    "E_fail_final_fail": 669226,
+    "final_recovery_rate_given_E_fail": 0.027803563516448394,
+    "final_survival_rate_given_E_cov": 0.9771172343964707
+   }
+  }
+ },
+ "d2_tinyformer": {
+  "best2": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 79690,
+     "covered_rate": 0.1052013201320132,
+     "mean_best_iou": 0.09426122158765793
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 79690,
+     "covered_rate": 0.1052013201320132,
+     "mean_best_iou": 0.09426122158765793
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 87936,
+     "covered_rate": 0.11608712871287129,
+     "mean_best_iou": 0.10224486142396927
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 87927,
+     "covered_rate": 0.11607524752475247,
+     "mean_best_iou": 0.10216712206602097
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 92181,
+     "covered_rate": 0.1216910891089109,
+     "mean_best_iou": 0.1055837944149971
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 94206,
+     "covered_rate": 0.12436435643564356,
+     "mean_best_iou": 0.10725736618041992
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 94320,
+     "covered_rate": 0.12451485148514851,
+     "mean_best_iou": 0.10734560340642929
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 94388,
+     "covered_rate": 0.1246046204620462,
+     "mean_best_iou": 0.10739940404891968
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 94392,
+     "covered_rate": 0.12460990099009901,
+     "mean_best_iou": 0.10740045458078384
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 94392,
+     "covered_rate": 0.12460990099009901,
+     "mean_best_iou": 0.10740045458078384
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44550,
+     "rate": 0.05881188118811881
+    },
+    "CLASS": {
+     "count": 1275,
+     "rate": 0.0016831683168316831
+    },
+    "LOC": {
+     "count": 12624,
+     "rate": 0.016665346534653465
+    },
+    "DUP": {
+     "count": 19688,
+     "rate": 0.02599075907590759
+    },
+    "BG": {
+     "count": 209517,
+     "rate": 0.276590099009901
+    },
+    "none": {
+     "count": 469846,
+     "rate": 0.6202587458745875
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 671644,
+     "E_cov_rate": 0.09805045530072479,
+     "final_cov_rate": 0.11599150740570897,
+     "final_TP_rate": 0.058276408335368145,
+     "mean_score_final": 0.11895864456892014
+    },
+    "P4": {
+     "n": 79367,
+     "E_cov_rate": 0.17431678153388688,
+     "final_cov_rate": 0.20773117290561569,
+     "final_TP_rate": 0.0681517507276324,
+     "mean_score_final": 0.08481817692518234
+    },
+    "P5": {
+     "n": 6489,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.0,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.000846595736220479
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.1052013201320132,
+     "final_cov_rate": 0.12460990099009901,
+     "final_TP_rate": 0.05881188118811881
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 78676,
+    "E_cov_final_fail": 1014,
+    "E_fail_final_cov": 15716,
+    "E_fail_final_fail": 662094,
+    "final_recovery_rate_given_E_fail": 0.023186438677505496,
+    "final_survival_rate_given_E_cov": 0.9872756933115824
+   }
+  },
+  "last": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 77109,
+     "covered_rate": 0.10179405940594059,
+     "mean_best_iou": 0.09057600796222687
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 77109,
+     "covered_rate": 0.10179405940594059,
+     "mean_best_iou": 0.09057600796222687
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 84821,
+     "covered_rate": 0.11197491749174918,
+     "mean_best_iou": 0.09846049547195435
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 84759,
+     "covered_rate": 0.11189306930693069,
+     "mean_best_iou": 0.09805775433778763
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 88455,
+     "covered_rate": 0.11677227722772278,
+     "mean_best_iou": 0.10105084627866745
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 90426,
+     "covered_rate": 0.11937425742574258,
+     "mean_best_iou": 0.10273661464452744
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 90550,
+     "covered_rate": 0.11953795379537954,
+     "mean_best_iou": 0.10284560918807983
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 90621,
+     "covered_rate": 0.11963168316831684,
+     "mean_best_iou": 0.10289338231086731
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 90625,
+     "covered_rate": 0.11963696369636964,
+     "mean_best_iou": 0.10289043933153152
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 90625,
+     "covered_rate": 0.11963696369636964,
+     "mean_best_iou": 0.10289044678211212
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44430,
+     "rate": 0.05865346534653465
+    },
+    "CLASS": {
+     "count": 1179,
+     "rate": 0.0015564356435643564
+    },
+    "LOC": {
+     "count": 10735,
+     "rate": 0.014171617161716171
+    },
+    "DUP": {
+     "count": 16562,
+     "rate": 0.021864026402640263
+    },
+    "BG": {
+     "count": 181794,
+     "rate": 0.2399920792079208
+    },
+    "none": {
+     "count": 502800,
+     "rate": 0.6637623762376238
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 671886,
+     "E_cov_rate": 0.09474523951979949,
+     "final_cov_rate": 0.11098608990215603,
+     "final_TP_rate": 0.058209279550399916,
+     "mean_score_final": 0.11679680645465851
+    },
+    "P4": {
+     "n": 79465,
+     "E_cov_rate": 0.169269489712452,
+     "final_cov_rate": 0.2020134650475052,
+     "final_TP_rate": 0.0669477128295476,
+     "mean_score_final": 0.08101712912321091
+    },
+    "P5": {
+     "n": 6149,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.0003252561392096276,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0007065518293529749
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.10179405940594059,
+     "final_cov_rate": 0.11963696369636964,
+     "final_TP_rate": 0.05865346534653465
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 76062,
+    "E_cov_final_fail": 1047,
+    "E_fail_final_cov": 14563,
+    "E_fail_final_fail": 665828,
+    "final_recovery_rate_given_E_fail": 0.021403869245771916,
+    "final_survival_rate_given_E_cov": 0.9864218184647706
+   }
+  }
+ },
+ "d3_qrefiner": {
+  "best2": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 69891,
+     "covered_rate": 0.09226534653465346,
+     "mean_best_iou": 0.08504427969455719
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 63293,
+     "covered_rate": 0.08355511551155116,
+     "mean_best_iou": 0.07573942840099335
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 82390,
+     "covered_rate": 0.10876567656765676,
+     "mean_best_iou": 0.09411078691482544
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 82651,
+     "covered_rate": 0.10911023102310231,
+     "mean_best_iou": 0.09445619583129883
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 85697,
+     "covered_rate": 0.11313135313531353,
+     "mean_best_iou": 0.09736377745866776
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 87132,
+     "covered_rate": 0.11502574257425742,
+     "mean_best_iou": 0.09876810014247894
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 87551,
+     "covered_rate": 0.11557887788778878,
+     "mean_best_iou": 0.09915483742952347
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 87631,
+     "covered_rate": 0.11568448844884488,
+     "mean_best_iou": 0.09924574941396713
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 87650,
+     "covered_rate": 0.1157095709570957,
+     "mean_best_iou": 0.09927304089069366
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 87651,
+     "covered_rate": 0.11571089108910891,
+     "mean_best_iou": 0.09927304089069366
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44602,
+     "rate": 0.05888052805280528
+    },
+    "CLASS": {
+     "count": 1171,
+     "rate": 0.001545874587458746
+    },
+    "LOC": {
+     "count": 8633,
+     "rate": 0.011396699669966997
+    },
+    "DUP": {
+     "count": 13319,
+     "rate": 0.017582838283828384
+    },
+    "BG": {
+     "count": 167290,
+     "rate": 0.22084488448844886
+    },
+    "none": {
+     "count": 522485,
+     "rate": 0.6897491749174918
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 725039,
+     "E_cov_rate": 0.09632861128849621,
+     "final_cov_rate": 0.1203052525450355,
+     "final_TP_rate": 0.06151669082628659,
+     "mean_score_final": 0.11629316210746765
+    },
+    "P4": {
+     "n": 20441,
+     "E_cov_rate": 0.002397142996917959,
+     "final_cov_rate": 0.01873685240448119,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0014540636911988258
+    },
+    "P5": {
+     "n": 12020,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.0034941763727121466,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0012170890113338828
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.09226534653465346,
+     "final_cov_rate": 0.11571089108910891,
+     "final_TP_rate": 0.05888052805280528
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 68798,
+    "E_cov_final_fail": 1093,
+    "E_fail_final_cov": 18853,
+    "E_fail_final_fail": 668756,
+    "final_recovery_rate_given_E_fail": 0.027418198423813534,
+    "final_survival_rate_given_E_cov": 0.9843613626933367
+   }
+  },
+  "last": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 70223,
+     "covered_rate": 0.0927036303630363,
+     "mean_best_iou": 0.08505807816982269
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 62964,
+     "covered_rate": 0.08312079207920792,
+     "mean_best_iou": 0.07527093589305878
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 82190,
+     "covered_rate": 0.1085016501650165,
+     "mean_best_iou": 0.09392594546079636
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 82567,
+     "covered_rate": 0.1089993399339934,
+     "mean_best_iou": 0.09421728551387787
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 85380,
+     "covered_rate": 0.11271287128712872,
+     "mean_best_iou": 0.09695113450288773
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 86773,
+     "covered_rate": 0.11455181518151815,
+     "mean_best_iou": 0.09834835678339005
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 87186,
+     "covered_rate": 0.1150970297029703,
+     "mean_best_iou": 0.09874327480792999
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 87284,
+     "covered_rate": 0.11522640264026403,
+     "mean_best_iou": 0.0988275557756424
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 87294,
+     "covered_rate": 0.11523960396039604,
+     "mean_best_iou": 0.09885220974683762
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 87294,
+     "covered_rate": 0.11523960396039604,
+     "mean_best_iou": 0.09885220974683762
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44604,
+     "rate": 0.058883168316831686
+    },
+    "CLASS": {
+     "count": 1111,
+     "rate": 0.0014666666666666667
+    },
+    "LOC": {
+     "count": 8399,
+     "rate": 0.011087788778877887
+    },
+    "DUP": {
+     "count": 13197,
+     "rate": 0.017421782178217823
+    },
+    "BG": {
+     "count": 164619,
+     "rate": 0.21731881188118812
+    },
+    "none": {
+     "count": 525570,
+     "rate": 0.6938217821782178
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 726127,
+     "E_cov_rate": 0.09662497056300069,
+     "final_cov_rate": 0.1196484912418902,
+     "final_TP_rate": 0.06142727098703119,
+     "mean_score_final": 0.11607430875301361
+    },
+    "P4": {
+     "n": 19691,
+     "E_cov_rate": 0.0030978619673962724,
+     "final_cov_rate": 0.01955207963028795,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.001615160028450191
+    },
+    "P5": {
+     "n": 11682,
+     "E_cov_rate": 0.0,
+     "final_cov_rate": 0.002482451634994008,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0013979156501591206
+    }
+   },
+   "by_group": {
+    "0": {
+     "n": 757500,
+     "E_cov_rate": 0.0927036303630363,
+     "final_cov_rate": 0.11523960396039604,
+     "final_TP_rate": 0.058883168316831686
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 69070,
+    "E_cov_final_fail": 1153,
+    "E_fail_final_cov": 18224,
+    "E_fail_final_fail": 669053,
+    "final_recovery_rate_given_E_fail": 0.026516237266778896,
+    "final_survival_rate_given_E_cov": 0.9835808780598949
+   }
+  }
+ },
+ "d5_dpgs": {
+  "best2": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 73857,
+     "covered_rate": 0.09750099009900991,
+     "mean_best_iou": 0.09058436751365662
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 73857,
+     "covered_rate": 0.09750099009900991,
+     "mean_best_iou": 0.09058436751365662
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 85063,
+     "covered_rate": 0.11229438943894389,
+     "mean_best_iou": 0.09913162142038345
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 85390,
+     "covered_rate": 0.11272607260726072,
+     "mean_best_iou": 0.09931942075490952
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 88562,
+     "covered_rate": 0.11691353135313531,
+     "mean_best_iou": 0.10231445729732513
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 90042,
+     "covered_rate": 0.11886732673267326,
+     "mean_best_iou": 0.10386385768651962
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 90430,
+     "covered_rate": 0.11937953795379538,
+     "mean_best_iou": 0.1041441485285759
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 90511,
+     "covered_rate": 0.11948646864686469,
+     "mean_best_iou": 0.10420525819063187
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 90511,
+     "covered_rate": 0.11948646864686469,
+     "mean_best_iou": 0.10420530289411545
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 90511,
+     "covered_rate": 0.11948646864686469,
+     "mean_best_iou": 0.10420530289411545
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44836,
+     "rate": 0.05918943894389439
+    },
+    "CLASS": {
+     "count": 1098,
+     "rate": 0.0014495049504950495
+    },
+    "LOC": {
+     "count": 13607,
+     "rate": 0.017963036303630362
+    },
+    "DUP": {
+     "count": 18208,
+     "rate": 0.024036963696369637
+    },
+    "BG": {
+     "count": 220943,
+     "rate": 0.2916739273927393
+    },
+    "none": {
+     "count": 458808,
+     "rate": 0.6056871287128713
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 620341,
+     "E_cov_rate": 0.10807926608107477,
+     "final_cov_rate": 0.12881947187111606,
+     "final_TP_rate": 0.07202006638284428,
+     "mean_score_final": 0.14047613739967346
+    },
+    "P4": {
+     "n": 103713,
+     "E_cov_rate": 0.06565232902336254,
+     "final_cov_rate": 0.10148197429444718,
+     "final_TP_rate": 0.0015330768563246652,
+     "mean_score_final": 0.010780285112559795
+    },
+    "P5": {
+     "n": 33446,
+     "E_cov_rate": 5.979788315493632e-05,
+     "final_cov_rate": 0.0022125216767326437,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0007103487150743604
+    }
+   },
+   "by_group": {
+    "1": {
+     "n": 189375,
+     "E_cov_rate": 0.19617161716171616,
+     "final_cov_rate": 0.20993267326732673,
+     "final_TP_rate": 0.15851617161716172
+    },
+    "2": {
+     "n": 568125,
+     "E_cov_rate": 0.0646107810781078,
+     "final_cov_rate": 0.08933773377337734,
+     "final_TP_rate": 0.02608052805280528
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 72843,
+    "E_cov_final_fail": 1014,
+    "E_fail_final_cov": 17668,
+    "E_fail_final_fail": 665975,
+    "final_recovery_rate_given_E_fail": 0.02584389805790449,
+    "final_survival_rate_given_E_cov": 0.9862707664811731
+   }
+  },
+  "last": {
+   "n_queries": 757500,
+   "stages": {
+    "E": {
+     "covered_any_gt_ge_0.5": 72409,
+     "covered_rate": 0.09558943894389439,
+     "mean_best_iou": 0.08750644326210022
+    },
+    "R": {
+     "covered_any_gt_ge_0.5": 72409,
+     "covered_rate": 0.09558943894389439,
+     "mean_best_iou": 0.08750644326210022
+    },
+    "pre": {
+     "covered_any_gt_ge_0.5": 82395,
+     "covered_rate": 0.10877227722772277,
+     "mean_best_iou": 0.09538809955120087
+    },
+    "L0": {
+     "covered_any_gt_ge_0.5": 82766,
+     "covered_rate": 0.10926204620462046,
+     "mean_best_iou": 0.0953788161277771
+    },
+    "L1": {
+     "covered_any_gt_ge_0.5": 85095,
+     "covered_rate": 0.11233663366336634,
+     "mean_best_iou": 0.09783671796321869
+    },
+    "L2": {
+     "covered_any_gt_ge_0.5": 86299,
+     "covered_rate": 0.11392607260726073,
+     "mean_best_iou": 0.09897509962320328
+    },
+    "L3": {
+     "covered_any_gt_ge_0.5": 86541,
+     "covered_rate": 0.11424554455445544,
+     "mean_best_iou": 0.09928979724645615
+    },
+    "L4": {
+     "covered_any_gt_ge_0.5": 86570,
+     "covered_rate": 0.11428382838283828,
+     "mean_best_iou": 0.0992886871099472
+    },
+    "L5": {
+     "covered_any_gt_ge_0.5": 86574,
+     "covered_rate": 0.11428910891089109,
+     "mean_best_iou": 0.09928976744413376
+    },
+    "final": {
+     "covered_any_gt_ge_0.5": 86574,
+     "covered_rate": 0.11428910891089109,
+     "mean_best_iou": 0.09928976744413376
+    }
+   },
+   "final_outcomes": {
+    "TP": {
+     "count": 44596,
+     "rate": 0.05887260726072607
+    },
+    "CLASS": {
+     "count": 1112,
+     "rate": 0.001467986798679868
+    },
+    "LOC": {
+     "count": 9118,
+     "rate": 0.012036963696369637
+    },
+    "DUP": {
+     "count": 12339,
+     "rate": 0.01628910891089109
+    },
+    "BG": {
+     "count": 164672,
+     "rate": 0.2173887788778878
+    },
+    "none": {
+     "count": 525663,
+     "rate": 0.6939445544554456
+    }
+   },
+   "by_level": {
+    "P3": {
+     "n": 613234,
+     "E_cov_rate": 0.1070015687323273,
+     "final_cov_rate": 0.12482021544793667,
+     "final_TP_rate": 0.07238509280307354,
+     "mean_score_final": 0.13653065264225006
+    },
+    "P4": {
+     "n": 109869,
+     "E_cov_rate": 0.06177356670216349,
+     "final_cov_rate": 0.09030754807998617,
+     "final_TP_rate": 0.0018840619282964256,
+     "mean_score_final": 0.008753640577197075
+    },
+    "P5": {
+     "n": 34397,
+     "E_cov_rate": 0.0001453615140855307,
+     "final_cov_rate": 0.0031398087042474633,
+     "final_TP_rate": 0.0,
+     "mean_score_final": 0.0006219081114977598
+    }
+   },
+   "by_group": {
+    "1": {
+     "n": 189375,
+     "E_cov_rate": 0.1926178217821782,
+     "final_cov_rate": 0.20412937293729372,
+     "final_TP_rate": 0.15772937293729372
+    },
+    "2": {
+     "n": 568125,
+     "E_cov_rate": 0.06324664466446644,
+     "final_cov_rate": 0.08434235423542354,
+     "final_TP_rate": 0.02592035203520352
+    }
+   },
+   "E_to_final": {
+    "E_cov_final_cov": 71198,
+    "E_cov_final_fail": 1211,
+    "E_fail_final_cov": 15376,
+    "E_fail_final_fail": 669715,
+    "final_recovery_rate_given_E_fail": 0.02244373375215847,
+    "final_survival_rate_given_E_cov": 0.9832755596679971
+   }
+  }
+ }
+}

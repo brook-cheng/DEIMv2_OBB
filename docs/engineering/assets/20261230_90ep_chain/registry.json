@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "protocol": "small_cls6 val_1024, 2525 patches, patch-level",
+  "protocol_epoch_budget": 90,
+  "models": {
+    "sfz": {
+      "display_name": "baseline s_fz",
+      "role": "same_protocol_arm",
+      "training_epochs": 90,
+      "seed": 0,
+      "config": "configs/custom_obb/dota15/s_fz_rep3_cls6_168.yml",
+      "weights": {
+        "best2": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_90ep/best_stg2.pth",
+        "last": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_90ep/last.pth"
+      },
+      "checkpoint_epochs": {"best2": 87, "last": 89}
+    },
+    "d1_sch1": {
+      "display_name": "d1_sch1 LtR",
+      "role": "same_protocol_arm",
+      "training_epochs": 90,
+      "seed": 0,
+      "config": "configs/custom_obb/dota15/s_fz_rep3_cls6_168_d1_sch1.yml",
+      "weights": {
+        "best2": "outputs/dota15_cls6_s_fz_d1_sch1_90ep/best_stg2.pth",
+        "last": "outputs/dota15_cls6_s_fz_d1_sch1_90ep/last.pth"
+      },
+      "checkpoint_epochs": {"best2": 88, "last": 89}
+    },
+    "d1_sch2": {
+      "display_name": "d1_sch2 LtD",
+      "role": "same_protocol_arm",
+      "training_epochs": 90,
+      "seed": 0,
+      "config": "configs/custom_obb/dota15/s_fz_rep3_cls6_168_d1_sch2.yml",
+      "weights": {
+        "best2": "out/dota_study/90ep_eval/repaired_ddp_meta/dota15_cls6_s_fz_d1_sch2_90ep/best_stg2.pth",
+        "last": "out/dota_study/90ep_eval/repaired_ddp_meta/dota15_cls6_s_fz_d1_sch2_90ep/last.pth"
+      },
+      "checkpoint_epochs": {"best2": 87, "last": 89},
+      "notes": "Evaluation copies only add meta.obb_angle_contract='shifted_v1'; weights unchanged. Manifest: out/dota_study/90ep_eval/repaired_ddp_meta/manifest.json"
+    },
+    "d2_tinyformer": {
+      "display_name": "d2_tinyformer PBM",
+      "role": "same_protocol_arm",
+      "training_epochs": 90,
+      "seed": 0,
+      "config": "configs/custom_obb/dota15/s_fz_rep3_cls6_168_d2_tinyformer.yml",
+      "weights": {
+        "best2": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d2_tinyformer_90ep/best_stg2.pth",
+        "last": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d2_tinyformer_90ep/last.pth"
+      },
+      "checkpoint_epochs": {"best2": 71, "last": 89}
+    },
+    "d3_qrefiner": {
+      "display_name": "d3_qrefiner QCR",
+      "role": "same_protocol_arm",
+      "training_epochs": 90,
+      "seed": 0,
+      "config": "configs/custom_obb/dota15/s_fz_rep3_cls6_168_d3_qrefiner.yml",
+      "weights": {
+        "best2": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d3_qrefiner_90ep/best_stg2.pth",
+        "last": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d3_qrefiner_90ep/last.pth"
+      },
+      "checkpoint_epochs": {"best2": 86, "last": 89}
+    },
+    "d5_dpgs": {
+      "display_name": "d5_dpgs DPGS",
+      "role": "same_protocol_arm",
+      "training_epochs": 90,
+      "seed": 0,
+      "config": "configs/custom_obb/dota15/s_fz_rep3_cls6_168_d5_dpgs.yml",
+      "weights": {
+        "best2": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d5_dpgs_90ep/best_stg2.pth",
+        "last": "out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d5_dpgs_90ep/last.pth"
+      },
+      "checkpoint_epochs": {"best2": 65, "last": 89}
+    },
+    "yolo11x_obb": {
+      "display_name": "YOLO11x-OBB teacher",
+      "role": "external_reference_teacher",
+      "training_epochs": 100,
+      "seed": 0,
+      "weights": {
+        "best": "out/dota_study/90ep_eval/remote/runs/yolo11x_teacher_small_cls6_16cls_100ep_b6_ddp2_seed0/weights/best.pt",
+        "last": "out/dota_study/90ep_eval/remote/runs/yolo11x_teacher_small_cls6_16cls_100ep_b6_ddp2_seed0/weights/last.pt"
+      },
+      "checkpoint_epochs": {"best": 55, "last": 100}
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "patches": [
+    "P0003__1__0___0",
+    "P0003__1__123___0",
+    "P0004__1__0___0",
+    "P0004__1__0___440"
+  ],
+  "checks": {
+    "d3": {
+      "mode": "d3_scale=0",
+      "cf_info": {
+        "scale": 0.0
+      },
+      "E_boxes_max_abs_diff": 0.0,
+      "selection_sel_ind_equal": true,
+      "decoder_output_boxes_max_abs_diff": 1468.574462890625,
+      "decoder_output_scores_max_abs_diff": 0.7126718163490295,
+      "pass_E_unchanged": true
+    },
+    "d5": {
+      "official_r025": {
+        "tiny_group_count_per_patch": [
+          75,
+          75,
+          75,
+          75
+        ],
+        "remainder_group_count_per_patch": [
+          225,
+          225,
+          225,
+          225
+        ],
+        "quota_tiny_count": [
+          75.0,
+          75.0,
+          75.0,
+          75.0
+        ],
+        "tiny_mask_total": 300.0
+      },
+      "off_sel_group_unique": [
+        0
+      ],
+      "r0_sel_group_unique": [
+        0
+      ],
+      "raw_allocator_r0_vs_off_sets_equal": false,
+      "raw_allocator_r0_vs_off_diff_tokens_total": 188,
+      "raw_allocator_r0_note": "enabled=True & ratio=0 uses allocator.valid (excludes anchor-invalid tokens); differs from baseline _select_topk no-quota path; M4 r=0 arm uses enabled=False",
+      "off_vs_r0_selection_sets_equal": true,
+      "off_vs_r0_selection_order_equal": true,
+      "off_vs_r0_output_boxes_max_abs_diff": 0.0,
+      "pass": true
+    },
+    "d1_sch2": {
+      "grid_shape": [
+        4,
+        2,
+        1024,
+        1024
+      ],
+      "density_shape": [
+        4,
+        1,
+        256,
+        256
+      ],
+      "grid_gx_minmax": [
+        -1.0,
+        0.9976801872253418
+      ],
+      "grid_gy_minmax": [
+        -0.9967002272605896,
+        0.9972697496414185
+      ],
+      "grid_finite": true,
+      "density_finite_nonneg": true,
+      "detj_finite": true,
+      "detj_min": 0.0,
+      "frac_fold": 0.003902435302734375,
+      "pass_shape": true,
+      "pass_bounds": true,
+      "pass_finite": true,
+      "pass": true
+    }
+  },
+  "P3_ALL_OK": true
+}
