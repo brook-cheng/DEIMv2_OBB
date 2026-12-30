@@ -35,6 +35,7 @@ from .yolo_obb_loss import (
 from ..misc.dist_utils import get_world_size, is_dist_available_and_initialized
 from ..core import register
 from .obb_angle_contract import physical_rad_to_norm
+from .output_kd import OutputKD
 
 
 @register()
@@ -82,6 +83,7 @@ class DEIMCriterion(nn.Module):
     egss_cls_gamma=2.0,
     use_gaussian_loss=False,
     gaussian_size_norm=0.05,
+    output_kd=None,
 ):
         """Create the criterion.
         Parameters:
@@ -161,6 +163,15 @@ class DEIMCriterion(nn.Module):
                     "OBB new-mode weight_dict is missing required keys: "
                     + ", ".join(missing_keys)
                 )
+        # Direction-A1: optional training-only output-level KD from a YOLO11-OBB
+        # teacher.  It is deliberately a plain helper rather than a submodule,
+        # so teacher parameters never enter criterion/model optimizers or EMA.
+        if output_kd is None:
+            self.output_kd = None
+        elif isinstance(output_kd, OutputKD):
+            self.output_kd = output_kd
+        else:
+            self.output_kd = OutputKD(output_kd, num_classes=self.num_classes)
 
     def loss_labels_focal(self, outputs, targets, indices, num_boxes):
         assert "pred_logits" in outputs
@@ -934,6 +945,28 @@ class DEIMCriterion(nn.Module):
             if "loss_egss" in self.weight_dict:
                 egss_loss = egss_loss * self.weight_dict["loss_egss"]
             losses["loss_egss"] = egss_loss
+
+        # Direction-A1 output-level KD.  It adds one scalar loss for the main
+        # student queries only; all original detection losses above are intact.
+        if self.output_kd is not None:
+            kd_loss = self.output_kd.compute(
+                outputs,
+                indices,
+                epoch=epoch,
+                kd_targets=kwargs.get("kd_targets"),
+            )
+            if kd_loss is not None:
+                losses["loss_output_kd"] = kd_loss
+                diag = self.output_kd.last_diag
+                if diag is not None:
+                    det_loss = 0.0
+                    for key, value in losses.items():
+                        if key != "loss_output_kd" and isinstance(value, torch.Tensor):
+                            det_loss += float(value.detach().float().item())
+                    diag["det_loss"] = det_loss
+                    diag["loss_kd_over_det"] = float(
+                        kd_loss.detach().float().item()
+                    ) / max(det_loss, 1e-12)
 
         return losses
 

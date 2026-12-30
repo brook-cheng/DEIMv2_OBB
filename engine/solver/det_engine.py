@@ -166,6 +166,23 @@ def _save_nan_snapshot(
     )
 
 
+def _get_output_kd(criterion):
+    kd = getattr(criterion, "output_kd", None)
+    if kd is None and hasattr(criterion, "module"):
+        kd = getattr(criterion.module, "output_kd", None)
+    return kd
+
+
+def _prepare_output_kd(criterion, samples, targets, epoch):
+    """Run the optional output-KD teacher before the student criterion."""
+    kd = _get_output_kd(criterion)
+    if kd is None or not kd.is_active(epoch):
+        return {}
+    with torch.autocast(device_type=samples.device.type, enabled=False):
+        kd_targets = kd.prepare_targets(samples, targets, epoch)
+    return {"kd_targets": kd_targets} if kd_targets is not None else {}
+
+
 def train_one_epoch(
     self_lr_scheduler,
     lr_scheduler,
@@ -280,8 +297,9 @@ def train_one_epoch(
                 new_state["model"] = state
                 dist_utils.save_on_master(new_state, "./NaN.pth")
 
+            kd_kwargs = _prepare_output_kd(criterion, samples, loss_targets, epoch)
             with torch.autocast(device_type=str(device), enabled=False):
-                loss_dict = criterion(outputs, loss_targets, **metas)
+                loss_dict = criterion(outputs, loss_targets, **metas, **kd_kwargs)
 
             raise_for_nonfinite_losses(loss_dict, epoch=epoch, step=i, global_step=global_step)
 
@@ -321,7 +339,8 @@ def train_one_epoch(
         else:
             outputs = model(samples, targets=targets)
             loss_targets = outputs.pop("_loss_targets", targets)
-            loss_dict = criterion(outputs, loss_targets, **metas)
+            kd_kwargs = _prepare_output_kd(criterion, samples, loss_targets, epoch)
+            loss_dict = criterion(outputs, loss_targets, **metas, **kd_kwargs)
             raise_for_nonfinite_losses(loss_dict, epoch=epoch, step=i, global_step=global_step)
 
             optimizer.zero_grad()
@@ -414,6 +433,14 @@ def train_one_epoch(
 
         metric_logger.update(loss=loss_value, **loss_dict_reduced)
         metric_logger.update(lr=optimizer.param_groups[0]["lr"])
+        kd = _get_output_kd(criterion)
+        if kd is not None and dist_utils.is_main_process():
+            kd.maybe_write_diag(
+                output_dir=nan_output_dir,
+                epoch=epoch,
+                step=i,
+                global_step=global_step,
+            )
 
         # -------- tqdm 进度条：显示主损失 --------
         if use_tqdm:
