@@ -1,0 +1,26 @@
+[
+  {
+    "tag": "best_stg2",
+    "last_epoch": 87,
+    "original": "/mnt/d/cx/thired/deimv2_daod/out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d1_sch2_90ep/best_stg2.pth",
+    "original_sha256": "1229a24f748ddd547f9c4210cd1d71b3965d6597f052d6a2c4002e9075a24a1a",
+    "repaired": "/mnt/d/cx/thired/deimv2_daod/out/dota_study/90ep_eval/repaired_ddp_meta/dota15_cls6_s_fz_d1_sch2_90ep/best_stg2.pth",
+    "repaired_sha256": "0d9701abe5815266ba0e540e925376555c7144bf4dd3f485df865e695dce67b1",
+    "added_meta": {
+      "obb_angle_contract": "shifted_v1"
+    },
+    "reason": "DDP-wrapped model omitted meta because model_is_obb() does not unwrap .module; weights/config are current shifted_v1 decoder"
+  },
+  {
+    "tag": "last",
+    "last_epoch": 89,
+    "original": "/mnt/d/cx/thired/deimv2_daod/out/dota_study/90ep_eval/remote/outputs/dota15_cls6_s_fz_d1_sch2_90ep/last.pth",
+    "original_sha256": "c5a2685b9a5cdaaeab510f429a7c7498076f94b03bbc3c7a16fe16f97e684d0c",
+    "repaired": "/mnt/d/cx/thired/deimv2_daod/out/dota_study/90ep_eval/repaired_ddp_meta/dota15_cls6_s_fz_d1_sch2_90ep/last.pth",
+    "repaired_sha256": "002e0c9e04ff27656457e4ad992e50acca128458ce1158d9b2be6b5af715253a",
+    "added_meta": {
+      "obb_angle_contract": "shifted_v1"
+    },
+    "reason": "DDP-wrapped model omitted meta because model_is_obb() does not unwrap .module; weights/config are current shifted_v1 decoder"
+  }
+]
