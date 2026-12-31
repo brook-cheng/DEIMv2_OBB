@@ -1,0 +1,3457 @@
+{
+  "meta": {
+    "generated_at": "2026-12-31T13:20:59+08:00",
+    "handoff": "/mnt/d/cx/thired/small_cls6_handoff",
+    "class_order": [
+      "small-vehicle",
+      "ship",
+      "large-vehicle",
+      "bridge",
+      "helicopter",
+      "container-crane"
+    ],
+    "all_label_space": [
+      "plane",
+      "baseball-diamond",
+      "bridge",
+      "ground-track-field",
+      "small-vehicle",
+      "large-vehicle",
+      "ship",
+      "tennis-court",
+      "basketball-court",
+      "storage-tank",
+      "soccer-ball-field",
+      "roundabout",
+      "harbor",
+      "swimming-pool",
+      "helicopter",
+      "container-crane"
+    ],
+    "bin_edges_px": [
+      0,
+      8,
+      12,
+      16,
+      24,
+      32,
+      null
+    ],
+    "short_side_definition": "min(|p1-p0|, |p3-p0|) on raw DOTA polygon",
+    "subset_rule": "keep image iff >=1 box of a qualifying class; keep ALL boxes of qualifying classes (all sizes); drop other classes",
+    "subset_class_selection": "ratio of short-side<32px boxes > 80% on train split",
+    "note_train_counts": "all labels including difficult (training loader does not filter difficult)",
+    "note_val_counts": "raw counts include difficult; primary size/funnel statistics use non-difficult labels",
+    "checks": [
+      {
+        "split": "train_1024",
+        "name": "label files vs subset_meta n_images_kept",
+        "actual": 8343,
+        "expected": 8343,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "CSV rows == label files",
+        "actual": 8343,
+        "expected": 8343,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "source images vs summary.json",
+        "actual": 1213,
+        "expected": 1213,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT total vs subset_meta n_boxes_kept",
+        "actual": 348636,
+        "expected": 348636,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "malformed lines",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "unknown class lines",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "non-difficult zero-short-side boxes",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT small-vehicle",
+        "actual": 226418,
+        "expected": 226418,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT ship",
+        "actual": 70848,
+        "expected": 70848,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT large-vehicle",
+        "actual": 46178,
+        "expected": 46178,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT bridge",
+        "actual": 3687,
+        "expected": 3687,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT helicopter",
+        "actual": 1212,
+        "expected": 1212,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "raw GT container-crane",
+        "actual": 293,
+        "expected": 293,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "sum of six bins == raw GT total",
+        "actual": 348636,
+        "expected": 348636,
+        "ok": true
+      },
+      {
+        "split": "train_1024",
+        "name": "sum of class counts == raw GT total",
+        "actual": 348636,
+        "expected": 348636,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "label files vs subset_meta n_images_kept",
+        "actual": 2525,
+        "expected": 2525,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "CSV rows == label files",
+        "actual": 2525,
+        "expected": 2525,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "source images vs summary.json",
+        "actual": 377,
+        "expected": 377,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT total vs subset_meta n_boxes_kept",
+        "actual": 109741,
+        "expected": 109741,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "malformed lines",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "unknown class lines",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult zero-short-side boxes",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT small-vehicle",
+        "actual": 74949,
+        "expected": 74949,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT ship",
+        "actual": 22960,
+        "expected": 22960,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT large-vehicle",
+        "actual": 10765,
+        "expected": 10765,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT bridge",
+        "actual": 898,
+        "expected": 898,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT helicopter",
+        "actual": 139,
+        "expected": 139,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "raw GT container-crane",
+        "actual": 30,
+        "expected": 30,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "sum of six bins == raw GT total",
+        "actual": 109741,
+        "expected": 109741,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "sum of class counts == raw GT total",
+        "actual": 109741,
+        "expected": 109741,
+        "ok": true
+      },
+      {
+        "split": "train_vs_val",
+        "name": "source_image overlap",
+        "actual": 0,
+        "expected": 0,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult GT total",
+        "actual": 49376,
+        "expected": 49376,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult bin <8",
+        "actual": 2927,
+        "expected": 2927,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult bin [8,12)",
+        "actual": 13297,
+        "expected": 13297,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult bin [12,16)",
+        "actual": 13243,
+        "expected": 13243,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult bin [16,24)",
+        "actual": 14310,
+        "expected": 14310,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult bin [24,32)",
+        "actual": 4355,
+        "expected": 4355,
+        "ok": true
+      },
+      {
+        "split": "val_1024",
+        "name": "non-difficult bin >=32",
+        "actual": 1244,
+        "expected": 1244,
+        "ok": true
+      }
+    ],
+    "source_image_overlap": [],
+    "audits": {
+      "train_1024": {
+        "n_label_files": 8343,
+        "n_csv_rows": 8343,
+        "n_csv_stems": 8343,
+        "missing_labels": [],
+        "extra_labels": [],
+        "malformed_lines": 0,
+        "blank_lines": 0,
+        "unknown_class_lines": 0,
+        "unknown_class_counts": {},
+        "zero_short_boxes": 137,
+        "zero_short_boxes_nondiff": 0,
+        "difficult_value_counts": {
+          "0": 174731,
+          "1": 162849,
+          "2": 11056
+        },
+        "meta_expected": {
+          "n_images_scanned": 15749,
+          "n_images_kept": 8343,
+          "n_boxes_scanned": 401953,
+          "n_boxes_kept": 348636,
+          "n_kept_boxes_lt32": 344692,
+          "n_kept_boxes_ge32": 3944,
+          "class_counts_kept": {
+            "small-vehicle": 226418,
+            "ship": 70848,
+            "large-vehicle": 46178,
+            "bridge": 3687,
+            "helicopter": 1212,
+            "container-crane": 293
+          },
+          "link_modes": {
+            "hardlink": 8343
+          }
+        }
+      },
+      "val_1024": {
+        "n_label_files": 2525,
+        "n_csv_rows": 2525,
+        "n_csv_stems": 2525,
+        "missing_labels": [],
+        "extra_labels": [],
+        "malformed_lines": 0,
+        "blank_lines": 0,
+        "unknown_class_lines": 0,
+        "unknown_class_counts": {},
+        "zero_short_boxes": 43,
+        "zero_short_boxes_nondiff": 0,
+        "difficult_value_counts": {
+          "0": 49376,
+          "1": 57137,
+          "2": 3228
+        },
+        "meta_expected": {
+          "n_images_scanned": 5297,
+          "n_images_kept": 2525,
+          "n_boxes_scanned": 129361,
+          "n_boxes_kept": 109741,
+          "n_kept_boxes_lt32": 108497,
+          "n_kept_boxes_ge32": 1244,
+          "class_counts_kept": {
+            "small-vehicle": 74949,
+            "ship": 22960,
+            "large-vehicle": 10765,
+            "bridge": 898,
+            "helicopter": 139,
+            "container-crane": 30
+          },
+          "link_modes": {
+            "hardlink": 2525
+          }
+        }
+      }
+    },
+    "all_checks_ok": true
+  },
+  "splits": {
+    "train_1024": {
+      "totals": {
+        "n_patches": 8343,
+        "n_sources": 1213,
+        "n_boxes_all": 348636,
+        "n_boxes_nondiff": 174731,
+        "n_difficult": 173905,
+        "difficult_fraction": 0.49881538337980014,
+        "short_px_all": {
+          "n": 348636,
+          "mean": 11.974534726172024,
+          "min": 0.0,
+          "p10": 4.242640687119285,
+          "p25": 6.708203932499369,
+          "median": 10.198039027185569,
+          "p75": 16.0,
+          "p90": 21.02379604162864,
+          "p95": 24.351591323771842,
+          "max": 386.0
+        },
+        "short_px_nondiff": {
+          "n": 174731,
+          "mean": 15.73130429802998,
+          "min": 2.8284271247461903,
+          "p10": 8.94427190999916,
+          "p25": 10.770329614269007,
+          "median": 14.422205101855956,
+          "p75": 19.209372712298546,
+          "p90": 23.769728648009426,
+          "p95": 27.073972741361768,
+          "max": 270.22398117117586
+        },
+        "bin_counts_all": {
+          "<8": 105019,
+          "[8,12)": 102966,
+          "[12,16)": 53022,
+          "[16,24)": 68071,
+          "[24,32)": 14655,
+          ">=32": 4903
+        },
+        "bin_shares_all": {
+          "<8": 0.301228215101137,
+          "[8,12)": 0.29533955185350913,
+          "[12,16)": 0.15208412212163977,
+          "[16,24)": 0.19524948657052055,
+          "[24,32)": 0.04203524592985234,
+          ">=32": 0.01406337842334125
+        },
+        "bin_counts_nondiff": {
+          "<8": 9032,
+          "[8,12)": 49327,
+          "[12,16)": 41289,
+          "[16,24)": 58060,
+          "[24,32)": 13159,
+          ">=32": 3864
+        },
+        "bin_shares_nondiff": {
+          "<8": 0.05169088484584876,
+          "[8,12)": 0.2823025107164728,
+          "[12,16)": 0.2363003702834643,
+          "[16,24)": 0.3322821937721412,
+          "[24,32)": 0.07531004801666562,
+          ">=32": 0.022113992365407398
+        },
+        "boxes_per_patch_all": {
+          "mean": 41.78784609852571,
+          "median": 10.0,
+          "p95": 181.0,
+          "max": 2449
+        },
+        "boxes_per_patch_nondiff": {
+          "mean": 20.943425626273523,
+          "median": 4.0,
+          "p95": 97.0,
+          "max": 648
+        },
+        "n_classes_per_patch_all": {
+          "hist": {
+            "0": 0,
+            "1": 4736,
+            "2": 3250,
+            "3": 344,
+            "4": 13,
+            "5": 0,
+            "6": 0
+          },
+          "multi_class_fraction": 0.43233848735466857,
+          "mean": 1.4766870430300851
+        },
+        "n_classes_per_patch_nondiff": {
+          "hist": {
+            "0": 1360,
+            "1": 4499,
+            "2": 2280,
+            "3": 203,
+            "4": 1,
+            "5": 0,
+            "6": 0
+          },
+          "multi_class_fraction": 0.2977346278317152,
+          "mean": 1.1592952175476448
+        },
+        "bin_class_composition": {
+          "all": {
+            "<8": {
+              "n_boxes": 105019,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 93033,
+                  "share": 0.8858682714556414
+                },
+                "ship": {
+                  "n": 5724,
+                  "share": 0.05450442300916977
+                },
+                "large-vehicle": {
+                  "n": 5779,
+                  "share": 0.055028137765547186
+                },
+                "bridge": {
+                  "n": 461,
+                  "share": 0.004389681867090717
+                },
+                "helicopter": {
+                  "n": 18,
+                  "share": 0.00017139755663260933
+                },
+                "container-crane": {
+                  "n": 4,
+                  "share": 3.808834591835763e-05
+                }
+              }
+            },
+            "[8,12)": {
+              "n_boxes": 102966,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 74715,
+                  "share": 0.7256278771633354
+                },
+                "ship": {
+                  "n": 16528,
+                  "share": 0.16051900627391566
+                },
+                "large-vehicle": {
+                  "n": 10691,
+                  "share": 0.10383039061437756
+                },
+                "bridge": {
+                  "n": 961,
+                  "share": 0.009333177942233359
+                },
+                "helicopter": {
+                  "n": 35,
+                  "share": 0.00033991803119476333
+                },
+                "container-crane": {
+                  "n": 36,
+                  "share": 0.0003496299749431851
+                }
+              }
+            },
+            "[12,16)": {
+              "n_boxes": 53022,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 24126,
+                  "share": 0.4550186714948512
+                },
+                "ship": {
+                  "n": 22864,
+                  "share": 0.43121723058353134
+                },
+                "large-vehicle": {
+                  "n": 5236,
+                  "share": 0.09875146165742522
+                },
+                "bridge": {
+                  "n": 616,
+                  "share": 0.011617819018520614
+                },
+                "helicopter": {
+                  "n": 102,
+                  "share": 0.0019237297725472446
+                },
+                "container-crane": {
+                  "n": 78,
+                  "share": 0.0014710874731243635
+                }
+              }
+            },
+            "[16,24)": {
+              "n_boxes": 68071,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 33370,
+                  "share": 0.49022344316963173
+                },
+                "ship": {
+                  "n": 18029,
+                  "share": 0.2648558123136137
+                },
+                "large-vehicle": {
+                  "n": 15466,
+                  "share": 0.22720394881814576
+                },
+                "bridge": {
+                  "n": 754,
+                  "share": 0.01107666994755476
+                },
+                "helicopter": {
+                  "n": 411,
+                  "share": 0.0060378134594761355
+                },
+                "container-crane": {
+                  "n": 41,
+                  "share": 0.0006023122915779113
+                }
+              }
+            },
+            "[24,32)": {
+              "n_boxes": 14655,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 1133,
+                  "share": 0.07731149778232685
+                },
+                "ship": {
+                  "n": 4531,
+                  "share": 0.3091777550324121
+                },
+                "large-vehicle": {
+                  "n": 8140,
+                  "share": 0.5554418287273968
+                },
+                "bridge": {
+                  "n": 390,
+                  "share": 0.02661207778915046
+                },
+                "helicopter": {
+                  "n": 393,
+                  "share": 0.026816786079836234
+                },
+                "container-crane": {
+                  "n": 68,
+                  "share": 0.004640054588877516
+                }
+              }
+            },
+            ">=32": {
+              "n_boxes": 4903,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 41,
+                  "share": 0.008362227207831939
+                },
+                "ship": {
+                  "n": 3172,
+                  "share": 0.6469508464205589
+                },
+                "large-vehicle": {
+                  "n": 866,
+                  "share": 0.1766265551703039
+                },
+                "bridge": {
+                  "n": 505,
+                  "share": 0.1029981643891495
+                },
+                "helicopter": {
+                  "n": 253,
+                  "share": 0.051601060575158064
+                },
+                "container-crane": {
+                  "n": 66,
+                  "share": 0.013461146236997757
+                }
+              }
+            }
+          },
+          "nondiff": {
+            "<8": {
+              "n_boxes": 9032,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 4667,
+                  "share": 0.516718334809566
+                },
+                "ship": {
+                  "n": 2180,
+                  "share": 0.24136403897254208
+                },
+                "large-vehicle": {
+                  "n": 1882,
+                  "share": 0.20837023914969
+                },
+                "bridge": {
+                  "n": 302,
+                  "share": 0.03343666961913198
+                },
+                "helicopter": {
+                  "n": 0,
+                  "share": 0.0
+                },
+                "container-crane": {
+                  "n": 1,
+                  "share": 0.00011071744906997343
+                }
+              }
+            },
+            "[8,12)": {
+              "n_boxes": 49327,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 25045,
+                  "share": 0.5077341009994526
+                },
+                "ship": {
+                  "n": 14897,
+                  "share": 0.30200498712672574
+                },
+                "large-vehicle": {
+                  "n": 8537,
+                  "share": 0.17306951568106715
+                },
+                "bridge": {
+                  "n": 797,
+                  "share": 0.016157479676444948
+                },
+                "helicopter": {
+                  "n": 19,
+                  "share": 0.00038518458450747053
+                },
+                "container-crane": {
+                  "n": 32,
+                  "share": 0.0006487319318020557
+                }
+              }
+            },
+            "[12,16)": {
+              "n_boxes": 41289,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 14558,
+                  "share": 0.3525878563297731
+                },
+                "ship": {
+                  "n": 21592,
+                  "share": 0.5229480006781467
+                },
+                "large-vehicle": {
+                  "n": 4397,
+                  "share": 0.1064932548620698
+                },
+                "bridge": {
+                  "n": 576,
+                  "share": 0.013950446850250672
+                },
+                "helicopter": {
+                  "n": 93,
+                  "share": 0.002252415897696723
+                },
+                "container-crane": {
+                  "n": 73,
+                  "share": 0.0017680253820630191
+                }
+              }
+            },
+            "[16,24)": {
+              "n_boxes": 58060,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 25941,
+                  "share": 0.44679641749913884
+                },
+                "ship": {
+                  "n": 16668,
+                  "share": 0.28708232862555977
+                },
+                "large-vehicle": {
+                  "n": 14328,
+                  "share": 0.24677919393730624
+                },
+                "bridge": {
+                  "n": 708,
+                  "share": 0.012194281777471581
+                },
+                "helicopter": {
+                  "n": 379,
+                  "share": 0.006527729934550465
+                },
+                "container-crane": {
+                  "n": 36,
+                  "share": 0.0006200482259731313
+                }
+              }
+            },
+            "[24,32)": {
+              "n_boxes": 13159,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 744,
+                  "share": 0.056539250702940955
+                },
+                "ship": {
+                  "n": 4155,
+                  "share": 0.3157534767079565
+                },
+                "large-vehicle": {
+                  "n": 7504,
+                  "share": 0.5702560984877271
+                },
+                "bridge": {
+                  "n": 357,
+                  "share": 0.02712972110342731
+                },
+                "helicopter": {
+                  "n": 346,
+                  "share": 0.02629379132152899
+                },
+                "container-crane": {
+                  "n": 53,
+                  "share": 0.004027661676419181
+                }
+              }
+            },
+            ">=32": {
+              "n_boxes": 3864,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 16,
+                  "share": 0.004140786749482402
+                },
+                "ship": {
+                  "n": 2451,
+                  "share": 0.6343167701863354
+                },
+                "large-vehicle": {
+                  "n": 672,
+                  "share": 0.17391304347826086
+                },
+                "bridge": {
+                  "n": 435,
+                  "share": 0.1125776397515528
+                },
+                "helicopter": {
+                  "n": 231,
+                  "share": 0.059782608695652176
+                },
+                "container-crane": {
+                  "n": 59,
+                  "share": 0.015269151138716356
+                }
+              }
+            }
+          }
+        }
+      },
+      "classes": {
+        "small-vehicle": {
+          "all": {
+            "n_boxes": 226418,
+            "short_px": {
+              "n": 226418,
+              "mean": 9.575065525048679,
+              "min": 0.0,
+              "p10": 4.0,
+              "p25": 5.0990195135927845,
+              "median": 8.94427190999916,
+              "p75": 12.041594578792296,
+              "p90": 17.804493814764857,
+              "p95": 19.697715603592208,
+              "max": 49.47726750741192
+            },
+            "long_px": {
+              "n": 226418,
+              "mean": 20.531783552041645,
+              "min": 2.0,
+              "p10": 9.055385138137417,
+              "p25": 11.180339887498949,
+              "median": 18.867962264113206,
+              "p75": 24.351591323771842,
+              "p90": 38.07886552931954,
+              "p95": 41.43669871020132,
+              "max": 171.82840277439584
+            },
+            "area_px": {
+              "n": 226418,
+              "mean": 242.06277548604794,
+              "min": 0.0,
+              "p10": 37.5,
+              "p25": 54.0,
+              "median": 164.0,
+              "p75": 269.5,
+              "p90": 656.0,
+              "p95": 779.0,
+              "max": 6936.0
+            },
+            "aspect": {
+              "n": 226418,
+              "mean": 6670574.82483035,
+              "min": 0.9999999995527864,
+              "p10": 1.6865480851717198,
+              "p25": 1.9002923747173268,
+              "median": 2.1604758239428694,
+              "p75": 2.450715406845061,
+              "p90": 2.773500980356915,
+              "p95": 3.0313675438929875,
+              "max": 49000000000.0
+            },
+            "bin_counts": {
+              "<8": 93033,
+              "[8,12)": 74715,
+              "[12,16)": 24126,
+              "[16,24)": 33370,
+              "[24,32)": 1133,
+              ">=32": 41
+            },
+            "bin_shares": {
+              "<8": 0.41089047690554636,
+              "[8,12)": 0.3299870151666387,
+              "[12,16)": 0.10655513254246571,
+              "[16,24)": 0.14738227526080083,
+              "[24,32)": 0.005004019115088023,
+              ">=32": 0.0001810810094603786
+            },
+            "share_lt8": 0.41089047690554636,
+            "share_lt12": 0.740877492072185,
+            "share_lt16": 0.8474326246146507,
+            "share_lt24": 0.9948148998754516,
+            "share_lt32": 0.9998189189905397,
+            "share_ge32": 0.0001810810094603786,
+            "n_patches_present": 5169,
+            "patch_coverage": 0.6195613088816972,
+            "per_patch_present_mean": 43.80305668407816,
+            "per_patch_present_median": 15.0,
+            "per_patch_present_p95": 172.0,
+            "per_patch_present_max": 2446,
+            "box_share": 0.6494395300542687,
+            "n_sources_present": 904,
+            "source_coverage": 0.7452596867271228,
+            "source_top1_share": 0.070913089948679,
+            "source_top5_share": 0.15582683355563604,
+            "source_top10_share": 0.22147974100999038
+          },
+          "nondiff": {
+            "n_boxes": 70971,
+            "short_px": {
+              "n": 70971,
+              "mean": 13.843710690254884,
+              "min": 3.1622776601683795,
+              "p10": 8.06225774829855,
+              "p25": 9.848857801796104,
+              "median": 13.45362404707371,
+              "p75": 17.69180601295413,
+              "p90": 20.024984394500787,
+              "p95": 21.37755832643195,
+              "max": 41.23105625617661
+            },
+            "long_px": {
+              "n": 70971,
+              "mean": 29.992375123793252,
+              "min": 7.280109889280518,
+              "p10": 18.027756377319946,
+              "p25": 20.248456731316587,
+              "median": 30.479501308256342,
+              "p75": 38.2099463490856,
+              "p90": 42.5205832509386,
+              "p95": 45.238255107159546,
+              "max": 171.82840277439584
+            },
+            "area_px": {
+              "n": 70971,
+              "mean": 449.53408434430963,
+              "min": 45.5,
+              "p10": 151.5,
+              "p25": 190.5,
+              "median": 424.0,
+              "p75": 661.5,
+              "p90": 816.5,
+              "p95": 911.75,
+              "max": 6019.5
+            },
+            "aspect": {
+              "n": 70971,
+              "mean": 2.197250566815697,
+              "min": 1.0016380026784601,
+              "p10": 1.7595142540582647,
+              "p25": 1.9431979053066872,
+              "median": 2.1643853071072425,
+              "p75": 2.4104656865552627,
+              "p90": 2.6717899500539652,
+              "p95": 2.852873794295136,
+              "max": 7.759310312738102
+            },
+            "bin_counts": {
+              "<8": 4667,
+              "[8,12)": 25045,
+              "[12,16)": 14558,
+              "[16,24)": 25941,
+              "[24,32)": 744,
+              ">=32": 16
+            },
+            "bin_shares": {
+              "<8": 0.06575925377971284,
+              "[8,12)": 0.35289061729438786,
+              "[12,16)": 0.20512603739555593,
+              "[16,24)": 0.36551549224331065,
+              "[24,32)": 0.010483155091516254,
+              ">=32": 0.00022544419551647857
+            },
+            "share_lt8": 0.06575925377971284,
+            "share_lt12": 0.4186498710741007,
+            "share_lt16": 0.6237759084696566,
+            "share_lt24": 0.9892914007129672,
+            "share_lt32": 0.9997745558044834,
+            "share_ge32": 0.00022544419551647857,
+            "n_patches_present": 3396,
+            "patch_coverage": 0.4070478245235527,
+            "per_patch_present_mean": 20.898409893992934,
+            "per_patch_present_median": 9.0,
+            "per_patch_present_p95": 80.25,
+            "per_patch_present_max": 525,
+            "box_share": 0.40617291722705184,
+            "n_sources_present": 708,
+            "source_coverage": 0.5836768342951361,
+            "source_top1_share": 0.028772315452790576,
+            "source_top5_share": 0.11308844457595356,
+            "source_top10_share": 0.1819334657817982
+          },
+          "n_difficult": 155447,
+          "difficult_fraction": 0.6865487726240846
+        },
+        "ship": {
+          "all": {
+            "n_boxes": 70848,
+            "short_px": {
+              "n": 70848,
+              "mean": 15.760868832012283,
+              "min": 0.0,
+              "p10": 8.246211251235321,
+              "p25": 11.045361017187261,
+              "median": 14.0,
+              "p75": 18.0,
+              "p90": 24.515301344262525,
+              "p95": 31.0,
+              "max": 386.0
+            },
+            "long_px": {
+              "n": 70848,
+              "mean": 46.049148846063204,
+              "min": 2.0,
+              "p10": 20.518284528683193,
+              "p25": 29.154759474226502,
+              "median": 38.8329756778952,
+              "p75": 51.35172830587107,
+              "p90": 73.92563831310488,
+              "p95": 95.85822400046199,
+              "max": 1027.582113507237
+            },
+            "area_px": {
+              "n": 70848,
+              "mean": 993.5846601174345,
+              "min": 0.0,
+              "p10": 176.5,
+              "p25": 330.0,
+              "median": 540.5,
+              "p75": 920.0,
+              "p90": 1738.5,
+              "p95": 2779.324999999997,
+              "max": 357497.0
+            },
+            "aspect": {
+              "n": 70848,
+              "mean": 9889321.506618362,
+              "min": 0.9999999998,
+              "p10": 2.0525669102982054,
+              "p25": 2.4315445211046054,
+              "median": 2.7830348574144175,
+              "p75": 3.148295523670222,
+              "p90": 3.6775179033481473,
+              "p95": 4.404543108815411,
+              "max": 79000000000.0
+            },
+            "bin_counts": {
+              "<8": 5724,
+              "[8,12)": 16528,
+              "[12,16)": 22864,
+              "[16,24)": 18029,
+              "[24,32)": 4531,
+              ">=32": 3172
+            },
+            "bin_shares": {
+              "<8": 0.08079268292682927,
+              "[8,12)": 0.23328816621499548,
+              "[12,16)": 0.32271906052393856,
+              "[16,24)": 0.25447436766034326,
+              "[24,32)": 0.06395381662149954,
+              ">=32": 0.04477190605239386
+            },
+            "share_lt8": 0.08079268292682927,
+            "share_lt12": 0.31408084914182477,
+            "share_lt16": 0.6367999096657633,
+            "share_lt24": 0.8912742773261065,
+            "share_lt32": 0.9552280939476061,
+            "share_ge32": 0.04477190605239386,
+            "n_patches_present": 2671,
+            "patch_coverage": 0.3201486275919933,
+            "per_patch_present_mean": 26.524897042306254,
+            "per_patch_present_median": 4.0,
+            "per_patch_present_p95": 142.5,
+            "per_patch_present_max": 481,
+            "box_share": 0.20321481430489105,
+            "n_sources_present": 435,
+            "source_coverage": 0.3586150041220115,
+            "source_top1_share": 0.04588696928635953,
+            "source_top5_share": 0.18620144534778682,
+            "source_top10_share": 0.3135586043360434
+          },
+          "nondiff": {
+            "n_boxes": 61943,
+            "short_px": {
+              "n": 61943,
+              "mean": 15.958436234537912,
+              "min": 2.8284271247461903,
+              "p10": 9.433981132056603,
+              "p25": 11.40175425099138,
+              "median": 14.142135623730951,
+              "p75": 18.027756377319946,
+              "p90": 24.186773244895647,
+              "p95": 30.066592756745816,
+              "max": 221.0
+            },
+            "long_px": {
+              "n": 61943,
+              "mean": 47.33123473471706,
+              "min": 8.0,
+              "p10": 25.0,
+              "p25": 31.622776601683793,
+              "median": 40.19950248448356,
+              "p75": 52.354560450833695,
+              "p90": 74.63243262818116,
+              "p95": 95.00473671089804,
+              "max": 817.2209003690496
+            },
+            "area_px": {
+              "n": 61943,
+              "mean": 970.990951358507,
+              "min": 51.0,
+              "p10": 248.5,
+              "p25": 369.5,
+              "median": 578.0,
+              "p75": 952.5,
+              "p90": 1760.0,
+              "p95": 2727.949999999997,
+              "max": 117990.0
+            },
+            "aspect": {
+              "n": 61943,
+              "mean": 2.9220045526200873,
+              "min": 0.9999999999395878,
+              "p10": 2.2206996304090296,
+              "p25": 2.5056149959460803,
+              "median": 2.8156411437553652,
+              "p75": 3.1548958579031976,
+              "p90": 3.616202853269405,
+              "p95": 4.137723373411723,
+              "max": 16.372402249798075
+            },
+            "bin_counts": {
+              "<8": 2180,
+              "[8,12)": 14897,
+              "[12,16)": 21592,
+              "[16,24)": 16668,
+              "[24,32)": 4155,
+              ">=32": 2451
+            },
+            "bin_shares": {
+              "<8": 0.03519364577111215,
+              "[8,12)": 0.2404952940606687,
+              "[12,16)": 0.3485785318760796,
+              "[16,24)": 0.2690860952811456,
+              "[24,32)": 0.06707779732980321,
+              ">=32": 0.039568635681190775
+            },
+            "share_lt8": 0.03519364577111215,
+            "share_lt12": 0.27568893983178083,
+            "share_lt16": 0.6242674717078605,
+            "share_lt24": 0.893353566989006,
+            "share_lt32": 0.9604313643188093,
+            "share_ge32": 0.039568635681190775,
+            "n_patches_present": 2359,
+            "patch_coverage": 0.28275200767110154,
+            "per_patch_present_mean": 26.258160237388726,
+            "per_patch_present_median": 4.0,
+            "per_patch_present_p95": 146.0999999999999,
+            "per_patch_present_max": 442,
+            "box_share": 0.35450492471284434,
+            "n_sources_present": 408,
+            "source_coverage": 0.33635614179719703,
+            "source_top1_share": 0.04077942624671069,
+            "source_top5_share": 0.1769368613079767,
+            "source_top10_share": 0.31336874223076056
+          },
+          "n_difficult": 8905,
+          "difficult_fraction": 0.12569162149954838
+        },
+        "large-vehicle": {
+          "all": {
+            "n_boxes": 46178,
+            "short_px": {
+              "n": 46178,
+              "mean": 16.786330441030763,
+              "min": 0.0,
+              "p10": 6.4031242374328485,
+              "p25": 10.295630140987,
+              "median": 17.46424919657298,
+              "p75": 22.80350850198276,
+              "p90": 26.40075756488817,
+              "p95": 28.792360097775937,
+              "max": 109.04127658827184
+            },
+            "long_px": {
+              "n": 46178,
+              "mean": 62.72656024453161,
+              "min": 2.0,
+              "p10": 20.615528128088304,
+              "p25": 37.8021163428716,
+              "median": 53.907327887774215,
+              "p75": 85.492689745966,
+              "p90": 104.69479452198185,
+              "p95": 136.75598667311885,
+              "max": 442.0904884749275
+            },
+            "area_px": {
+              "n": 46178,
+              "mean": 1240.372742431461,
+              "min": 0.0,
+              "p10": 139.5,
+              "p25": 410.0,
+              "median": 928.0,
+              "p75": 1886.5,
+              "p90": 2687.0,
+              "p95": 3281.5,
+              "max": 19143.0
+            },
+            "aspect": {
+              "n": 46178,
+              "mean": 2666306.293220853,
+              "min": 0.9999999998038839,
+              "p10": 2.20378465878105,
+              "p25": 2.7735009808148012,
+              "median": 3.723108709010118,
+              "p75": 4.4804497286006555,
+              "p90": 5.440129528361697,
+              "p95": 6.6171732818314695,
+              "max": 31999999999.999996
+            },
+            "bin_counts": {
+              "<8": 5779,
+              "[8,12)": 10691,
+              "[12,16)": 5236,
+              "[16,24)": 15466,
+              "[24,32)": 8140,
+              ">=32": 866
+            },
+            "bin_shares": {
+              "<8": 0.12514617350253368,
+              "[8,12)": 0.23151717267963098,
+              "[12,16)": 0.11338732729871367,
+              "[16,24)": 0.33492139113863745,
+              "[24,32)": 0.17627441638875654,
+              ">=32": 0.018753518991727662
+            },
+            "share_lt8": 0.12514617350253368,
+            "share_lt12": 0.35666334618216466,
+            "share_lt16": 0.47005067348087837,
+            "share_lt24": 0.8049720646195158,
+            "share_lt32": 0.9812464810082723,
+            "share_ge32": 0.018753518991727662,
+            "n_patches_present": 2770,
+            "patch_coverage": 0.33201486275919934,
+            "per_patch_present_mean": 16.67075812274368,
+            "per_patch_present_median": 5.0,
+            "per_patch_present_p95": 69.0,
+            "per_patch_present_max": 478,
+            "box_share": 0.13245333241547058,
+            "n_sources_present": 545,
+            "source_coverage": 0.44929925803792253,
+            "source_top1_share": 0.060050240374204165,
+            "source_top5_share": 0.12575252284637706,
+            "source_top10_share": 0.18658235523409417
+          },
+          "nondiff": {
+            "n_boxes": 37320,
+            "short_px": {
+              "n": 37320,
+              "mean": 18.112899128799928,
+              "min": 2.8284271247461903,
+              "p10": 9.433981132056603,
+              "p25": 11.180339887498949,
+              "median": 19.235384061671343,
+              "p75": 23.323807579381203,
+              "p90": 26.870057685088806,
+              "p95": 29.0,
+              "max": 109.04127658827184
+            },
+            "long_px": {
+              "n": 37320,
+              "mean": 70.44843545113977,
+              "min": 9.219544457292887,
+              "p10": 33.96910332190338,
+              "p25": 44.68780594300866,
+              "median": 64.81512169239521,
+              "p75": 89.35882720806042,
+              "p90": 109.1663866902702,
+              "p95": 143.40658811468023,
+              "max": 442.0904884749275
+            },
+            "area_px": {
+              "n": 37320,
+              "mean": 1432.7944667738477,
+              "min": 38.0,
+              "p10": 347.0,
+              "p25": 500.0,
+              "median": 1269.0,
+              "p75": 2039.5,
+              "p90": 2863.0999999999985,
+              "p95": 3468.024999999998,
+              "max": 19143.0
+            },
+            "aspect": {
+              "n": 37320,
+              "mean": 3.9800767500985565,
+              "min": 0.9999999999435667,
+              "p10": 2.4320020857382376,
+              "p25": 3.0094465534555646,
+              "median": 3.8810723128644815,
+              "p75": 4.577448926184826,
+              "p90": 5.632437052535988,
+              "p95": 6.777752653118354,
+              "max": 12.016350648702259
+            },
+            "bin_counts": {
+              "<8": 1882,
+              "[8,12)": 8537,
+              "[12,16)": 4397,
+              "[16,24)": 14328,
+              "[24,32)": 7504,
+              ">=32": 672
+            },
+            "bin_shares": {
+              "<8": 0.05042872454448017,
+              "[8,12)": 0.2287513397642015,
+              "[12,16)": 0.11781886387995713,
+              "[16,24)": 0.3839228295819936,
+              "[24,32)": 0.20107181136120042,
+              ">=32": 0.0180064308681672
+            },
+            "share_lt8": 0.05042872454448017,
+            "share_lt12": 0.2791800643086817,
+            "share_lt16": 0.3969989281886388,
+            "share_lt24": 0.7809217577706324,
+            "share_lt32": 0.9819935691318329,
+            "share_ge32": 0.0180064308681672,
+            "n_patches_present": 2343,
+            "patch_coverage": 0.280834232290543,
+            "per_patch_present_mean": 15.928297055057618,
+            "per_patch_present_median": 4.0,
+            "per_patch_present_p95": 66.90000000000009,
+            "per_patch_present_max": 462,
+            "box_share": 0.21358545421247518,
+            "n_sources_present": 505,
+            "source_coverage": 0.416323165704864,
+            "source_top1_share": 0.07065916398713826,
+            "source_top5_share": 0.14372990353697748,
+            "source_top10_share": 0.2057877813504823
+          },
+          "n_difficult": 8858,
+          "difficult_fraction": 0.19182294599159777
+        },
+        "bridge": {
+          "all": {
+            "n_boxes": 3687,
+            "short_px": {
+              "n": 3687,
+              "mean": 18.82176760947499,
+              "min": 0.0,
+              "p10": 7.211102550927978,
+              "p25": 9.433981132056603,
+              "median": 14.560219778561036,
+              "p75": 23.40939982143925,
+              "p90": 35.90813799472192,
+              "p95": 46.03042041301974,
+              "max": 186.09674903124989
+            },
+            "long_px": {
+              "n": 3687,
+              "mean": 57.52486779670359,
+              "min": 5.0,
+              "p10": 15.524174696260024,
+              "p25": 21.01189802081432,
+              "median": 32.89376840679705,
+              "p75": 58.52349955359813,
+              "p90": 107.8702924812944,
+              "p95": 186.60117898877274,
+              "max": 1039.5931896660347
+            },
+            "area_px": {
+              "n": 3687,
+              "mean": 1541.248033631679,
+              "min": 13.0,
+              "p10": 127.80000000000001,
+              "p25": 209.25,
+              "median": 477.5,
+              "p75": 1310.0,
+              "p90": 3364.500000000001,
+              "p95": 5767.649999999981,
+              "max": 57349.5
+            },
+            "aspect": {
+              "n": 3687,
+              "mean": 61296450.1872038,
+              "min": 0.9999999999230769,
+              "p10": 1.2180638427883217,
+              "p25": 1.5755789084333376,
+              "median": 2.2463645841452475,
+              "p75": 3.4551703641646094,
+              "p90": 5.545364997867274,
+              "p95": 8.196610654466035,
+              "max": 113000000000.0
+            },
+            "bin_counts": {
+              "<8": 461,
+              "[8,12)": 961,
+              "[12,16)": 616,
+              "[16,24)": 754,
+              "[24,32)": 390,
+              ">=32": 505
+            },
+            "bin_shares": {
+              "<8": 0.1250339029020884,
+              "[8,12)": 0.2606455112557635,
+              "[12,16)": 0.1670735014917277,
+              "[16,24)": 0.20450230539734202,
+              "[24,32)": 0.10577705451586655,
+              ">=32": 0.13696772443721184
+            },
+            "share_lt8": 0.1250339029020884,
+            "share_lt12": 0.3856794141578519,
+            "share_lt16": 0.5527529156495796,
+            "share_lt24": 0.7572552210469217,
+            "share_lt32": 0.8630322755627882,
+            "share_ge32": 0.13696772443721184,
+            "n_patches_present": 1528,
+            "patch_coverage": 0.18314754884334172,
+            "per_patch_present_mean": 2.412958115183246,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 6.0,
+            "per_patch_present_max": 16,
+            "box_share": 0.01057549994837022,
+            "n_sources_present": 213,
+            "source_coverage": 0.1755976916735367,
+            "source_top1_share": 0.03986981285598047,
+            "source_top5_share": 0.18633034987794955,
+            "source_top10_share": 0.3241117439652834
+          },
+          "nondiff": {
+            "n_boxes": 3175,
+            "short_px": {
+              "n": 3175,
+              "mean": 19.210104287912007,
+              "min": 3.0,
+              "p10": 8.0,
+              "p25": 10.04987562112089,
+              "median": 15.264337522473747,
+              "p75": 23.853720883753127,
+              "p90": 35.805027579936315,
+              "p95": 45.27692569068709,
+              "max": 186.09674903124989
+            },
+            "long_px": {
+              "n": 3175,
+              "mean": 57.9722199640111,
+              "min": 11.661903789690601,
+              "p10": 17.72004514666935,
+              "p25": 23.08679276123039,
+              "median": 34.48187929913333,
+              "p75": 59.413803110051795,
+              "p90": 106.8589670295481,
+              "p95": 179.13202584638074,
+              "max": 1039.5931896660347
+            },
+            "area_px": {
+              "n": 3175,
+              "mean": 1518.5379527559055,
+              "min": 56.0,
+              "p10": 159.70000000000002,
+              "p25": 252.0,
+              "median": 524.0,
+              "p75": 1350.0,
+              "p90": 3355.699999999999,
+              "p95": 5460.199999999966,
+              "max": 57349.5
+            },
+            "aspect": {
+              "n": 3175,
+              "mean": 3.185781640474647,
+              "min": 0.9999999999280185,
+              "p10": 1.2353778645366011,
+              "p25": 1.6324420360806564,
+              "median": 2.316672716765238,
+              "p75": 3.498602540093066,
+              "p90": 5.327509074069488,
+              "p95": 7.871320873907213,
+              "max": 68.83914282184911
+            },
+            "bin_counts": {
+              "<8": 302,
+              "[8,12)": 797,
+              "[12,16)": 576,
+              "[16,24)": 708,
+              "[24,32)": 357,
+              ">=32": 435
+            },
+            "bin_shares": {
+              "<8": 0.09511811023622047,
+              "[8,12)": 0.2510236220472441,
+              "[12,16)": 0.18141732283464568,
+              "[16,24)": 0.22299212598425197,
+              "[24,32)": 0.11244094488188977,
+              ">=32": 0.13700787401574804
+            },
+            "share_lt8": 0.09511811023622047,
+            "share_lt12": 0.34614173228346456,
+            "share_lt16": 0.5275590551181102,
+            "share_lt24": 0.7505511811023622,
+            "share_lt32": 0.8629921259842519,
+            "share_ge32": 0.13700787401574804,
+            "n_patches_present": 1416,
+            "patch_coverage": 0.16972312117943186,
+            "per_patch_present_mean": 2.242231638418079,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 5.0,
+            "per_patch_present_max": 15,
+            "box_share": 0.018170788240209235,
+            "n_sources_present": 212,
+            "source_coverage": 0.17477328936521022,
+            "source_top1_share": 0.04,
+            "source_top5_share": 0.19023622047244093,
+            "source_top10_share": 0.31275590551181104
+          },
+          "n_difficult": 512,
+          "difficult_fraction": 0.13886628695416325
+        },
+        "helicopter": {
+          "all": {
+            "n_boxes": 1212,
+            "short_px": {
+              "n": 1212,
+              "mean": 31.735865323478833,
+              "min": 0.0,
+              "p10": 15.0,
+              "p25": 20.024984394500787,
+              "median": 24.020824298928627,
+              "p75": 28.0178514522438,
+              "p90": 52.630789467763066,
+              "p95": 89.10667763978185,
+              "max": 270.22398117117586
+            },
+            "long_px": {
+              "n": 1212,
+              "mean": 79.8350780416197,
+              "min": 12.041594578792296,
+              "p10": 47.43416490252569,
+              "p25": 61.0,
+              "median": 74.62142238654117,
+              "p75": 83.05419917138447,
+              "p90": 129.8345100502944,
+              "p95": 141.35416513141735,
+              "max": 425.8368232081392
+            },
+            "area_px": {
+              "n": 1212,
+              "mean": 3384.756600660066,
+              "min": 0.0,
+              "p10": 819.45,
+              "p25": 1219.125,
+              "median": 1778.0,
+              "p75": 2116.0,
+              "p90": 6973.65000000002,
+              "p95": 12222.0,
+              "max": 113083.0
+            },
+            "aspect": {
+              "n": 1212,
+              "mean": 11551158.35970181,
+              "min": 1.006219133566275,
+              "p10": 1.3712837015033583,
+              "p25": 2.6496639534876043,
+              "median": 3.1018333765259096,
+              "p75": 3.458514834383078,
+              "p90": 4.153621767345783,
+              "p95": 4.986868000510275,
+              "max": 14000000000.0
+            },
+            "bin_counts": {
+              "<8": 18,
+              "[8,12)": 35,
+              "[12,16)": 102,
+              "[16,24)": 411,
+              "[24,32)": 393,
+              ">=32": 253
+            },
+            "bin_shares": {
+              "<8": 0.01485148514851485,
+              "[8,12)": 0.028877887788778877,
+              "[12,16)": 0.08415841584158416,
+              "[16,24)": 0.33910891089108913,
+              "[24,32)": 0.32425742574257427,
+              ">=32": 0.20874587458745875
+            },
+            "share_lt8": 0.01485148514851485,
+            "share_lt12": 0.04372937293729373,
+            "share_lt16": 0.1278877887788779,
+            "share_lt24": 0.46699669966996704,
+            "share_lt32": 0.7912541254125414,
+            "share_ge32": 0.20874587458745875,
+            "n_patches_present": 135,
+            "patch_coverage": 0.016181229773462782,
+            "per_patch_present_mean": 8.977777777777778,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 58.499999999999986,
+            "per_patch_present_max": 91,
+            "box_share": 0.003476405190513888,
+            "n_sources_present": 32,
+            "source_coverage": 0.026380873866446827,
+            "source_top1_share": 0.47112211221122113,
+            "source_top5_share": 0.8407590759075908,
+            "source_top10_share": 0.915016501650165
+          },
+          "nondiff": {
+            "n_boxes": 1068,
+            "short_px": {
+              "n": 1068,
+              "mean": 32.376950929579934,
+              "min": 8.54400374531753,
+              "p10": 15.247764763671317,
+              "p25": 20.09975124224178,
+              "median": 24.020824298928627,
+              "p75": 28.071337695236398,
+              "p90": 53.20954804502781,
+              "p95": 89.27485648266257,
+              "max": 270.22398117117586
+            },
+            "long_px": {
+              "n": 1068,
+              "mean": 81.78711517317797,
+              "min": 18.439088914585774,
+              "p10": 55.12621112579876,
+              "p25": 63.00793600809346,
+              "median": 76.05918747922567,
+              "p75": 84.0535543567314,
+              "p90": 129.8345100502944,
+              "p95": 140.1850314712392,
+              "max": 425.8368232081392
+            },
+            "area_px": {
+              "n": 1068,
+              "mean": 3515.7766853932585,
+              "min": 360.5,
+              "p10": 878.0,
+              "p25": 1323.0,
+              "median": 1828.25,
+              "p75": 2175.0,
+              "p90": 7299.400000000018,
+              "p95": 12217.625,
+              "max": 113083.0
+            },
+            "aspect": {
+              "n": 1068,
+              "mean": 3.0283978959356403,
+              "min": 1.006219133566275,
+              "p10": 1.4349015902448732,
+              "p25": 2.7828634354188226,
+              "median": 3.1223068393769524,
+              "p75": 3.4311302812645152,
+              "p90": 3.9394836270836384,
+              "p95": 4.335384129814736,
+              "max": 8.044397351696103
+            },
+            "bin_counts": {
+              "<8": 0,
+              "[8,12)": 19,
+              "[12,16)": 93,
+              "[16,24)": 379,
+              "[24,32)": 346,
+              ">=32": 231
+            },
+            "bin_shares": {
+              "<8": 0.0,
+              "[8,12)": 0.017790262172284643,
+              "[12,16)": 0.08707865168539326,
+              "[16,24)": 0.3548689138576779,
+              "[24,32)": 0.32397003745318353,
+              ">=32": 0.21629213483146068
+            },
+            "share_lt8": 0.0,
+            "share_lt12": 0.017790262172284643,
+            "share_lt16": 0.10486891385767791,
+            "share_lt24": 0.45973782771535576,
+            "share_lt32": 0.7837078651685393,
+            "share_ge32": 0.21629213483146068,
+            "n_patches_present": 117,
+            "patch_coverage": 0.014023732470334413,
+            "per_patch_present_mean": 9.128205128205128,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 56.799999999999955,
+            "per_patch_present_max": 85,
+            "box_share": 0.006112252548202666,
+            "n_sources_present": 30,
+            "source_coverage": 0.0247320692497939,
+            "source_top1_share": 0.4597378277153558,
+            "source_top5_share": 0.8614232209737828,
+            "source_top10_share": 0.9241573033707865
+          },
+          "n_difficult": 144,
+          "difficult_fraction": 0.1188118811881188
+        },
+        "container-crane": {
+          "all": {
+            "n_boxes": 293,
+            "short_px": {
+              "n": 293,
+              "mean": 24.374657606562074,
+              "min": 0.0,
+              "p10": 11.313708498984761,
+              "p25": 13.45362404707371,
+              "median": 19.849433241279208,
+              "p75": 30.14962686336267,
+              "p90": 47.03323596756199,
+              "p95": 53.823786563191554,
+              "max": 72.0
+            },
+            "long_px": {
+              "n": 293,
+              "mean": 88.29739627946073,
+              "min": 16.0,
+              "p10": 49.62651178563465,
+              "p25": 66.06814663663572,
+              "median": 82.13403679352427,
+              "p75": 101.51354589413178,
+              "p90": 148.67066337902833,
+              "p95": 157.47063218263906,
+              "max": 202.48456731316588
+            },
+            "area_px": {
+              "n": 293,
+              "mean": 2376.839590443686,
+              "min": 103.5,
+              "p10": 671.9,
+              "p25": 930.0,
+              "median": 1190.5,
+              "p75": 3292.5,
+              "p90": 5229.700000000002,
+              "p95": 8046.199999999997,
+              "max": 12089.0
+            },
+            "aspect": {
+              "n": 293,
+              "mean": 252559731.28090504,
+              "min": 1.0132143531212563,
+              "p10": 1.8340732390122036,
+              "p25": 2.653743194149212,
+              "median": 4.037634344669883,
+              "p75": 5.973539010654435,
+              "p90": 7.062284478883698,
+              "p95": 8.005241755106459,
+              "max": 74000000000.0
+            },
+            "bin_counts": {
+              "<8": 4,
+              "[8,12)": 36,
+              "[12,16)": 78,
+              "[16,24)": 41,
+              "[24,32)": 68,
+              ">=32": 66
+            },
+            "bin_shares": {
+              "<8": 0.013651877133105802,
+              "[8,12)": 0.12286689419795221,
+              "[12,16)": 0.26621160409556316,
+              "[16,24)": 0.13993174061433447,
+              "[24,32)": 0.23208191126279865,
+              ">=32": 0.22525597269624573
+            },
+            "share_lt8": 0.013651877133105802,
+            "share_lt12": 0.13651877133105803,
+            "share_lt16": 0.40273037542662116,
+            "share_lt24": 0.5426621160409556,
+            "share_lt32": 0.7747440273037542,
+            "share_ge32": 0.22525597269624573,
+            "n_patches_present": 47,
+            "patch_coverage": 0.0056334651803907464,
+            "per_patch_present_mean": 6.23404255319149,
+            "per_patch_present_median": 3.0,
+            "per_patch_present_p95": 17.49999999999998,
+            "per_patch_present_max": 41,
+            "box_share": 0.0008404180864856183,
+            "n_sources_present": 7,
+            "source_coverage": 0.005770816158285243,
+            "source_top1_share": 0.4812286689419795,
+            "source_top5_share": 0.9385665529010239,
+            "source_top10_share": 1.0
+          },
+          "nondiff": {
+            "n_boxes": 254,
+            "short_px": {
+              "n": 254,
+              "mean": 24.358519808229747,
+              "min": 7.615773105863909,
+              "p10": 11.313708498984761,
+              "p25": 13.152946437965905,
+              "median": 19.581320578553587,
+              "p75": 29.933034373659254,
+              "p90": 47.16990566028302,
+              "p95": 53.823786563191554,
+              "max": 68.0
+            },
+            "long_px": {
+              "n": 254,
+              "mean": 94.43000407424766,
+              "min": 39.20459156782532,
+              "p10": 61.8707018021419,
+              "p25": 72.27204497097215,
+              "median": 84.8999411071645,
+              "p75": 112.0792566697114,
+              "p90": 152.89448598776394,
+              "p95": 159.45218719101973,
+              "max": 202.48456731316588
+            },
+            "area_px": {
+              "n": 254,
+              "mean": 2554.8484251968503,
+              "min": 447.0,
+              "p10": 807.0,
+              "p25": 974.625,
+              "median": 1239.0,
+              "p75": 3598.0,
+              "p90": 5763.0,
+              "p95": 8401.199999999997,
+              "max": 12089.0
+            },
+            "aspect": {
+              "n": 254,
+              "mean": 4.66806018657579,
+              "min": 1.589547240617322,
+              "p10": 2.5142033731310476,
+              "p25": 2.8013230856984697,
+              "median": 4.522288678196932,
+              "p75": 6.093416916990833,
+              "p90": 7.153137230058761,
+              "p95": 8.169167283524192,
+              "max": 9.802357209942832
+            },
+            "bin_counts": {
+              "<8": 1,
+              "[8,12)": 32,
+              "[12,16)": 73,
+              "[16,24)": 36,
+              "[24,32)": 53,
+              ">=32": 59
+            },
+            "bin_shares": {
+              "<8": 0.003937007874015748,
+              "[8,12)": 0.12598425196850394,
+              "[12,16)": 0.2874015748031496,
+              "[16,24)": 0.14173228346456693,
+              "[24,32)": 0.20866141732283464,
+              ">=32": 0.23228346456692914
+            },
+            "share_lt8": 0.003937007874015748,
+            "share_lt12": 0.12992125984251968,
+            "share_lt16": 0.41732283464566927,
+            "share_lt24": 0.5590551181102362,
+            "share_lt32": 0.7677165354330708,
+            "share_ge32": 0.23228346456692914,
+            "n_patches_present": 41,
+            "patch_coverage": 0.00491429941268129,
+            "per_patch_present_mean": 6.195121951219512,
+            "per_patch_present_median": 3.0,
+            "per_patch_present_p95": 18.0,
+            "per_patch_present_max": 38,
+            "box_share": 0.001453663059216739,
+            "n_sources_present": 7,
+            "source_coverage": 0.005770816158285243,
+            "source_top1_share": 0.5039370078740157,
+            "source_top5_share": 0.9409448818897638,
+            "source_top10_share": 1.0
+          },
+          "n_difficult": 39,
+          "difficult_fraction": 0.13310580204778155
+        }
+      }
+    },
+    "val_1024": {
+      "totals": {
+        "n_patches": 2525,
+        "n_sources": 377,
+        "n_boxes_all": 109741,
+        "n_boxes_nondiff": 49376,
+        "n_difficult": 60365,
+        "difficult_fraction": 0.5500678871160277,
+        "short_px_all": {
+          "n": 109741,
+          "mean": 11.618480458735776,
+          "min": 0.0,
+          "p10": 4.123105625617661,
+          "p25": 6.708203932499369,
+          "median": 10.0,
+          "p75": 14.7648230602334,
+          "p90": 20.615528128088304,
+          "p95": 25.059928172283335,
+          "max": 384.0
+        },
+        "short_px_nondiff": {
+          "n": 49376,
+          "mean": 15.737484274486848,
+          "min": 2.0,
+          "p10": 8.54400374531753,
+          "p25": 10.63014581273465,
+          "median": 14.142135623730951,
+          "p75": 18.973665961010276,
+          "p90": 24.515301344262525,
+          "p95": 28.0178514522438,
+          "max": 384.0
+        },
+        "bin_counts_all": {
+          "<8": 35656,
+          "[8,12)": 33431,
+          "[12,16)": 17141,
+          "[16,24)": 16650,
+          "[24,32)": 5252,
+          ">=32": 1611
+        },
+        "bin_shares_all": {
+          "<8": 0.3249104710181245,
+          "[8,12)": 0.3046354598554779,
+          "[12,16)": 0.15619504105120238,
+          "[16,24)": 0.1517208700485689,
+          "[24,32)": 0.04785813870841345,
+          ">=32": 0.014680019318212884
+        },
+        "bin_counts_nondiff": {
+          "<8": 2927,
+          "[8,12)": 13297,
+          "[12,16)": 13243,
+          "[16,24)": 14310,
+          "[24,32)": 4355,
+          ">=32": 1244
+        },
+        "bin_shares_nondiff": {
+          "<8": 0.059279812054439406,
+          "[8,12)": 0.26930087491898896,
+          "[12,16)": 0.2682072261827609,
+          "[16,24)": 0.28981691510045365,
+          "[24,32)": 0.08820074530136099,
+          ">=32": 0.025194426441996112
+        },
+        "boxes_per_patch_all": {
+          "mean": 43.461782178217824,
+          "median": 8.0,
+          "p95": 196.79999999999973,
+          "max": 2342
+        },
+        "boxes_per_patch_nondiff": {
+          "mean": 19.554851485148514,
+          "median": 3.0,
+          "p95": 90.59999999999945,
+          "max": 619
+        },
+        "n_classes_per_patch_all": {
+          "hist": {
+            "0": 0,
+            "1": 1455,
+            "2": 959,
+            "3": 107,
+            "4": 4,
+            "5": 0,
+            "6": 0
+          },
+          "multi_class_fraction": 0.42376237623762375,
+          "mean": 1.4693069306930693
+        },
+        "n_classes_per_patch_nondiff": {
+          "hist": {
+            "0": 475,
+            "1": 1345,
+            "2": 645,
+            "3": 58,
+            "4": 2,
+            "5": 0,
+            "6": 0
+          },
+          "multi_class_fraction": 0.27920792079207923,
+          "mean": 1.1156435643564357
+        },
+        "bin_class_composition": {
+          "all": {
+            "<8": {
+              "n_boxes": 35656,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 33499,
+                  "share": 0.9395052726048911
+                },
+                "ship": {
+                  "n": 1010,
+                  "share": 0.028326228404756564
+                },
+                "large-vehicle": {
+                  "n": 1032,
+                  "share": 0.028943235360107695
+                },
+                "bridge": {
+                  "n": 115,
+                  "share": 0.003225263630244559
+                },
+                "helicopter": {
+                  "n": 0,
+                  "share": 0.0
+                },
+                "container-crane": {
+                  "n": 0,
+                  "share": 0.0
+                }
+              }
+            },
+            "[8,12)": {
+              "n_boxes": 33431,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 26666,
+                  "share": 0.7976429062845861
+                },
+                "ship": {
+                  "n": 4584,
+                  "share": 0.13711824354640903
+                },
+                "large-vehicle": {
+                  "n": 1975,
+                  "share": 0.0590769046693189
+                },
+                "bridge": {
+                  "n": 206,
+                  "share": 0.0061619454996859205
+                },
+                "helicopter": {
+                  "n": 0,
+                  "share": 0.0
+                },
+                "container-crane": {
+                  "n": 0,
+                  "share": 0.0
+                }
+              }
+            },
+            "[12,16)": {
+              "n_boxes": 17141,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 6425,
+                  "share": 0.37483227349629544
+                },
+                "ship": {
+                  "n": 8993,
+                  "share": 0.5246485035878887
+                },
+                "large-vehicle": {
+                  "n": 1565,
+                  "share": 0.09130155766874745
+                },
+                "bridge": {
+                  "n": 150,
+                  "share": 0.008750948019368765
+                },
+                "helicopter": {
+                  "n": 8,
+                  "share": 0.00046671722769966745
+                },
+                "container-crane": {
+                  "n": 0,
+                  "share": 0.0
+                }
+              }
+            },
+            "[16,24)": {
+              "n_boxes": 16650,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 7556,
+                  "share": 0.4538138138138138
+                },
+                "ship": {
+                  "n": 5251,
+                  "share": 0.31537537537537536
+                },
+                "large-vehicle": {
+                  "n": 3637,
+                  "share": 0.21843843843843844
+                },
+                "bridge": {
+                  "n": 176,
+                  "share": 0.010570570570570571
+                },
+                "helicopter": {
+                  "n": 22,
+                  "share": 0.0013213213213213214
+                },
+                "container-crane": {
+                  "n": 8,
+                  "share": 0.00048048048048048047
+                }
+              }
+            },
+            "[24,32)": {
+              "n_boxes": 5252,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 788,
+                  "share": 0.15003808073115005
+                },
+                "ship": {
+                  "n": 1972,
+                  "share": 0.37547600913937546
+                },
+                "large-vehicle": {
+                  "n": 2355,
+                  "share": 0.4484006092916984
+                },
+                "bridge": {
+                  "n": 95,
+                  "share": 0.018088347296268088
+                },
+                "helicopter": {
+                  "n": 22,
+                  "share": 0.004188880426504189
+                },
+                "container-crane": {
+                  "n": 20,
+                  "share": 0.003808073115003808
+                }
+              }
+            },
+            ">=32": {
+              "n_boxes": 1611,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 15,
+                  "share": 0.00931098696461825
+                },
+                "ship": {
+                  "n": 1150,
+                  "share": 0.7138423339540658
+                },
+                "large-vehicle": {
+                  "n": 201,
+                  "share": 0.12476722532588454
+                },
+                "bridge": {
+                  "n": 156,
+                  "share": 0.09683426443202979
+                },
+                "helicopter": {
+                  "n": 87,
+                  "share": 0.054003724394785846
+                },
+                "container-crane": {
+                  "n": 2,
+                  "share": 0.0012414649286157666
+                }
+              }
+            }
+          },
+          "nondiff": {
+            "<8": {
+              "n_boxes": 2927,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 2123,
+                  "share": 0.7253160232319781
+                },
+                "ship": {
+                  "n": 443,
+                  "share": 0.15134950461223096
+                },
+                "large-vehicle": {
+                  "n": 289,
+                  "share": 0.09873590707208746
+                },
+                "bridge": {
+                  "n": 72,
+                  "share": 0.02459856508370345
+                },
+                "helicopter": {
+                  "n": 0,
+                  "share": 0.0
+                },
+                "container-crane": {
+                  "n": 0,
+                  "share": 0.0
+                }
+              }
+            },
+            "[8,12)": {
+              "n_boxes": 13297,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 7236,
+                  "share": 0.5441828983981349
+                },
+                "ship": {
+                  "n": 4124,
+                  "share": 0.3101451455215462
+                },
+                "large-vehicle": {
+                  "n": 1782,
+                  "share": 0.13401519139655563
+                },
+                "bridge": {
+                  "n": 155,
+                  "share": 0.011656764683763254
+                },
+                "helicopter": {
+                  "n": 0,
+                  "share": 0.0
+                },
+                "container-crane": {
+                  "n": 0,
+                  "share": 0.0
+                }
+              }
+            },
+            "[12,16)": {
+              "n_boxes": 13243,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 3150,
+                  "share": 0.23786151174205242
+                },
+                "ship": {
+                  "n": 8569,
+                  "share": 0.6470588235294118
+                },
+                "large-vehicle": {
+                  "n": 1385,
+                  "share": 0.10458355357547383
+                },
+                "bridge": {
+                  "n": 134,
+                  "share": 0.01011855319791588
+                },
+                "helicopter": {
+                  "n": 5,
+                  "share": 0.0003775579551461149
+                },
+                "container-crane": {
+                  "n": 0,
+                  "share": 0.0
+                }
+              }
+            },
+            "[16,24)": {
+              "n_boxes": 14310,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 5751,
+                  "share": 0.4018867924528302
+                },
+                "ship": {
+                  "n": 4924,
+                  "share": 0.34409503843466105
+                },
+                "large-vehicle": {
+                  "n": 3456,
+                  "share": 0.24150943396226415
+                },
+                "bridge": {
+                  "n": 153,
+                  "share": 0.010691823899371069
+                },
+                "helicopter": {
+                  "n": 20,
+                  "share": 0.001397624039133473
+                },
+                "container-crane": {
+                  "n": 6,
+                  "share": 0.0004192872117400419
+                }
+              }
+            },
+            "[24,32)": {
+              "n_boxes": 4355,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 223,
+                  "share": 0.05120551090700345
+                },
+                "ship": {
+                  "n": 1815,
+                  "share": 0.41676234213547647
+                },
+                "large-vehicle": {
+                  "n": 2189,
+                  "share": 0.5026406429391505
+                },
+                "bridge": {
+                  "n": 88,
+                  "share": 0.020206659012629163
+                },
+                "helicopter": {
+                  "n": 20,
+                  "share": 0.004592422502870264
+                },
+                "container-crane": {
+                  "n": 20,
+                  "share": 0.004592422502870264
+                }
+              }
+            },
+            ">=32": {
+              "n_boxes": 1244,
+              "by_class": {
+                "small-vehicle": {
+                  "n": 2,
+                  "share": 0.001607717041800643
+                },
+                "ship": {
+                  "n": 895,
+                  "share": 0.7194533762057878
+                },
+                "large-vehicle": {
+                  "n": 139,
+                  "share": 0.11173633440514469
+                },
+                "bridge": {
+                  "n": 125,
+                  "share": 0.10048231511254019
+                },
+                "helicopter": {
+                  "n": 81,
+                  "share": 0.06511254019292605
+                },
+                "container-crane": {
+                  "n": 2,
+                  "share": 0.001607717041800643
+                }
+              }
+            }
+          }
+        }
+      },
+      "classes": {
+        "small-vehicle": {
+          "all": {
+            "n_boxes": 74949,
+            "short_px": {
+              "n": 74949,
+              "mean": 9.026358022558478,
+              "min": 0.0,
+              "p10": 4.0,
+              "p25": 5.385164807134504,
+              "median": 8.246211251235321,
+              "p75": 10.816653826391969,
+              "p90": 16.278820596099706,
+              "p95": 19.026297590440446,
+              "max": 35.38361202590826
+            },
+            "long_px": {
+              "n": 74949,
+              "mean": 19.641342110212562,
+              "min": 2.0,
+              "p10": 9.0,
+              "p25": 12.649110640673518,
+              "median": 18.110770276274835,
+              "p75": 23.021728866442675,
+              "p90": 35.38361202590826,
+              "p95": 39.56008088970496,
+              "max": 110.5350623105628
+            },
+            "area_px": {
+              "n": 74949,
+              "mean": 213.95312812712643,
+              "min": 0.0,
+              "p10": 35.0,
+              "p25": 64.0,
+              "median": 149.0,
+              "p75": 232.5,
+              "p90": 577.0,
+              "p95": 720.0,
+              "max": 4127.0
+            },
+            "aspect": {
+              "n": 74949,
+              "mean": 8743967.474226363,
+              "min": 0.9999999996666666,
+              "p10": 1.7088007488218453,
+              "p25": 1.929893726391665,
+              "median": 2.196253493890209,
+              "p75": 2.523772325423925,
+              "p90": 2.910427499936861,
+              "p95": 3.235828832032859,
+              "max": 49000000000.0
+            },
+            "bin_counts": {
+              "<8": 33499,
+              "[8,12)": 26666,
+              "[12,16)": 6425,
+              "[16,24)": 7556,
+              "[24,32)": 788,
+              ">=32": 15
+            },
+            "bin_shares": {
+              "<8": 0.446957264273039,
+              "[8,12)": 0.35578860291665,
+              "[12,16)": 0.08572495963922133,
+              "[16,24)": 0.1008152210169582,
+              "[24,32)": 0.010513816061588547,
+              ">=32": 0.0002001360925429292
+            },
+            "share_lt8": 0.446957264273039,
+            "share_lt12": 0.802745867189689,
+            "share_lt16": 0.8884708268289103,
+            "share_lt24": 0.9892860478458685,
+            "share_lt32": 0.999799863907457,
+            "share_ge32": 0.0002001360925429292,
+            "n_patches_present": 1544,
+            "patch_coverage": 0.6114851485148515,
+            "per_patch_present_mean": 48.542098445595855,
+            "per_patch_present_median": 13.0,
+            "per_patch_present_p95": 201.8499999999999,
+            "per_patch_present_max": 2342,
+            "box_share": 0.6829626119681796,
+            "n_sources_present": 275,
+            "source_coverage": 0.7294429708222812,
+            "source_top1_share": 0.1696486944455563,
+            "source_top5_share": 0.3894514936823707,
+            "source_top10_share": 0.5462514509866709
+          },
+          "nondiff": {
+            "n_boxes": 18485,
+            "short_px": {
+              "n": 18485,
+              "mean": 12.944791844785778,
+              "min": 4.0,
+              "p10": 7.615773105863909,
+              "p25": 9.0,
+              "median": 11.661903789690601,
+              "p75": 17.0,
+              "p90": 19.209372712298546,
+              "p95": 21.0,
+              "max": 35.38361202590826
+            },
+            "long_px": {
+              "n": 18485,
+              "mean": 27.85507675371729,
+              "min": 7.280109889280518,
+              "p10": 17.204650534085253,
+              "p25": 19.235384061671343,
+              "median": 24.20743687382041,
+              "p75": 36.124783736376884,
+              "p90": 40.792156108742276,
+              "p95": 43.41658669218482,
+              "max": 110.5350623105628
+            },
+            "area_px": {
+              "n": 18485,
+              "mean": 395.6729780903435,
+              "min": 49.0,
+              "p10": 133.5,
+              "p25": 169.5,
+              "median": 265.5,
+              "p75": 613.5,
+              "p90": 755.8000000000011,
+              "p95": 858.0,
+              "max": 4127.0
+            },
+            "aspect": {
+              "n": 18485,
+              "mean": 2.198599239786003,
+              "min": 0.9999999998686936,
+              "p10": 1.7656860022259755,
+              "p25": 1.9446178187805794,
+              "median": 2.153544775800652,
+              "p75": 2.408318915459744,
+              "p90": 2.6716314637187972,
+              "p95": 2.8580355746162196,
+              "max": 4.999999999116116
+            },
+            "bin_counts": {
+              "<8": 2123,
+              "[8,12)": 7236,
+              "[12,16)": 3150,
+              "[16,24)": 5751,
+              "[24,32)": 223,
+              ">=32": 2
+            },
+            "bin_shares": {
+              "<8": 0.11484987827968623,
+              "[8,12)": 0.3914525290776305,
+              "[12,16)": 0.17040843927508792,
+              "[16,24)": 0.3111171219908034,
+              "[24,32)": 0.01206383554233162,
+              ">=32": 0.00010819583446037328
+            },
+            "share_lt8": 0.11484987827968623,
+            "share_lt12": 0.5063024073573168,
+            "share_lt16": 0.6767108466324048,
+            "share_lt24": 0.9878279686232081,
+            "share_lt32": 0.9998918041655397,
+            "share_ge32": 0.00010819583446037328,
+            "n_patches_present": 955,
+            "patch_coverage": 0.3782178217821782,
+            "per_patch_present_mean": 19.356020942408378,
+            "per_patch_present_median": 7.0,
+            "per_patch_present_p95": 72.59999999999991,
+            "per_patch_present_max": 583,
+            "box_share": 0.37437216461438755,
+            "n_sources_present": 211,
+            "source_coverage": 0.5596816976127321,
+            "source_top1_share": 0.1732756288882878,
+            "source_top5_share": 0.3671625642412767,
+            "source_top10_share": 0.5003516364619962
+          },
+          "n_difficult": 56464,
+          "difficult_fraction": 0.7533656219562636
+        },
+        "ship": {
+          "all": {
+            "n_boxes": 22960,
+            "short_px": {
+              "n": 22960,
+              "mean": 16.519745277043675,
+              "min": 0.0,
+              "p10": 9.848857801796104,
+              "p25": 12.0,
+              "median": 14.142135623730951,
+              "p75": 18.0,
+              "p90": 26.870057685088806,
+              "p95": 32.0,
+              "max": 384.0
+            },
+            "long_px": {
+              "n": 22960,
+              "mean": 49.14472632159816,
+              "min": 5.0,
+              "p10": 25.495097567963924,
+              "p25": 32.0,
+              "median": 40.311288741492746,
+              "p75": 53.225933528685054,
+              "p90": 78.16009211867653,
+              "p95": 100.81120781797291,
+              "max": 936.4320584003946
+            },
+            "area_px": {
+              "n": 22960,
+              "mean": 1129.0862369337979,
+              "min": 5.0,
+              "p10": 261.0,
+              "p25": 379.0,
+              "median": 571.5,
+              "p75": 930.0,
+              "p90": 2003.5,
+              "p95": 3082.5249999999996,
+              "max": 276189.0
+            },
+            "aspect": {
+              "n": 22960,
+              "mean": 3135891.485639089,
+              "min": 0.9999999999105573,
+              "p10": 2.148914701463828,
+              "p25": 2.5054788929370098,
+              "median": 2.8425340804827584,
+              "p75": 3.220599753454363,
+              "p90": 3.7280891415084167,
+              "p95": 4.304178383258982,
+              "max": 28000000000.0
+            },
+            "bin_counts": {
+              "<8": 1010,
+              "[8,12)": 4584,
+              "[12,16)": 8993,
+              "[16,24)": 5251,
+              "[24,32)": 1972,
+              ">=32": 1150
+            },
+            "bin_shares": {
+              "<8": 0.043989547038327526,
+              "[8,12)": 0.19965156794425087,
+              "[12,16)": 0.39168118466898955,
+              "[16,24)": 0.22870209059233448,
+              "[24,32)": 0.08588850174216028,
+              ">=32": 0.05008710801393728
+            },
+            "share_lt8": 0.043989547038327526,
+            "share_lt12": 0.2436411149825784,
+            "share_lt16": 0.635322299651568,
+            "share_lt24": 0.8640243902439024,
+            "share_lt32": 0.9499128919860627,
+            "share_ge32": 0.05008710801393728,
+            "n_patches_present": 916,
+            "patch_coverage": 0.36277227722772276,
+            "per_patch_present_mean": 25.065502183406114,
+            "per_patch_present_median": 4.0,
+            "per_patch_present_p95": 140.5,
+            "per_patch_present_max": 518,
+            "box_share": 0.2092198904693779,
+            "n_sources_present": 138,
+            "source_coverage": 0.3660477453580902,
+            "source_top1_share": 0.11785714285714285,
+            "source_top5_share": 0.3895905923344948,
+            "source_top10_share": 0.573170731707317
+          },
+          "nondiff": {
+            "n_boxes": 20770,
+            "short_px": {
+              "n": 20770,
+              "mean": 16.44401527091287,
+              "min": 3.605551275463989,
+              "p10": 10.04987562112089,
+              "p25": 12.041594578792296,
+              "median": 14.317821063276353,
+              "p75": 18.0,
+              "p90": 26.076809620810597,
+              "p95": 30.886890422961002,
+              "max": 384.0
+            },
+            "long_px": {
+              "n": 20770,
+              "mean": 49.509206395283854,
+              "min": 11.180339887498949,
+              "p10": 28.0178514522438,
+              "p25": 33.1058907144937,
+              "median": 41.10960958218893,
+              "p75": 53.907327887774215,
+              "p90": 78.10249675906654,
+              "p95": 98.2700361249552,
+              "max": 936.4320584003946
+            },
+            "area_px": {
+              "n": 20770,
+              "mean": 1069.2421521425133,
+              "min": 62.5,
+              "p10": 293.5,
+              "p25": 405.5,
+              "median": 588.0,
+              "p75": 945.5,
+              "p90": 1984.0,
+              "p95": 2991.5,
+              "max": 276189.0
+            },
+            "aspect": {
+              "n": 20770,
+              "mean": 2.9688459502305578,
+              "min": 1.0139736628873215,
+              "p10": 2.2890288542521438,
+              "p25": 2.5612496947440544,
+              "median": 2.86840687597415,
+              "p75": 3.2249030991075855,
+              "p90": 3.683476618301368,
+              "p95": 4.157317177837214,
+              "max": 13.432723058606397
+            },
+            "bin_counts": {
+              "<8": 443,
+              "[8,12)": 4124,
+              "[12,16)": 8569,
+              "[16,24)": 4924,
+              "[24,32)": 1815,
+              ">=32": 895
+            },
+            "bin_shares": {
+              "<8": 0.021328839672604717,
+              "[8,12)": 0.19855560905151662,
+              "[12,16)": 0.4125662012518055,
+              "[16,24)": 0.23707270101107367,
+              "[24,32)": 0.08738565238324507,
+              ">=32": 0.043090996629754456
+            },
+            "share_lt8": 0.021328839672604717,
+            "share_lt12": 0.21988444872412133,
+            "share_lt16": 0.6324506499759268,
+            "share_lt24": 0.8695233509870005,
+            "share_lt32": 0.9569090033702455,
+            "share_ge32": 0.043090996629754456,
+            "n_patches_present": 833,
+            "patch_coverage": 0.3299009900990099,
+            "per_patch_present_mean": 24.933973589435773,
+            "per_patch_present_median": 4.0,
+            "per_patch_present_p95": 137.79999999999995,
+            "per_patch_present_max": 508,
+            "box_share": 0.420649708360337,
+            "n_sources_present": 136,
+            "source_coverage": 0.36074270557029176,
+            "source_top1_share": 0.12306210881078479,
+            "source_top5_share": 0.4078960038517092,
+            "source_top10_share": 0.5989407799711122
+          },
+          "n_difficult": 2190,
+          "difficult_fraction": 0.09538327526132406
+        },
+        "large-vehicle": {
+          "all": {
+            "n_boxes": 10765,
+            "short_px": {
+              "n": 10765,
+              "mean": 17.698996876109657,
+              "min": 0.0,
+              "p10": 8.06225774829855,
+              "p25": 11.313708498984761,
+              "median": 18.384776310850235,
+              "p75": 23.53720459187964,
+              "p90": 26.92582403567252,
+              "p95": 29.0,
+              "max": 69.6419413859206
+            },
+            "long_px": {
+              "n": 10765,
+              "mean": 68.21112542409541,
+              "min": 5.0,
+              "p10": 24.515301344262525,
+              "p25": 43.86342439892262,
+              "median": 60.530983801686226,
+              "p75": 90.69729874698585,
+              "p90": 107.16249321929763,
+              "p95": 138.30473538745034,
+              "max": 194.0103090044444
+            },
+            "area_px": {
+              "n": 10765,
+              "mean": 1378.5598699489085,
+              "min": 0.0,
+              "p10": 207.20000000000005,
+              "p25": 507.5,
+              "median": 1147.5,
+              "p75": 2096.0,
+              "p90": 2758.8,
+              "p95": 3544.5,
+              "max": 9931.0
+            },
+            "aspect": {
+              "n": 10765,
+              "mean": 4488040.044498872,
+              "min": 1.0029542161464478,
+              "p10": 2.336702161257192,
+              "p25": 2.99999999925,
+              "median": 3.8660132035373027,
+              "p75": 4.514932488233687,
+              "p90": 5.61493778436594,
+              "p95": 6.585717987263733,
+              "max": 25000000000.0
+            },
+            "bin_counts": {
+              "<8": 1032,
+              "[8,12)": 1975,
+              "[12,16)": 1565,
+              "[16,24)": 3637,
+              "[24,32)": 2355,
+              ">=32": 201
+            },
+            "bin_shares": {
+              "<8": 0.09586623316302834,
+              "[8,12)": 0.18346493265211333,
+              "[12,16)": 0.14537854156990246,
+              "[16,24)": 0.3378541569902462,
+              "[24,32)": 0.21876451463074778,
+              ">=32": 0.018671620993961913
+            },
+            "share_lt8": 0.09586623316302834,
+            "share_lt12": 0.27933116581514167,
+            "share_lt16": 0.4247097073850441,
+            "share_lt24": 0.7625638643752903,
+            "share_lt32": 0.9813283790060381,
+            "share_ge32": 0.018671620993961913,
+            "n_patches_present": 737,
+            "patch_coverage": 0.29188118811881186,
+            "per_patch_present_mean": 14.60651289009498,
+            "per_patch_present_median": 4.0,
+            "per_patch_present_p95": 64.19999999999993,
+            "per_patch_present_max": 199,
+            "box_share": 0.09809460456893959,
+            "n_sources_present": 158,
+            "source_coverage": 0.41909814323607425,
+            "source_top1_share": 0.05963771481653507,
+            "source_top5_share": 0.19684161634928007,
+            "source_top10_share": 0.33265211333023686
+          },
+          "nondiff": {
+            "n_boxes": 9240,
+            "short_px": {
+              "n": 9240,
+              "mean": 18.61749133783423,
+              "min": 2.23606797749979,
+              "p10": 10.0,
+              "p25": 12.041594578792296,
+              "median": 19.235384061671343,
+              "p75": 24.0,
+              "p90": 27.0,
+              "p95": 28.653097563788805,
+              "max": 69.6419413859206
+            },
+            "long_px": {
+              "n": 9240,
+              "mean": 73.74613215850485,
+              "min": 10.295630140987,
+              "p10": 38.983297567789535,
+              "p25": 47.48946178629053,
+              "median": 68.15423684555495,
+              "p75": 93.40770846134703,
+              "p90": 111.28971188271302,
+              "p95": 140.12993473273178,
+              "max": 194.0103090044444
+            },
+            "area_px": {
+              "n": 9240,
+              "mean": 1517.6779220779222,
+              "min": 36.0,
+              "p10": 401.5,
+              "p25": 591.875,
+              "median": 1301.0,
+              "p75": 2212.5,
+              "p90": 2867.5,
+              "p95": 3685.5,
+              "max": 9931.0
+            },
+            "aspect": {
+              "n": 9240,
+              "mean": 4.04728539206418,
+              "min": 1.0473231655127961,
+              "p10": 2.5179356621510407,
+              "p25": 3.169422431614321,
+              "median": 3.958792343247062,
+              "p75": 4.556830683747035,
+              "p90": 5.694801535946747,
+              "p95": 6.636515816759802,
+              "max": 11.188198301529743
+            },
+            "bin_counts": {
+              "<8": 289,
+              "[8,12)": 1782,
+              "[12,16)": 1385,
+              "[16,24)": 3456,
+              "[24,32)": 2189,
+              ">=32": 139
+            },
+            "bin_shares": {
+              "<8": 0.03127705627705628,
+              "[8,12)": 0.19285714285714287,
+              "[12,16)": 0.14989177489177488,
+              "[16,24)": 0.37402597402597404,
+              "[24,32)": 0.2369047619047619,
+              ">=32": 0.015043290043290043
+            },
+            "share_lt8": 0.03127705627705628,
+            "share_lt12": 0.22413419913419913,
+            "share_lt16": 0.37402597402597404,
+            "share_lt24": 0.7480519480519481,
+            "share_lt32": 0.98495670995671,
+            "share_ge32": 0.015043290043290043,
+            "n_patches_present": 583,
+            "patch_coverage": 0.2308910891089109,
+            "per_patch_present_mean": 15.849056603773585,
+            "per_patch_present_median": 5.0,
+            "per_patch_present_p95": 66.0,
+            "per_patch_present_max": 197,
+            "box_share": 0.1871354504212573,
+            "n_sources_present": 143,
+            "source_coverage": 0.3793103448275862,
+            "source_top1_share": 0.06818181818181818,
+            "source_top5_share": 0.22012987012987012,
+            "source_top10_share": 0.36753246753246754
+          },
+          "n_difficult": 1525,
+          "difficult_fraction": 0.14166279609846721
+        },
+        "bridge": {
+          "all": {
+            "n_boxes": 898,
+            "short_px": {
+              "n": 898,
+              "mean": 20.795030082069836,
+              "min": 0.0,
+              "p10": 7.280109889280518,
+              "p25": 10.0,
+              "median": 15.297058540778355,
+              "p75": 25.495097567963924,
+              "p90": 39.44616584663204,
+              "p95": 52.8449945138427,
+              "max": 139.0
+            },
+            "long_px": {
+              "n": 898,
+              "mean": 82.31501836908355,
+              "min": 5.385164807134504,
+              "p10": 16.0312195418814,
+              "p25": 23.769728648009426,
+              "median": 41.182520563948,
+              "p75": 71.16876234885927,
+              "p90": 183.37117073259324,
+              "p95": 278.88569105406015,
+              "max": 1035.3791576036288
+            },
+            "area_px": {
+              "n": 898,
+              "mean": 2358.8106904231627,
+              "min": 0.0,
+              "p10": 131.5,
+              "p25": 249.625,
+              "median": 690.25,
+              "p75": 1703.875,
+              "p90": 5110.0,
+              "p95": 8163.724999999991,
+              "max": 55495.0
+            },
+            "aspect": {
+              "n": 898,
+              "mean": 47884191.48630213,
+              "min": 1.0041237287439215,
+              "p10": 1.2644069693133606,
+              "p25": 1.6179144162126304,
+              "median": 2.358679303195699,
+              "p75": 3.9481566617563875,
+              "p90": 9.251145411012674,
+              "p95": 17.986172197306974,
+              "max": 22000000000.0
+            },
+            "bin_counts": {
+              "<8": 115,
+              "[8,12)": 206,
+              "[12,16)": 150,
+              "[16,24)": 176,
+              "[24,32)": 95,
+              ">=32": 156
+            },
+            "bin_shares": {
+              "<8": 0.12806236080178174,
+              "[8,12)": 0.22939866369710468,
+              "[12,16)": 0.16703786191536749,
+              "[16,24)": 0.19599109131403117,
+              "[24,32)": 0.10579064587973273,
+              ">=32": 0.17371937639198218
+            },
+            "share_lt8": 0.12806236080178174,
+            "share_lt12": 0.3574610244988864,
+            "share_lt16": 0.5244988864142539,
+            "share_lt24": 0.720489977728285,
+            "share_lt32": 0.8262806236080178,
+            "share_ge32": 0.17371937639198218,
+            "n_patches_present": 457,
+            "patch_coverage": 0.18099009900990098,
+            "per_patch_present_mean": 1.9649890590809629,
+            "per_patch_present_median": 1.0,
+            "per_patch_present_p95": 5.0,
+            "per_patch_present_max": 10,
+            "box_share": 0.00818290338159849,
+            "n_sources_present": 75,
+            "source_coverage": 0.1989389920424403,
+            "source_top1_share": 0.14587973273942093,
+            "source_top5_share": 0.3730512249443207,
+            "source_top10_share": 0.5200445434298441
+          },
+          "nondiff": {
+            "n_boxes": 727,
+            "short_px": {
+              "n": 727,
+              "mean": 20.599311553454235,
+              "min": 2.0,
+              "p10": 8.06225774829855,
+              "p25": 10.63014581273465,
+              "median": 16.0,
+              "p75": 26.180966584695753,
+              "p90": 38.03943958222567,
+              "p95": 49.46637624674498,
+              "max": 106.0
+            },
+            "long_px": {
+              "n": 727,
+              "mean": 81.2659433446305,
+              "min": 13.152946437965905,
+              "p10": 19.894688603614448,
+              "p25": 26.92582403567252,
+              "median": 43.9089968002003,
+              "p75": 69.2669335609855,
+              "p90": 175.60629502790937,
+              "p95": 267.9888057363591,
+              "max": 1035.3791576036288
+            },
+            "area_px": {
+              "n": 727,
+              "mean": 2155.3954607977994,
+              "min": 52.0,
+              "p10": 174.10000000000002,
+              "p25": 298.5,
+              "median": 749.0,
+              "p75": 1729.0,
+              "p90": 4619.799999999999,
+              "p95": 6661.0,
+              "max": 55495.0
+            },
+            "aspect": {
+              "n": 727,
+              "mean": 4.479319370996021,
+              "min": 1.0069085449731012,
+              "p10": 1.2998427127622894,
+              "p25": 1.746213589990044,
+              "median": 2.4169274836482852,
+              "p75": 3.87194403713086,
+              "p90": 8.244982293600428,
+              "p95": 17.848296660992453,
+              "max": 60.670421123178464
+            },
+            "bin_counts": {
+              "<8": 72,
+              "[8,12)": 155,
+              "[12,16)": 134,
+              "[16,24)": 153,
+              "[24,32)": 88,
+              ">=32": 125
+            },
+            "bin_shares": {
+              "<8": 0.09903713892709766,
+              "[8,12)": 0.21320495185694635,
+              "[12,16)": 0.1843191196698762,
+              "[16,24)": 0.21045392022008252,
+              "[24,32)": 0.12104539202200826,
+              ">=32": 0.171939477303989
+            },
+            "share_lt8": 0.09903713892709766,
+            "share_lt12": 0.312242090784044,
+            "share_lt16": 0.4965612104539202,
+            "share_lt24": 0.7070151306740027,
+            "share_lt32": 0.8280605226960109,
+            "share_ge32": 0.171939477303989,
+            "n_patches_present": 394,
+            "patch_coverage": 0.15603960396039604,
+            "per_patch_present_mean": 1.8451776649746192,
+            "per_patch_present_median": 1.0,
+            "per_patch_present_p95": 4.0,
+            "per_patch_present_max": 10,
+            "box_share": 0.014723752430330524,
+            "n_sources_present": 74,
+            "source_coverage": 0.1962864721485411,
+            "source_top1_share": 0.10866574965612105,
+            "source_top5_share": 0.3603851444291609,
+            "source_top10_share": 0.515818431911967
+          },
+          "n_difficult": 171,
+          "difficult_fraction": 0.19042316258351888
+        },
+        "helicopter": {
+          "all": {
+            "n_boxes": 139,
+            "short_px": {
+              "n": 139,
+              "mean": 66.49683209534824,
+              "min": 13.038404810405298,
+              "p10": 18.550784629279516,
+              "p25": 24.36136910904147,
+              "median": 40.44749683231337,
+              "p75": 92.95695688765593,
+              "p90": 141.89965532931262,
+              "p95": 170.30923822907695,
+              "max": 318.4211048281819
+            },
+            "long_px": {
+              "n": 139,
+              "mean": 96.90009580233472,
+              "min": 20.615528128088304,
+              "p10": 37.24207614470472,
+              "p25": 50.507688886502706,
+              "median": 72.11102550927978,
+              "p75": 123.03657992645927,
+              "p90": 172.07027705139603,
+              "p95": 210.23796041628637,
+              "max": 319.4620478241508
+            },
+            "area_px": {
+              "n": 139,
+              "mean": 9486.776978417267,
+              "min": 362.0,
+              "p10": 817.9,
+              "p25": 1205.5,
+              "median": 2845.0,
+              "p75": 12018.5,
+              "p90": 24080.0,
+              "p95": 35771.0,
+              "max": 104801.0
+            },
+            "aspect": {
+              "n": 139,
+              "mean": 1.872561432680792,
+              "min": 1.0032690766383945,
+              "p10": 1.0925216019277957,
+              "p25": 1.2244405746811535,
+              "median": 1.4205446358968048,
+              "p75": 2.3010703061383406,
+              "p90": 3.0470718493039626,
+              "p95": 3.9428011963449987,
+              "max": 8.836421952872055
+            },
+            "bin_counts": {
+              "<8": 0,
+              "[8,12)": 0,
+              "[12,16)": 8,
+              "[16,24)": 22,
+              "[24,32)": 22,
+              ">=32": 87
+            },
+            "bin_shares": {
+              "<8": 0.0,
+              "[8,12)": 0.0,
+              "[12,16)": 0.05755395683453238,
+              "[16,24)": 0.15827338129496402,
+              "[24,32)": 0.15827338129496402,
+              ">=32": 0.6258992805755396
+            },
+            "share_lt8": 0.0,
+            "share_lt12": 0.0,
+            "share_lt16": 0.05755395683453238,
+            "share_lt24": 0.2158273381294964,
+            "share_lt32": 0.37410071942446044,
+            "share_ge32": 0.6258992805755396,
+            "n_patches_present": 49,
+            "patch_coverage": 0.019405940594059406,
+            "per_patch_present_mean": 2.836734693877551,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 8.599999999999994,
+            "per_patch_present_max": 12,
+            "box_share": 0.0012666186748799446,
+            "n_sources_present": 16,
+            "source_coverage": 0.042440318302387266,
+            "source_top1_share": 0.17985611510791366,
+            "source_top5_share": 0.7122302158273381,
+            "source_top10_share": 0.9136690647482014
+          },
+          "nondiff": {
+            "n_boxes": 126,
+            "short_px": {
+              "n": 126,
+              "mean": 67.44616215559037,
+              "min": 14.142135623730951,
+              "p10": 19.049014765608504,
+              "p25": 25.064914231204728,
+              "median": 42.00110734668832,
+              "p75": 92.98922988905835,
+              "p90": 142.52166602056576,
+              "p95": 170.0823330037544,
+              "max": 318.4211048281819
+            },
+            "long_px": {
+              "n": 126,
+              "mean": 94.66853948501989,
+              "min": 20.615528128088304,
+              "p10": 39.02629759044045,
+              "p25": 49.8196748283246,
+              "median": 69.05070600652827,
+              "p75": 121.35844534402392,
+              "p90": 172.0,
+              "p95": 206.9918812670453,
+              "max": 319.4620478241508
+            },
+            "area_px": {
+              "n": 126,
+              "mean": 9403.32142857143,
+              "min": 362.0,
+              "p10": 883.0,
+              "p25": 1289.5,
+              "median": 2845.0,
+              "p75": 11870.75,
+              "p90": 24080.0,
+              "p95": 34651.5,
+              "max": 104801.0
+            },
+            "aspect": {
+              "n": 126,
+              "mean": 1.7158273161491557,
+              "min": 1.0032690766383945,
+              "p10": 1.0922410180268125,
+              "p25": 1.222534396280456,
+              "median": 1.3871228969506826,
+              "p75": 2.0716177696686824,
+              "p90": 2.8697657664794667,
+              "p95": 3.27209692888301,
+              "max": 4.317293641581528
+            },
+            "bin_counts": {
+              "<8": 0,
+              "[8,12)": 0,
+              "[12,16)": 5,
+              "[16,24)": 20,
+              "[24,32)": 20,
+              ">=32": 81
+            },
+            "bin_shares": {
+              "<8": 0.0,
+              "[8,12)": 0.0,
+              "[12,16)": 0.03968253968253968,
+              "[16,24)": 0.15873015873015872,
+              "[24,32)": 0.15873015873015872,
+              ">=32": 0.6428571428571429
+            },
+            "share_lt8": 0.0,
+            "share_lt12": 0.0,
+            "share_lt16": 0.03968253968253968,
+            "share_lt24": 0.1984126984126984,
+            "share_lt32": 0.3571428571428571,
+            "share_ge32": 0.6428571428571429,
+            "n_patches_present": 46,
+            "patch_coverage": 0.018217821782178217,
+            "per_patch_present_mean": 2.739130434782609,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 8.75,
+            "per_patch_present_max": 12,
+            "box_share": 0.002551847051198963,
+            "n_sources_present": 16,
+            "source_coverage": 0.042440318302387266,
+            "source_top1_share": 0.1746031746031746,
+            "source_top5_share": 0.7222222222222222,
+            "source_top10_share": 0.9047619047619048
+          },
+          "n_difficult": 13,
+          "difficult_fraction": 0.09352517985611508
+        },
+        "container-crane": {
+          "all": {
+            "n_boxes": 30,
+            "short_px": {
+              "n": 30,
+              "mean": 25.570232739735896,
+              "min": 19.4164878389476,
+              "p10": 19.6468827043885,
+              "p25": 22.980381005435532,
+              "median": 25.45584412271571,
+              "p75": 27.687981706812472,
+              "p90": 29.410882339705484,
+              "p95": 33.69607981437955,
+              "max": 37.20215047547655
+            },
+            "long_px": {
+              "n": 30,
+              "mean": 97.82085122594546,
+              "min": 52.80151512977634,
+              "p10": 58.60034129593445,
+              "p25": 86.08606007076187,
+              "median": 97.63708311906906,
+              "p75": 106.70240829046078,
+              "p90": 141.7391971192161,
+              "p95": 145.79905474336454,
+              "max": 149.12075643584967
+            },
+            "area_px": {
+              "n": 30,
+              "mean": 2409.866666666667,
+              "min": 1218.0,
+              "p10": 1368.8,
+              "p25": 1824.0,
+              "median": 2106.0,
+              "p75": 2638.75,
+              "p90": 3656.0,
+              "p95": 4488.699999999995,
+              "max": 5170.0
+            },
+            "aspect": {
+              "n": 30,
+              "mean": 3.8905645692642845,
+              "min": 1.833872421317109,
+              "p10": 2.2196462033214774,
+              "p25": 3.209943572155396,
+              "median": 3.809973222081337,
+              "p75": 4.736478552580762,
+              "p90": 5.377278443089807,
+              "p95": 5.6899839632266405,
+              "max": 5.945833934247689
+            },
+            "bin_counts": {
+              "<8": 0,
+              "[8,12)": 0,
+              "[12,16)": 0,
+              "[16,24)": 8,
+              "[24,32)": 20,
+              ">=32": 2
+            },
+            "bin_shares": {
+              "<8": 0.0,
+              "[8,12)": 0.0,
+              "[12,16)": 0.0,
+              "[16,24)": 0.26666666666666666,
+              "[24,32)": 0.6666666666666666,
+              ">=32": 0.06666666666666667
+            },
+            "share_lt8": 0.0,
+            "share_lt12": 0.0,
+            "share_lt16": 0.0,
+            "share_lt24": 0.26666666666666666,
+            "share_lt32": 0.9333333333333333,
+            "share_ge32": 0.06666666666666667,
+            "n_patches_present": 7,
+            "patch_coverage": 0.002772277227722772,
+            "per_patch_present_mean": 4.285714285714286,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 11.7,
+            "per_patch_present_max": 12,
+            "box_share": 0.0002733709370244485,
+            "n_sources_present": 2,
+            "source_coverage": 0.005305039787798408,
+            "source_top1_share": 0.8666666666666667,
+            "source_top5_share": 1.0,
+            "source_top10_share": 1.0
+          },
+          "nondiff": {
+            "n_boxes": 28,
+            "short_px": {
+              "n": 28,
+              "mean": 25.99332917083214,
+              "min": 19.4164878389476,
+              "p10": 19.6468827043885,
+              "p25": 24.839484696748443,
+              "median": 25.475470845339817,
+              "p75": 27.892651361962706,
+              "p90": 29.410882339705484,
+              "p95": 34.475206627956666,
+              "max": 37.20215047547655
+            },
+            "long_px": {
+              "n": 28,
+              "mean": 100.37430215555915,
+              "min": 52.80151512977634,
+              "p10": 58.60034129593445,
+              "p25": 87.23531395025755,
+              "median": 97.91029239406885,
+              "p75": 107.0420478129973,
+              "p90": 141.7391971192161,
+              "p95": 146.53721067502792,
+              "max": 149.12075643584967
+            },
+            "area_px": {
+              "n": 28,
+              "mean": 2495.0,
+              "min": 1232.0,
+              "p10": 1546.0,
+              "p25": 1863.0,
+              "median": 2157.75,
+              "p75": 2646.5,
+              "p90": 3656.0,
+              "p95": 4640.099999999998,
+              "max": 5170.0
+            },
+            "aspect": {
+              "n": 28,
+              "mean": 3.9427899664508024,
+              "min": 1.833872421317109,
+              "p10": 2.2196462033214774,
+              "p25": 3.3615472626624716,
+              "median": 3.855627531266549,
+              "p75": 4.997408654663576,
+              "p90": 5.377278443089807,
+              "p95": 5.746839512342429,
+              "max": 5.945833934247689
+            },
+            "bin_counts": {
+              "<8": 0,
+              "[8,12)": 0,
+              "[12,16)": 0,
+              "[16,24)": 6,
+              "[24,32)": 20,
+              ">=32": 2
+            },
+            "bin_shares": {
+              "<8": 0.0,
+              "[8,12)": 0.0,
+              "[12,16)": 0.0,
+              "[16,24)": 0.21428571428571427,
+              "[24,32)": 0.7142857142857143,
+              ">=32": 0.07142857142857142
+            },
+            "share_lt8": 0.0,
+            "share_lt12": 0.0,
+            "share_lt16": 0.0,
+            "share_lt24": 0.21428571428571427,
+            "share_lt32": 0.9285714285714286,
+            "share_ge32": 0.07142857142857142,
+            "n_patches_present": 6,
+            "patch_coverage": 0.002376237623762376,
+            "per_patch_present_mean": 4.666666666666667,
+            "per_patch_present_median": 2.0,
+            "per_patch_present_p95": 11.0,
+            "per_patch_present_max": 11,
+            "box_share": 0.0005670771224886585,
+            "n_sources_present": 2,
+            "source_coverage": 0.005305039787798408,
+            "source_top1_share": 0.8571428571428571,
+            "source_top5_share": 1.0,
+            "source_top10_share": 1.0
+          },
+          "n_difficult": 2,
+          "difficult_fraction": 0.06666666666666665
+        }
+      }
+    }
+  },
+  "checks": [],
+  "ap_reference": {
+    "sfz_last": {
+      "overall_AP50": 0.47729909472117477,
+      "overall_AP75": 0.3901445191794175,
+      "overall_mAP50_95": 0.33838934600739085,
+      "per_class_AP50": {
+        "small-vehicle": 0.5962119682953997,
+        "ship": 0.8173035522619133,
+        "large-vehicle": 0.6884166200072128,
+        "bridge": 0.5756887328762517,
+        "helicopter": 0.17360231236780785,
+        "container-crane": 0.012571382518463015
+      }
+    },
+    "sfz_best2": {
+      "overall_AP50": 0.48486743661221915,
+      "overall_AP75": 0.39287811470836737,
+      "overall_mAP50_95": 0.3425876690823754,
+      "per_class_AP50": {
+        "small-vehicle": 0.5964904721810158,
+        "ship": 0.8149655014979458,
+        "large-vehicle": 0.681137049810047,
+        "bridge": 0.5836496803462705,
+        "helicopter": 0.21923570157955122,
+        "container-crane": 0.013726214258484328
+      }
+    },
+    "yolo_last": {
+      "overall_AP50": 0.6054239567053911,
+      "overall_AP75": 0.49236563216752316,
+      "overall_mAP50_95": 0.42809684382946395,
+      "per_class_AP50": {
+        "small-vehicle": 0.6890814638110515,
+        "ship": 0.8604563566897743,
+        "large-vehicle": 0.7910375330000408,
+        "bridge": 0.6231712985313003,
+        "helicopter": 0.6687970882001794,
+        "container-crane": 0.0
+      }
+    },
+    "yolo_best": {
+      "overall_AP50": 0.6335128799578674,
+      "overall_AP75": 0.5010950073600865,
+      "overall_mAP50_95": 0.44252182601791273,
+      "per_class_AP50": {
+        "small-vehicle": 0.6976795838109073,
+        "ship": 0.8789942923066125,
+        "large-vehicle": 0.8100847194369301,
+        "bridge": 0.6745144513546166,
+        "helicopter": 0.6968477110990072,
+        "container-crane": 0.042956521739130435
+      }
+    }
+  }
+}
