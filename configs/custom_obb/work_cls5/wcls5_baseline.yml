@@ -1,0 +1,194 @@
+# ============================================================================
+# work_cls5: 绝缘子业务 5 类消融公共基线（YOLO-OBB / 960 / 90 epoch）
+# ============================================================================
+# 协议母本: configs/custom_obb/dota15/s_fz_rep3_cls6_168.yml（DOTA small_cls6）。
+#
+# 保持不变:
+#   - 冻结 DINOv3 ViT-S/16 骨干（08c60483）+ STA adapter -> hidden 192；
+#   - HybridEncoder [192,192,192] / hidden 192 / dim_feedforward 512；
+#   - DEIMTransformer 6 层、300 query、hidden 192 / dim_feedforward 512、rep3
+#     (angle_rep=3, obbox_rep_dim=5)；
+#   - AdamW 三组学习率、DEIMCriterion 权重与 HungarianMatcher 权重；
+#   - 90 epoch 调度（warmup 9 / flat 45 / no_aug 18 / stop_epoch 40）及增强策略。
+#     与 DOTA small_cls6 baseline 相同，本基线训练 ops 不含 Mosaic，不启用
+#     Mixup/CopyBlend（collate 参数保留同源协议值）。
+#
+# 相对 DOTA baseline 的必要迁移:
+#   1) 数据改为业务 5 类 YOLO-OBB 消融集（id 0..4，见 classes.txt）；
+#   2) 输入/评测分辨率 1024 -> 960：OBBResize、OBBConvertBoxes、collate
+#      base_size 同步为 960；
+#   3) DEIMCriterion.img_size 与 matcher.img_size 由默认 1024 显式改为 960，
+#      使像素域损失/匹配与 960 画布一致；
+#   4) PostProcessor.aug_size=960：训练将非正方形原图直接拉伸到 960x960，
+#      解码时必须按 960 画布做各向异性逆映射回原图坐标，否则旋转框几何失真；
+#   5) 数据路径指向 168 服务器解压目录；不使用磁盘 npy 缓存（业务原图较大）。
+#      本地 WSL 冒烟时只覆盖 img_folder/ann_folder 为本地镜像路径。
+#
+# 所有消融配置只 include 本文件，并仅设置 output_dir 与自身消融参数。
+# ============================================================================
+__include__: [
+  '../../runtime.yml',
+  '../../base/dataloader.yml',
+  '../../base/optimizer.yml',
+  '../../dataset/dota_detection.yml',
+  '../dataset_common.yml',
+  '../deimv2_obb_common.yml'
+]
+
+# ---- 项目级配置 ----
+output_dir: ./outputs/work_cls5_baseline_960_90ep
+comet_project_name: 'deimv2_obb_work_cls5'
+eval_spatial_size: [960, 960]     # 模型构造缓存 anchor 的输入分辨率 [H, W]
+checkpoint_freq: 10
+num_classes: 5
+
+# ---- 90 epoch 调度（继承 DOTA small_cls6 baseline 比例）----
+epoches: 90
+warmup_iter: 9
+flat_epoch: 45
+no_aug_epoch: 18
+
+early_stopping:
+  enabled: False
+  metric: mAP50_95
+  mode: max
+  min_epochs: 12
+  patience: 8
+  min_delta: 0.0001
+  restore_best: true
+
+# ---- 训练数据: 业务 5 类消融集 train（4274 张 / 20625 框）----
+train_dataloader:
+  total_batch_size: 6
+  num_workers: 4
+  shuffle: True
+  drop_last: True
+  dataset:
+    type: DotaDataset
+    cache_images: none
+    cache_ram: 0
+    img_folder: /data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb/images/train
+    ann_folder: /data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb/labels/train
+    classes_file: ./configs/custom_obb/work_cls5/classes.txt
+    format: 'YOLO-OBB'
+    transforms:
+      ops:
+        - {type: RandomPhotometricDistort, p: 0.5}
+        - {type: OBBZoomOut, fill: 0}
+        - {type: OBBIoUCrop, p: 0.8}
+        - {type: OBBSanitize, min_size: 1}
+        - {type: OBBFlip}
+        - {type: OBBResize, size: [960, 960]}
+        - {type: OBBSanitize, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: OBBConvertBoxes, normalize: True, img_size: [960, 960]}
+        - {type: Normalize, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
+      policy:
+        epoch: [9, 18, 40]
+        ops: ['RandomPhotometricDistort', 'OBBZoomOut', 'OBBIoUCrop']
+  collate_fn:
+    base_size: 960
+    mixup_prob: 0.5
+    mixup_epochs: [9, 18]
+    stop_epoch: 40
+    copyblend_prob: 0.5
+    copyblend_epochs: [18, 40]
+    area_threshold: 100
+    num_objects: 3
+    with_expand: True
+    expand_ratios: [0.1, 0.25]
+    ema_restart_decay: 0.9999
+    base_size_repeat: null
+
+# ---- 验证数据: 业务 5 类消融集 val（842 张 / 4084 框，训练内监控）----
+val_dataloader:
+  total_batch_size: 2
+  num_workers: 2
+  shuffle: False
+  dataset:
+    type: DotaDataset
+    cache_images: none
+    cache_ram: 0
+    img_folder: /data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb/images/val
+    ann_folder: /data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb/labels/val
+    classes_file: ./configs/custom_obb/work_cls5/classes.txt
+    format: 'YOLO-OBB'
+    transforms:
+      ops:
+        - {type: OBBResize, size: [960, 960]}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: OBBConvertBoxes, normalize: True, img_size: [960, 960]}
+        - {type: Normalize, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
+
+# ---- Backbone: DINOv3 ViT-S/16 + STA Adapter（冻结 dinov3）----
+DINOv3STAsResAtten:
+  name: dinov3_vits16
+  weights_path: ./ckpts/dinov3_vits16_pretrain_lvd1689m-08c60483.pth
+  interaction_indexes: []
+  finetune: False
+  conv_inplane: 64
+  hidden_dim: 192
+  adapter_type: 'sta'
+
+# ---- Encoder / Decoder ----
+HybridEncoder:
+  in_channels: [192, 192, 192]
+  hidden_dim: 192
+  dim_feedforward: 512
+
+DEIMTransformer:
+  feat_channels: [192, 192, 192]
+  hidden_dim: 192
+  dim_feedforward: 512
+  box_mode: obb
+  angle_rep: 3
+
+# aug_size 必须等于方形输入边长，用于把归一化旋转框正确逆映射回原图
+PostProcessor:
+  box_mode: obb
+  aug_size: 960
+
+# ---- Optimizer: AdamW 三组学习率（与 DOTA baseline 相同）----
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*.dinov3)(?!.*(?:norm|bn|bias)).*$'
+      lr: 0.00001
+    -
+      params: '^(?=.*.dinov3)(?=.*(?:norm|bn|bias)).*$'
+      lr: 0.00001
+      weight_decay: 0.
+    -
+      params: '^(?=.*(?:sta|encoder|decoder))(?=.*(?:norm|bn|bias)).*$'
+      weight_decay: 0.
+  lr: 0.0005
+  betas: [0.9, 0.999]
+  weight_decay: 0.000125
+
+# ---- Loss / Matcher: DEIMCriterion（rep3 派生维度）----
+DEIMCriterion:
+  weight_dict: {loss_mal: 2, loss_bbox: 5, loss_probiou: 5, loss_angle: 3, loss_kld: 2, loss_fgl: 0.15, loss_ddf: 1.5}
+  losses: ['mal', 'boxes', 'local']
+  use_yolo_probiou: true
+  use_yolo_angle: true
+  keep_kld: true
+  angle_lambda: 3.0
+  gamma: 1.0
+  alpha: 0.75
+  reg_max: 32
+  box_mode: obb
+  obbox_rep_dim: 5
+  img_size: 960
+
+  matcher:
+    type: HungarianMatcher
+    weight_dict: {cost_class: 2, cost_bbox: 5, cost_probiou: 5, cost_angle: 3, cost_chamfer: 2, late_cost_bbox: 0.25}
+    angle_order_alpha: 1.0
+    alpha: 0.25
+    gamma: 2.0
+    change_matcher: False
+    iou_order_alpha: 4.0
+    matcher_change_epoch: 112
+    box_mode: obb
+    img_size: 960

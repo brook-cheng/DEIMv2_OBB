@@ -1,0 +1,42 @@
+# work_cls5 / d2_redhf: ReDHF — 高分辨率特征路由与 EGSS 辅助监督
+# 仅覆盖消融参数。DEIMCriterion.img_size 由公共基线设为 960，
+# 本派生不再写入 DOTA 版本的 1024。
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d2_redhf_960_90ep
+
+DINOv3STAsResAtten:
+  return_4scale: True
+
+DEIM:
+  resampler: null
+  redhf: ReDHF
+
+DEIMTransformer:
+  mem_num_levels: 4
+  mem_num_points: [8, 4, 4, 4]
+
+DEIMCriterion:
+  weight_dict:
+    loss_egss: 1.0
+  egss_stride: 8
+  egss_r_min: 0.0
+  egss_r_max: 8.0
+  egss_cls_weight: 1.0
+  egss_reg_weight: 0.1
+  egss_cls_alpha: 0.25
+  egss_cls_gamma: 2.0
+
+ReDHF:
+  hidden_dim: 192
+  c1_channels: 64
+  num_heads: 8
+  num_points: 8
+  p1_expansion: 1.0
+  p1_depth_mult: 1.0
+  residual: true
+  act: silu
+  egss_enabled: true
+  fsqi_enabled: true
+  egss_num_convs: 2
+  egss_cls_prior_prob: 0.01

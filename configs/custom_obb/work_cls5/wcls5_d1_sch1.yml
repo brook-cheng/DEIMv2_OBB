@@ -1,0 +1,13 @@
+# work_cls5 / d1_sch1: LtR — ResizerNet 路由式重采样器
+# 仅覆盖消融参数；ResizerNet 输出尺寸随输入分辨率改为 960。
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d1_sch1_960_90ep
+
+DEIM:
+  resampler: ResizerNet
+
+ResizerNet:
+  out_size: 960
+  filters: 16
+  num_repvgg_blocks: 1

@@ -1,0 +1,36 @@
+# work_cls5 / dA1_outkd: A1 — 输出级知识蒸馏
+# 注意: 必须先准备业务 5 类、960 输入的 YOLO11x-OBB 教师权重，并把下方
+# teacher_ckpt 替换为真实路径（teacher_source 指向可导入 YOLO 的源码目录）。
+# 当前 teacher_ckpt 为占位路径，不可直接启动；否则 OutputKD 在 epoch 41
+# 惰性加载教师时会报文件不存在。仅 epoch 0-40 时该消融与 baseline 等价。
+# 其余超参数与 DOTA dA1_outkd 配置一致（img_size 继承公共基线的 960）。
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_dA1_outkd_960_90ep
+
+DEIMCriterion:
+  output_kd:
+    enabled: true
+    teacher_ckpt: ./ckpts/work_cls5_yolo11x_obb_teacher_best.pt
+    teacher_source: /home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update
+    teacher_batch_size: 2
+    start_epoch: 41
+    warmup_epochs: 5
+    end_epoch: 90
+    lambda_cls: 2.0
+    lambda_geo: 1.0
+    tau: 2.0
+    probiou_power: 1.0
+    lambda_l1: 0.5
+    lambda_angle: 0.0
+    use_angle_loss: false
+    weight_size: true
+    size_ref_px: 16.0
+    size_alpha: 1.0
+    size_max: 4.0
+    require_teacher_class: true
+    teacher_quality_gamma: 1.0
+    soft_weight_norm: true
+    eps: 0.0001
+    max_targets_per_gt: 1
+    diag_interval: 50

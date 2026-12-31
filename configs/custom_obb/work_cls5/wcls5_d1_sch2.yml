@@ -1,0 +1,24 @@
+# work_cls5 / d1_sch2: LtD — ResamplerNet 可微密度驱动重采样器
+# 仅覆盖消融参数；ResamplerNet 输出尺寸随输入分辨率改为 960；
+# PostProcessor.aug_size=960 已由公共基线提供。
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d1_sch2_960_90ep
+
+DEIM:
+  resampler: ResamplerNet
+
+ResamplerNet:
+  out_size: 960
+  density_size: 256
+  filters: 24
+  sigma_k: 16.0
+  prior: gaussian
+  prior_beta: 0.5
+  prior_raster_size: 512
+  boundary_blur_sigma: 1.0
+  box_iters: 10
+
+DEIMCriterion:
+  weight_dict:
+    loss_density: 100.0

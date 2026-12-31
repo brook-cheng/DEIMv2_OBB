@@ -1,0 +1,8 @@
+# work_cls5 / d3_qrefiner: QCR — query 精化模块
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d3_qrefiner_960_90ep
+
+DEIMTransformer:
+  query_refiner: True
+  query_refiner_act: silu

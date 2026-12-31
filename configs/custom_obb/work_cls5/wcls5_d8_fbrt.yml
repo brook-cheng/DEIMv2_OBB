@@ -1,0 +1,17 @@
+# work_cls5 / d8_fbrt: FBRT — 多尺度频带路由适配器
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d8_fbrt_960_90ep
+
+DEIM:
+  fbrt: FBRTAdapter
+
+FBRTAdapter:
+  hidden_dim: 192
+  num_levels: 3
+  kernel_sizes: [1, 3, 5]
+  reduction: 4
+  act: silu
+  zero_init: true
+  use_complement: true
+  use_fusion: true

@@ -1,0 +1,13 @@
+# work_cls5 / d4_gauss: Gaussian loss + Gaussian cost
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d4_gauss_960_90ep
+
+DEIMCriterion:
+  weight_dict:
+    loss_gaussian: 2
+  use_gaussian_loss: True
+  gaussian_size_norm: 0.03
+  matcher:
+    cost_gaussian: 2.0
+    gaussian_size_norm: 0.03

@@ -1,0 +1,17 @@
+# work_cls5 / d7_hfsp: HFSP — 高频结构先验适配器
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d7_hfsp_960_90ep
+
+DEIM:
+  hfsp: HFSPAdapter
+
+HFSPAdapter:
+  hidden_dim: 192
+  num_levels: 3
+  kernel_size: 5
+  reduction: 4
+  act: silu
+  zero_init: true
+  use_fusion: true
+  use_sdp: true

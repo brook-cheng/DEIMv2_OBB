@@ -1,0 +1,10 @@
+# work_cls5 / d6_tasi: TASI — tiny-patch 注入
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d6_tasi_960_90ep
+
+DEIMTransformer:
+  tiny_patch_inject: True
+  tiny_patch_level: 0
+  tiny_patch_kernel: 3
+  tiny_patch_act: silu

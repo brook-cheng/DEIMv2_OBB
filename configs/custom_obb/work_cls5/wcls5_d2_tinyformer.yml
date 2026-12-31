@@ -1,0 +1,26 @@
+# work_cls5 / d2_tinyformer: PBM — PBMHybridEncoder
+# 仅覆盖消融参数。DOTA 版本中另写的 HybridEncoder 覆盖在 encoder 已替换后
+# 不会被实例化，故此处不保留（PBMHybridEncoder 参数与 DOTA 版本一致）。
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d2_tinyformer_960_90ep
+
+DINOv3STAsResAtten:
+  return_4scale: True
+
+DEIM:
+  encoder: PBMHybridEncoder
+  resampler: null
+
+PBMHybridEncoder:
+  in_channels: [64, 192, 192, 192]
+  feat_strides: [4, 8, 16, 32]
+  out_indices: [1, 2, 3]
+  hidden_dim: 192
+  dim_feedforward: 512
+  nhead: 8
+  num_encoder_layers: 1
+  use_encoder_idx: [3]
+  depth_mult: 0.67
+  expansion: 0.34
+  fuse_op: sum

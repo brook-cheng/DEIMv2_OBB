@@ -1,0 +1,9 @@
+# work_cls5 / d5_dpgs: DPGS — tiny-query 配额采样
+__include__: ['wcls5_baseline.yml']
+
+output_dir: ./outputs/work_cls5_d5_dpgs_960_90ep
+
+DEIMTransformer:
+  tiny_query_quota: True
+  tiny_query_ratio: 0.25
+  tiny_query_size_threshold: 0.08
