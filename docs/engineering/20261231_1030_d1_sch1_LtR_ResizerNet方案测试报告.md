@@ -72,7 +72,7 @@ baseline `s_fz` 在 `<8px` 分档存在两个可定位的薄弱环节：
 |---|---|---|---|
 | 模块被使用 | 残差非零、梯度传播、旁路后退化 | 平均绝对残差 0.3413，RMS 残差 0.4604；梯度沿模块传播；旁路 AP50 −0.79 pp、E 覆盖率 −0.45 pp | **支持** |
 | 对小目标高频/对比度有选择性 | `<16px` 区域高频与对比度稳定上升且高于背景 | Laplacian 比均值 1.1487 但中位 0.9564；对比度比均值 1.0213 但中位 0.9306；背景 Laplacian 比均值 1.1262 | **不支持** |
-| 降低小目标 E 失败率 | `<8px` E 覆盖率提高且 CI 排除 0 | `<8px` E 覆盖率 84.97 对 83.70，+1.26 pp，95% CI [−1.25,+3.69] | **未确认** |
+| 降低小目标 E 失败率 | `<8px` E 覆盖率提高且 CI 排除 0 | `<8px` E 覆盖率 84.97 对 83.70，+1.26 pp，95% CI [−1.25,+3.69] | **未确认**<!-- 不一定，Laplacian指标的高频/对比度不能证明resizer_net是否改善了输入，因为这个是从人类的视觉评价，而不是模型角度，可以尝试将resizer_net添加到baseline网络前看能够带来哪些变化 --> |
 | 改善小目标最终结果 | `<16px` final 覆盖率与 AP 同向提高 | `<8px` final 覆盖率 +1.33 pp（未校正 CI 排除 0，q>0.10）；`<8px` AP50 +0.98 pp（[−1.03,+4.07]） | **仅覆盖率未校正正向** |
 | 形成整体净收益 | AP50/AP75/mAP 超过基线且 best2 同向 | AP50 −0.26 pp（q=0.952）、mAP +0.38 pp（q=0.681）；仅 AP75 last +1.32 pp（q=0.282） | **不支持** |
 
@@ -88,7 +88,7 @@ baseline `s_fz` 在 `<8px` 分档存在两个可定位的薄弱环节：
 | `d1_sch1` best2 | 48.37 | 40.06 | 34.46 | 18.24 | 40.98 |
 | YOLO11x-OBB best（外部参照） | 63.35 | 50.11 | 44.25 | 19.72 | 43.06 |
 
-![图 1 d1_sch1 总体 AP 与尺寸分档 AP50 的配对差异](../assets/20261231_scheme_reports/fig_d1_sch1_overview_ci.png)
+![图 1 d1_sch1 总体 AP 与尺寸分档 AP50 的配对差异](assets/20261231_scheme_reports/fig_d1_sch1_overview_ci.png)
 
 *图 1：左为总体 AP50/AP75/mAP50-95 相对基线的配对差，右为六档 AP50 配对差；圆点为 last，方块为 best2，误差线为 95% cluster-bootstrap 区间，虚线为 0。*
 
@@ -101,7 +101,7 @@ baseline `s_fz` 在 `<8px` 分档存在两个可定位的薄弱环节：
 | mAP50-95 | +0.38 [−0.52,+1.63] | 0.681 | −0.03 [−0.69,+0.70] | 0.980 |
 | AP50 `<8` | +0.98 [−1.03,+4.07] | 0.681 | +1.03 [−1.33,+3.89] | 0.681 |
 
-其余尺寸分档（last / best2 配对差，pp）：`[8,12)` −0.06 / −0.57，`[12,16)` −0.01 / −0.23，`[16,24)` +0.24 / −1.77，`[24,32)` −1.83 / −1.55，`>=32` −0.23 / −0.71，六档的 95% CI 全部跨 0。完整数字见[数据附表第 1–2 节](../assets/20261231_scheme_reports/tables_d1_sch1.md)。
+其余尺寸分档（last / best2 配对差，pp）：`[8,12)` −0.06 / −0.57，`[12,16)` −0.01 / −0.23，`[16,24)` +0.24 / −1.77，`[24,32)` −1.83 / −1.55，`>=32` −0.23 / −0.71，六档的 95% CI 全部跨 0。完整数字见[数据附表第 1–2 节](assets/20261231_scheme_reports/tables_d1_sch1.md)。
 
 ### 3.2 机制是否出现：残差、高频与对比度
 
@@ -117,7 +117,7 @@ ResizerNet 在 2,525 个 patch 上均产生非零输出残差；在能够计算�
 | 小目标区域残差绝对值 | 1,420 | 0.4034 | 0.4191 | 0.3803 | 0.4444 |
 | 背景区域残差绝对值 | 2,050 | 0.3370 | 0.3526 | 0.2694 | 0.4137 |
 
-![图 2 d1_sch1 残差、高频检测与同权重旁路结果](../assets/20261231_scheme_reports/fig_d1_sch1_mechanism.png)
+![图 2 d1_sch1 残差、高频检测与同权重旁路结果](assets/20261231_scheme_reports/fig_d1_sch1_mechanism.png)
 
 *图 2：(a) 每个 patch 的 ResizerNet 平均绝对残差与 RMS 残差分布；(b) 小目标区域、背景的 Laplacian 能量比及小目标区域对比度比的均值与中位数；(c) 同权重旁路前后的总体 AP；(d) 旁路前后的 E 阶段覆盖率。*
 
@@ -127,11 +127,11 @@ ResizerNet 在 2,525 个 patch 上均产生非零输出残差；在能够计算�
 - **高频变化**：小目标区域 Laplacian 能量比的均值为 1.1487，但中位数为 0.9564，说明超过半数 patch 的小目标区域高频能量并没有上升；均值高于 1 由分布右尾拉动。背景区域能量比均值 1.1262、中位数 1.0368，背景也出现平均增强。
 - **对比度变化**：小目标区域对比度比的均值仅 1.0213，中位数 0.9306，四分位区间 [0.8546,1.0212] 的上界不超过 1.03；大多数 patch 的对比度没有提升，且中位数下降。
 
-因此，ResizerNet 做的是“广泛的、幅度不小的可学习输入变换”，不能描述为“选择性地锐化小目标”。图 3 给出了三个分档的代表性 patch（`<8px`：P0019__1__4120___2472，短边 6.08 px；`[8,12)`：P0019__1__3296___2703，短边 10.20 px；`[16,24)`：P0003__1__0___0，短边 16.03 px）的输入、输出与绝对差可视化，完整文件见[bin0](../assets/20261230_90ep_chain/vis_d1_sch1_bin0.png)、[bin1](../assets/20261230_90ep_chain/vis_d1_sch1_bin1.png)、[bin3](../assets/20261230_90ep_chain/vis_d1_sch1_bin3.png)。
+因此，ResizerNet 做的是“广泛的、幅度不小的可学习输入变换”，不能描述为“选择性地锐化小目标”。图 3 给出了三个分档的代表性 patch（`<8px`：P0019__1__4120___2472，短边 6.08 px；`[8,12)`：P0019__1__3296___2703，短边 10.20 px；`[16,24)`：P0003__1__0___0，短边 16.03 px）的输入、输出与绝对差可视化，完整文件见[bin0](assets/20261230_90ep_chain/vis_d1_sch1_bin0.png)、[bin1](assets/20261230_90ep_chain/vis_d1_sch1_bin1.png)、[bin3](assets/20261230_90ep_chain/vis_d1_sch1_bin3.png)。
 
 ### 3.3 逐级覆盖率与条件失效链
 
-![图 3 d1_sch1 逐级 GT 覆盖率](../assets/20261231_scheme_reports/fig_d1_sch1_funnel.png)
+![图 3 d1_sch1 逐级 GT 覆盖率](assets/20261231_scheme_reports/fig_d1_sch1_funnel.png)
 
 *图 3：(a) 全体 GT 在 E 到 final 各阶段的覆盖率；(b) `<8px` GT 的覆盖率；(c) final 阶段六档覆盖率；虚线为最终 TP 率参照。*
 
@@ -219,10 +219,10 @@ ResizerNet 在 2,525 个 patch 上均产生非零输出残差；在能够计算�
 ## 7. 可追溯材料
 
 - 配置与登记：[s_fz_rep3_cls6_168_d1_sch1.yml](<../../configs/custom_obb/dota15/s_fz_rep3_cls6_168_d1_sch1.yml>)、[s_fz_rep3_cls6_168.yml](<../../configs/custom_obb/dota15/s_fz_rep3_cls6_168.yml>)、[registry_90ep.json](<../../tools/analysis/dota_study/failure_chain_90ep/registry_90ep.json>)
-- 本方案数据附表（含完整六档、条件链、错误构成、分类别 AP、机制与探针全表）：[tables_d1_sch1.md](../assets/20261231_scheme_reports/tables_d1_sch1.md)
-- 本方案专用图：[图 1 总体/分档配对差](../assets/20261231_scheme_reports/fig_d1_sch1_overview_ci.png)、[图 2 机制与旁路](../assets/20261231_scheme_reports/fig_d1_sch1_mechanism.png)、[图 3 逐级覆盖率](../assets/20261231_scheme_reports/fig_d1_sch1_funnel.png)
-- 机制检测代表性 patch 可视化：[bin0](../assets/20261230_90ep_chain/vis_d1_sch1_bin0.png)、[bin1](../assets/20261230_90ep_chain/vis_d1_sch1_bin1.png)、[bin3](../assets/20261230_90ep_chain/vis_d1_sch1_bin3.png)
-- 机制检测与聚合数据：[d1_sch1_hf.json](../assets/20261230_90ep_chain/d1_sch1_hf.json)、[ap_bootstrap.json](../assets/20261230_90ep_chain/ap_bootstrap.json)、[bh_fdr.json](../assets/20261230_90ep_chain/bh_fdr.json)、[conditional.json](../assets/20261230_90ep_chain/conditional.json)、[summary.json](../assets/20261230_90ep_chain/summary.json)
+- 本方案数据附表（含完整六档、条件链、错误构成、分类别 AP、机制与探针全表）：[tables_d1_sch1.md](assets/20261231_scheme_reports/tables_d1_sch1.md)
+- 本方案专用图：[图 1 总体/分档配对差](assets/20261231_scheme_reports/fig_d1_sch1_overview_ci.png)、[图 2 机制与旁路](assets/20261231_scheme_reports/fig_d1_sch1_mechanism.png)、[图 3 逐级覆盖率](assets/20261231_scheme_reports/fig_d1_sch1_funnel.png)
+- 机制检测代表性 patch 可视化：[bin0](assets/20261230_90ep_chain/vis_d1_sch1_bin0.png)、[bin1](assets/20261230_90ep_chain/vis_d1_sch1_bin1.png)、[bin3](assets/20261230_90ep_chain/vis_d1_sch1_bin3.png)
+- 机制检测与聚合数据：[d1_sch1_hf.json](assets/20261230_90ep_chain/d1_sch1_hf.json)、[ap_bootstrap.json](assets/20261230_90ep_chain/ap_bootstrap.json)、[bh_fdr.json](assets/20261230_90ep_chain/bh_fdr.json)、[conditional.json](assets/20261230_90ep_chain/conditional.json)、[summary.json](assets/20261230_90ep_chain/summary.json)
 - 分析代码：机制检测 [probe_d1_sch1_hf.py](<../../tools/analysis/dota_study/failure_chain_90ep/probe_d1_sch1_hf.py>)、同权重反事实 [counterfactual_eval.py](<../../tools/analysis/dota_study/failure_chain_90ep/counterfactual_eval.py>)、本报告表格与图 [make_scheme_assets.py](<../../tools/analysis/dota_study/failure_chain_90ep/make_scheme_assets.py>)
 - 相关背景报告：[结论聚焦版诊断报告](<20261231_0220_小目标失效链剖面与方案机制签名诊断报告.md>)、[详版诊断报告（实验记录、门禁与复现）](<20261230_2030_90epoch已完成方案失效链与机制签名深度诊断报告.md>)
 

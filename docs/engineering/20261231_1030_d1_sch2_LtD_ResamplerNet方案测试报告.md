@@ -92,7 +92,7 @@ baseline `s_fz` 的 `<8px` 分档在 E 阶段覆盖率为 83.70%（失败率 16.
 
 完整六档数值为：`last` 20.60 / 63.80 / 59.25 / 59.69 / 50.55 / 43.15；`best2` 20.88 / 64.40 / 62.71 / 61.88 / 51.48 / 43.24；基线 last 17.58 / 62.82 / 59.53 / 61.18 / 55.83 / 41.30，best2 17.24 / 63.58 / 60.18 / 63.23 / 55.76 / 41.72。
 
-![图 1 d1_sch2 总体 AP 与尺寸分档 AP50 的配对差异](../assets/20261231_scheme_reports/fig_d1_sch2_overview_ci.png)
+![图 1 d1_sch2 总体 AP 与尺寸分档 AP50 的配对差异](assets/20261231_scheme_reports/fig_d1_sch2_overview_ci.png)
 
 *图 1：左为总体 AP50/AP75/mAP50-95 相对基线的配对差，右为六档 AP50 配对差；圆点为 last，方块为 best2，误差线为 95% cluster-bootstrap 区间，虚线为 0。*
 
@@ -142,7 +142,7 @@ baseline `s_fz` 的 `<8px` 分档在 E 阶段覆盖率为 83.70%（失败率 16.
 - GT 短边变形增益 `g_size_gain` 均值 1.0200、中位 1.0018；`<8px` 均值 1.0202、**中位 1.0003**。GT 中心位移均值 0.8441 px、中位 0.3161 px（`<8px` 均值 0.4100 px、中位 0.1840 px），整体变形很小。
 - Shadow 全图统计中的平均放大倍率均值为 1.0864，而机制检测在去除 1 px 外圈边界后的内部像素上为 1.0123。原因是边界处 Jacobian 趋近于 0，放大倍率被限幅到 20，约 0.4% 的边界像素即可把全图均值抬高约 0.074。两种口径分别反映“边界限幅导致的表观高倍率”和“图像内部的实际采样密度”，报告并列呈现，不将 1.0864 解读为目标区域被放大。
 
-![图 2 d1_sch2 机制统计、变形分布与 N_aug/N_mod 覆盖](../assets/20261231_scheme_reports/fig_d1_sch2_mechanism.png)
+![图 2 d1_sch2 机制统计、变形分布与 N_aug/N_mod 覆盖](assets/20261231_scheme_reports/fig_d1_sch2_mechanism.png)
 
 *图 2：d1_sch2 的机制检测图（原详版图 9）：GT 短边/面积变形分布、GT 中心局部放大倍率分布、`N_aug` 与 `N_mod` 的 E 阶段覆盖率对照及代表性 patch 的密度/网格可视化。*
 
@@ -154,7 +154,7 @@ baseline `s_fz` 的 `<8px` 分档在 E 阶段覆盖率为 83.70%（失败率 16.
 
 ### 3.3 逐级覆盖率、条件失效链与误差构成
 
-![图 3 d1_sch2 逐级 GT 覆盖率](../assets/20261231_scheme_reports/fig_d1_sch2_funnel.png)
+![图 3 d1_sch2 逐级 GT 覆盖率](assets/20261231_scheme_reports/fig_d1_sch2_funnel.png)
 
 *图 3：(a) 全体 GT 从 E 到 final 的覆盖率；(b) `<8px` GT 的覆盖率；(c) final 阶段六档覆盖率；虚线为最终 TP 率参照。*
 
@@ -201,7 +201,7 @@ baseline `s_fz` 的 `<8px` 分档在 E 阶段覆盖率为 83.70%（失败率 16.
 | `d1_sch2_alpha050` | 0.5 | 46.20 | 38.55 | 33.03 | 91.93 | 82.92 | 20.22 |
 | `d1_sch2_alpha1` | 1.0 | 46.52 | 38.74 | 33.20 | 91.92 | 82.64 | 20.60 |
 
-![图 4 d1_sch2 网格混合反事实参数扫描](../assets/20261231_scheme_reports/fig_d1_sch2_cf_alpha.png)
+![图 4 d1_sch2 网格混合反事实参数扫描](assets/20261231_scheme_reports/fig_d1_sch2_cf_alpha.png)
 
 *图 4：(a) α=0、0.5、1 时总体 AP50/AP75/mAP50-95；(b) E 阶段 GT 覆盖率（全量与 `<8px`）。α=0 为恒等网格，α=1 为原预测网格。*
 
@@ -262,10 +262,10 @@ baseline `s_fz` 的 `<8px` 分档在 E 阶段覆盖率为 83.70%（失败率 16.
 ## 7. 可追溯材料
 
 - 配置、权重修复记录与登记：[s_fz_rep3_cls6_168_d1_sch2.yml](<../../configs/custom_obb/dota15/s_fz_rep3_cls6_168_d1_sch2.yml>)、[s_fz_rep3_cls6_168.yml](<../../configs/custom_obb/dota15/s_fz_rep3_cls6_168.yml>)、[manifest.json](<../../out/dota_study/90ep_eval/repaired_ddp_meta/manifest.json>)、[registry_90ep.json](<../../tools/analysis/dota_study/failure_chain_90ep/registry_90ep.json>)
-- 本方案数据附表（含完整六档、分类别 AP、条件链、错误构成、机制与反事实全表）：[tables_d1_sch2.md](../assets/20261231_scheme_reports/tables_d1_sch2.md)
-- 本方案专用图：[图 1 总体/分档配对差](../assets/20261231_scheme_reports/fig_d1_sch2_overview_ci.png)、[图 2 机制与覆盖](../assets/20261231_scheme_reports/fig_d1_sch2_mechanism.png)、[图 3 逐级覆盖率](../assets/20261231_scheme_reports/fig_d1_sch2_funnel.png)、[图 4 网格混合反事实](../assets/20261231_scheme_reports/fig_d1_sch2_cf_alpha.png)
-- 密度/网格可视化：[vis_d1_sch2_density.png](../assets/20261230_90ep_chain/vis_d1_sch2_density.png)
-- 机制检测与聚合数据：[d1_sch2_density.json](../assets/20261230_90ep_chain/d1_sch2_density.json)、[ap_bootstrap.json](../assets/20261230_90ep_chain/ap_bootstrap.json)、[bh_fdr.json](../assets/20261230_90ep_chain/bh_fdr.json)、[conditional.json](../assets/20261230_90ep_chain/conditional.json)、[summary.json](../assets/20261230_90ep_chain/summary.json)、[cf_table.md](../assets/20261230_90ep_chain/cf_table.md)
+- 本方案数据附表（含完整六档、分类别 AP、条件链、错误构成、机制与反事实全表）：[tables_d1_sch2.md](assets/20261231_scheme_reports/tables_d1_sch2.md)
+- 本方案专用图：[图 1 总体/分档配对差](assets/20261231_scheme_reports/fig_d1_sch2_overview_ci.png)、[图 2 机制与覆盖](assets/20261231_scheme_reports/fig_d1_sch2_mechanism.png)、[图 3 逐级覆盖率](assets/20261231_scheme_reports/fig_d1_sch2_funnel.png)、[图 4 网格混合反事实](assets/20261231_scheme_reports/fig_d1_sch2_cf_alpha.png)
+- 密度/网格可视化：[vis_d1_sch2_density.png](assets/20261230_90ep_chain/vis_d1_sch2_density.png)
+- 机制检测与聚合数据：[d1_sch2_density.json](assets/20261230_90ep_chain/d1_sch2_density.json)、[ap_bootstrap.json](assets/20261230_90ep_chain/ap_bootstrap.json)、[bh_fdr.json](assets/20261230_90ep_chain/bh_fdr.json)、[conditional.json](assets/20261230_90ep_chain/conditional.json)、[summary.json](assets/20261230_90ep_chain/summary.json)、[cf_table.md](assets/20261230_90ep_chain/cf_table.md)
 - 分析代码：密度/网格检测 [probe_d1_sch2_density.py](<../../tools/analysis/dota_study/failure_chain_90ep/probe_d1_sch2_density.py>)、同权重反事实 [counterfactual_eval.py](<../../tools/analysis/dota_study/failure_chain_90ep/counterfactual_eval.py>)、表格与图生成 [make_scheme_assets.py](<../../tools/analysis/dota_study/failure_chain_90ep/make_scheme_assets.py>)、数据采集与聚合 [shadow_forward.py](<../../tools/analysis/dota_study/failure_chain_90ep/shadow_forward.py>)、[aggregate_chain.py](<../../tools/analysis/dota_study/failure_chain_90ep/aggregate_chain.py>)
 - 相关背景报告：[结论聚焦版诊断报告](<20261231_0220_小目标失效链剖面与方案机制签名诊断报告.md>)、[详版诊断报告（实验记录、门禁与复现）](<20261230_2030_90epoch已完成方案失效链与机制签名深度诊断报告.md>)
 

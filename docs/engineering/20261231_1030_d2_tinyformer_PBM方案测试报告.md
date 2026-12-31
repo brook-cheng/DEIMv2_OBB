@@ -102,7 +102,7 @@ baseline 的编码器只接收单一 1/16 步长（P3 起点）的 ViT 特征，
 | `d2_tinyformer` best2 | 46.92 | 38.41 | 32.86 | 19.06 | 65.41 | 62.37 | 62.65 | 55.31 | **49.22** |
 | YOLO11x-OBB best（外部参照） | 63.35 | 50.11 | 44.25 | 19.72 | 61.35 | 66.35 | 65.63 | 52.40 | 43.06 |
 
-![图 1 d2_tinyformer 总体 AP 与尺寸分档 AP50 的配对差异](../assets/20261231_scheme_reports/fig_d2_tinyformer_overview_ci.png)
+![图 1 d2_tinyformer 总体 AP 与尺寸分档 AP50 的配对差异](assets/20261231_scheme_reports/fig_d2_tinyformer_overview_ci.png)
 
 *图 1：左为总体 AP50/AP75/mAP50-95 相对基线的配对差，右为六档 AP50 配对差；圆点为 last，方块为 best2，误差线为 95% cluster-bootstrap 区间，虚线为 0。*
 
@@ -145,7 +145,7 @@ best2 的 `f2_share` 均值 0.2980、中位 0.3018；`f2_over_base` 均值 0.437
 - **但只占约 30% 不等于主要服务微小目标。** PBM 输出尺度在六档间的作用并不局限 `<8px`；相反，小目标 E 覆盖率下降，而 `>=32px` 的 AP50 大幅上升。`f2_share` 也与“每个尺度是否按尺寸受益”无直接对应关系；机制标量只能说明 F2 有能量，不能说明 F2 把容量分配给了小目标。
 - **训练后选择层级向 P4 偏移。** 300 个被选 query 的层级分布在 `d2` 为 P3 88.70%、P4 10.49%、P5 0.81%；baseline 为 P3 96.77%、P4 2.38%、P5 0.85%。P3 占比下降 8.07 pp，P4 上升 8.11 pp，P5 基本不变（−0.04 pp）。这说明 PBM 不仅改变 P3 融合输入，还改变了 query 的层级分布；由于 P4 通常承载比 P3 更大的目标，这一偏移与 `>=32px` 分档的收益方向一致，而 `<8 / [8,12)` 没有受益。
 
-![图 2 d2_tinyformer PBM 机制与 F2 置零反事实](../assets/20261231_scheme_reports/fig_d2_tinyformer_mechanism.png)
+![图 2 d2_tinyformer PBM 机制与 F2 置零反事实](assets/20261231_scheme_reports/fig_d2_tinyformer_mechanism.png)
 
 *图 2：(a) 每个 patch 的 F2 在 P3 融合输入 RMS 中的占比分布，虚线为均值 29.57%；(b) baseline 与 d2 的 300 query 层级分布；(c) 同权重 F2 置零前后的总体 AP；(d) F2 置零前后的 E 阶段覆盖率。*
 
@@ -168,7 +168,7 @@ best2 的 `f2_share` 均值 0.2980、中位 0.3018；`f2_over_base` 均值 0.437
 
 ### 3.4 逐级覆盖率、条件失效链与 GT/预测错误
 
-![图 3 d2_tinyformer 逐级 GT 覆盖率](../assets/20261231_scheme_reports/fig_d2_tinyformer_funnel.png)
+![图 3 d2_tinyformer 逐级 GT 覆盖率](assets/20261231_scheme_reports/fig_d2_tinyformer_funnel.png)
 
 *图 3：(a) 全体 GT 在 E 到 final 各阶段的覆盖率；(b) `<8px` GT 的覆盖率；(c) final 阶段六档覆盖率；虚线为最终 TP 率参照。*
 
@@ -252,9 +252,9 @@ best2 的 `f2_share` 均值 0.2980、中位 0.3018；`f2_over_base` 均值 0.437
 ## 7. 可追溯材料
 
 - 配置与登记：[s_fz_rep3_cls6_168_d2_tinyformer.yml](<../../configs/custom_obb/dota15/s_fz_rep3_cls6_168_d2_tinyformer.yml>)、[s_fz_rep3_cls6_168.yml](<../../configs/custom_obb/dota15/s_fz_rep3_cls6_168.yml>)、[registry_90ep.json](<../../tools/analysis/dota_study/failure_chain_90ep/registry_90ep.json>)
-- 本方案数据附表（含完整六档、分类别 AP、条件链、错误构成、机制与反事实全表）：[tables_d2_tinyformer.md](../assets/20261231_scheme_reports/tables_d2_tinyformer.md)
-- 本方案专用图：[图 1 总体/分档配对差](../assets/20261231_scheme_reports/fig_d2_tinyformer_overview_ci.png)、[图 2 PBM 机制与置零反事实](../assets/20261231_scheme_reports/fig_d2_tinyformer_mechanism.png)、[图 3 逐级覆盖率](../assets/20261231_scheme_reports/fig_d2_tinyformer_funnel.png)
-- 聚合与反事实数据：[ap_bootstrap.json](../assets/20261230_90ep_chain/ap_bootstrap.json)、[bh_fdr.json](../assets/20261230_90ep_chain/bh_fdr.json)、[conditional.json](../assets/20261230_90ep_chain/conditional.json)、[summary.json](../assets/20261230_90ep_chain/summary.json)、[cf_table.md](../assets/20261230_90ep_chain/cf_table.md)
+- 本方案数据附表（含完整六档、分类别 AP、条件链、错误构成、机制与反事实全表）：[tables_d2_tinyformer.md](assets/20261231_scheme_reports/tables_d2_tinyformer.md)
+- 本方案专用图：[图 1 总体/分档配对差](assets/20261231_scheme_reports/fig_d2_tinyformer_overview_ci.png)、[图 2 PBM 机制与置零反事实](assets/20261231_scheme_reports/fig_d2_tinyformer_mechanism.png)、[图 3 逐级覆盖率](assets/20261231_scheme_reports/fig_d2_tinyformer_funnel.png)
+- 聚合与反事实数据：[ap_bootstrap.json](assets/20261230_90ep_chain/ap_bootstrap.json)、[bh_fdr.json](assets/20261230_90ep_chain/bh_fdr.json)、[conditional.json](assets/20261230_90ep_chain/conditional.json)、[summary.json](assets/20261230_90ep_chain/summary.json)、[cf_table.md](assets/20261230_90ep_chain/cf_table.md)
 - 分析代码：同权重反事实 [counterfactual_eval.py](<../../tools/analysis/dota_study/failure_chain_90ep/counterfactual_eval.py>)、表格与图 [make_scheme_assets.py](<../../tools/analysis/dota_study/failure_chain_90ep/make_scheme_assets.py>)、采集/聚合 [shadow_forward.py](<../../tools/analysis/dota_study/failure_chain_90ep/shadow_forward.py>)、[aggregate_chain.py](<../../tools/analysis/dota_study/failure_chain_90ep/aggregate_chain.py>)、[make_chain_figures.py](<../../tools/analysis/dota_study/failure_chain_90ep/make_chain_figures.py>)
 - 相关背景报告：[结论聚焦版诊断报告](<20261231_0220_小目标失效链剖面与方案机制签名诊断报告.md>)、[详版诊断报告（实验记录、门禁与复现）](<20261230_2030_90epoch已完成方案失效链与机制签名深度诊断报告.md>)
 
