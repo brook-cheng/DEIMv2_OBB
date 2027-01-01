@@ -27,7 +27,10 @@
 - 正式 90 epoch 队列使用 `s_fz_rep3_cls6_168_d2_redhf.yml`；旧 50 epoch 遗留的
   `d2_redhf_bs4` 不属于正式按排的消融，未纳入本目录。
 - 所有 `output_dir` 为 `./outputs/work_cls5_*_960_90ep`，相互独立，不覆盖
-  DOTA 实验输出。
+  DOTA 实验输出；目录名保留历史 `_90ep` 命名，当前公共基线实际为 60 epoch。
+- 公共基线当前为 **60 epoch、train batch 4、num_workers 2**：由 DOTA small_cls6
+  90 epoch/batch 6 配方按 2/3 缩放（warmup 6 / flat 30 / no_aug 12，增强
+  policy `[6,12,26]`，Mixup/CopyBlend 窗口相应提前）。
 - [classes.txt](classes.txt) 的 id 顺序（0..4）为 `jyz_pin`、`jyz_shackle`、
   `drop_outfuse`、`surgearreste_outfuse`、`surgearreste`，与数据集一致。
 
@@ -46,10 +49,10 @@
   `loss_angle=3`、`loss_kld=2`、`loss_fgl=0.15`、`loss_ddf=1.5`；matcher
   `cost_class=2`、`cost_bbox=5`、`cost_probiou=5`、`cost_angle=3`、
   `cost_chamfer=2`、`late_cost_bbox=0.25`，`change_matcher=False`；
-- 训练协议：90 epoch，`warmup=9`、`flat=45`、`no_aug=18`，train batch 6、
-  val batch 2，增强 policy 为 `[9,18,40]` 的门控 `RandomPhotometricDistort`、
-  `OBBZoomOut`、`OBBIoUCrop`；与 DOTA baseline 一致，训练 ops 不含 Mosaic，
-  Mixup/CopyBlend 参数继承基线但不启用；`early_stopping.enabled=False`。
+- 训练协议：60 epoch，`warmup=6`、`flat=30`、`no_aug=12`，train batch 4、
+  train num_workers 2、val batch 2，增强 policy 为 `[6,12,26]` 的门控
+  `RandomPhotometricDistort`、`OBBZoomOut`、`OBBIoUCrop`；训练 ops 不含 Mosaic，
+  Mixup/CopyBlend 窗口为 `[6,12]`/`[12,26]`；`early_stopping.enabled=False`。
 
 ### 2.1 相对 DOTA baseline 的 960 迁移
 
@@ -117,10 +120,12 @@ python tools/train/train.py \
 - 数据默认指向 168 解压目录；若在当前 168 以外的机器运行，需要同步数据并
   修改本目录基线的两个 `img_folder`/`ann_folder`（或通过外部配置覆盖），
   不要修改派生文件。
-- 全部配置均为 90 epoch 训练配方，启动时间与最终精度尚未由本次配置校验测量。
+- 派生配置共享上述 60 epoch 公共基线；启动时间与最终精度尚未由本次配置校验测量。
 - **dA1 当前被阻断**：业务数据尚无 5 类、960 输入的 YOLO11x-OBB 教师权重。
   配置中 `teacher_ckpt: ./ckpts/work_cls5_yolo11x_obb_teacher_best.pt` 是占位
   路径，`teacher_source` 指向 168 已存在的
   `/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update`。
-  `OutputKD` 在 epoch 41 才惰性加载教师并校验 `nc==5`；在替换为真实教师
-  权重前只可把 epoch 0–40 视为与 baseline 等价，不能直接完整启动该配置。
+  `OutputKD` 在 epoch 41 才惰性加载教师并校验 `nc==5`。注意：公共基线现为
+  60 epoch，而 dA1 的 `start_epoch=41`/`end_epoch=90` 仍沿用 DOTA 90 epoch
+  参考，因此实际只会在 ep41–59 启用 KD；在替换真实教师权重前需确认是否将
+  KD 窗口按 60 epoch 调整，不能直接完整启动该配置。

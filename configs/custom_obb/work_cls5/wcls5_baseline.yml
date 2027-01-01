@@ -1,5 +1,5 @@
 # ============================================================================
-# work_cls5: 绝缘子业务 5 类消融公共基线（YOLO-OBB / 960 / 90 epoch）
+# work_cls5: 绝缘子业务 5 类消融公共基线（YOLO-OBB / 960 / 60 epoch）
 # ============================================================================
 # 协议母本: configs/custom_obb/dota15/s_fz_rep3_cls6_168.yml（DOTA small_cls6）。
 #
@@ -9,9 +9,9 @@
 #   - DEIMTransformer 6 层、300 query、hidden 192 / dim_feedforward 512、rep3
 #     (angle_rep=3, obbox_rep_dim=5)；
 #   - AdamW 三组学习率、DEIMCriterion 权重与 HungarianMatcher 权重；
-#   - 90 epoch 调度（warmup 9 / flat 45 / no_aug 18 / stop_epoch 40）及增强策略。
-#     与 DOTA small_cls6 baseline 相同，本基线训练 ops 不含 Mosaic，不启用
-#     Mixup/CopyBlend（collate 参数保留同源协议值）。
+#   - 60 epoch 调度（warmup 6 / flat 30 / no_aug 12 / stop_epoch 26；train batch 4、
+#     num_workers 2）及增强策略：由 DOTA small_cls6 baseline 的 90 epoch 配方按
+#     2/3 缩放。训练 ops 不含 Mosaic，Mixup/CopyBlend 参数保留同源协议值。
 #
 # 相对 DOTA baseline 的必要迁移:
 #   1) 数据改为业务 5 类 YOLO-OBB 消融集（id 0..4，见 classes.txt）；
@@ -36,17 +36,17 @@ __include__: [
 ]
 
 # ---- 项目级配置 ----
-output_dir: ./outputs/work_cls5_baseline_960_90ep
+output_dir: ./outputs/work_cls5_baseline_960_90ep  # 目录名保留历史 *_90ep 命名
 comet_project_name: 'deimv2_obb_work_cls5'
 eval_spatial_size: [960, 960]     # 模型构造缓存 anchor 的输入分辨率 [H, W]
 checkpoint_freq: 10
 num_classes: 5
 
-# ---- 90 epoch 调度（继承 DOTA small_cls6 baseline 比例）----
-epoches: 90
-warmup_iter: 9
-flat_epoch: 45
-no_aug_epoch: 18
+# ---- 60 epoch 调度（DOTA small_cls6 baseline 比例的 2/3）----
+epoches: 60
+warmup_iter: 6
+flat_epoch: 30
+no_aug_epoch: 12
 
 early_stopping:
   enabled: False
@@ -59,8 +59,8 @@ early_stopping:
 
 # ---- 训练数据: 业务 5 类消融集 train（4274 张 / 20625 框）----
 train_dataloader:
-  total_batch_size: 6
-  num_workers: 4
+  total_batch_size: 4
+  num_workers: 2
   shuffle: True
   drop_last: True
   dataset:
@@ -84,15 +84,15 @@ train_dataloader:
         - {type: OBBConvertBoxes, normalize: True, img_size: [960, 960]}
         - {type: Normalize, mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
       policy:
-        epoch: [9, 18, 40]
+        epoch: [6, 12, 26]
         ops: ['RandomPhotometricDistort', 'OBBZoomOut', 'OBBIoUCrop']
   collate_fn:
     base_size: 960
     mixup_prob: 0.5
-    mixup_epochs: [9, 18]
-    stop_epoch: 40
+    mixup_epochs: [6, 12]
+    stop_epoch: 26
     copyblend_prob: 0.5
-    copyblend_epochs: [18, 40]
+    copyblend_epochs: [12, 26]
     area_threshold: 100
     num_objects: 3
     with_expand: True

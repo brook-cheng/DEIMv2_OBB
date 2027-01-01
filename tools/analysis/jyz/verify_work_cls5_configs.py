@@ -251,15 +251,15 @@ def main():
         "eval_spatial_size": [960, 960],
         "checkpoint_freq": 10,
         "num_classes": 5,
-        "epoches": 90,
-        "warmup_iter": 9,
-        "flat_epoch": 45,
-        "no_aug_epoch": 18,
+        "epoches": 60,
+        "warmup_iter": 6,
+        "flat_epoch": 30,
+        "no_aug_epoch": 12,
         "early_stopping.enabled": False,
         "early_stopping.metric": "mAP50_95",
         "early_stopping.restore_best": True,
-        "train_dataloader.total_batch_size": 6,
-        "train_dataloader.num_workers": 4,
+        "train_dataloader.total_batch_size": 4,
+        "train_dataloader.num_workers": 2,
         "train_dataloader.dataset.type": "DotaDataset",
         "train_dataloader.dataset.cache_images": "none",
         "train_dataloader.dataset.cache_ram": 0,
@@ -269,10 +269,10 @@ def main():
         "train_dataloader.dataset.format": "YOLO-OBB",
         "train_dataloader.collate_fn.base_size": 960,
         "train_dataloader.collate_fn.mixup_prob": 0.5,
-        "train_dataloader.collate_fn.mixup_epochs": [9, 18],
-        "train_dataloader.collate_fn.stop_epoch": 40,
+        "train_dataloader.collate_fn.mixup_epochs": [6, 12],
+        "train_dataloader.collate_fn.stop_epoch": 26,
         "train_dataloader.collate_fn.copyblend_prob": 0.5,
-        "train_dataloader.collate_fn.copyblend_epochs": [18, 40],
+        "train_dataloader.collate_fn.copyblend_epochs": [12, 26],
         "train_dataloader.collate_fn.base_size_repeat": None,
         "val_dataloader.total_batch_size": 2,
         "val_dataloader.num_workers": 2,
@@ -357,7 +357,7 @@ def main():
         ck.check(not any(op.get("type") == "Mosaic" for op in ops), f"{label} must not include Mosaic")
     ck.equal(
         base["train_dataloader"]["dataset"]["transforms"]["policy"],
-        {"name": "stop_epoch", "epoch": [9, 18, 40], "ops": ["RandomPhotometricDistort", "OBBZoomOut", "OBBIoUCrop"]},
+        {"name": "stop_epoch", "epoch": [6, 12, 26], "ops": ["RandomPhotometricDistort", "OBBZoomOut", "OBBIoUCrop"]},
         "train policy",
     )
     ck.check(len([op for op in train_ops if op.get("type") == "OBBSanitize"]) == 2, "train has two OBBSanitize ops")
@@ -415,7 +415,7 @@ def main():
             ck.check(True, f"{name} effective diff")
         ck.equal(cfg.get("num_classes"), 5, f"{name} num_classes")
         ck.equal(cfg.get("eval_spatial_size"), [960, 960], f"{name} eval_spatial_size")
-        ck.equal(cfg.get("epoches"), 90, f"{name} epoches")
+        ck.equal(cfg.get("epoches"), 60, f"{name} epoches")
         ck.equal(cfg["PostProcessor"].get("aug_size"), 960, f"{name} PostProcessor.aug_size")
         ck.equal(cfg["DEIMCriterion"].get("img_size"), 960, f"{name} criterion img_size")
         ck.equal(cfg["DEIMCriterion"]["matcher"].get("img_size"), 960, f"{name} matcher img_size")
