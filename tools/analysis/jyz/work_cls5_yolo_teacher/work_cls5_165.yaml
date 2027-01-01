@@ -1,0 +1,13 @@
+# work_cls5: 绝缘子业务 5 类目标检测（OBB），165 上已核验的本地数据路径。
+# 该 YAML 是 YOLO11x-OBB 教师训练与后续 dA1 蒸馏的统一 5 类定义；
+# 类别顺序必须与标签 class id 0..4 一致。
+path: /mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb
+train: images/train
+val: images/val
+nc: 5
+names:
+  0: jyz_pin
+  1: jyz_shackle
+  2: drop_outfuse
+  3: surgearreste_outfuse
+  4: surgearreste
