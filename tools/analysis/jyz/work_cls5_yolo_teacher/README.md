@@ -42,3 +42,27 @@ bash tools/analysis/jyz/work_cls5_yolo_teacher/train_work_cls5_yolo11x_obb_165.s
 `weights/best.pt` 复制为仓库内占位路径：
 `./ckpts/work_cls5_yolo11x_obb_teacher_best.pt`，并在替换 dA1 配置前核对
 教师权重、`teacher_source`（165 的 ultralytics_update 路径）和 960 输入契约。
+
+## 4. 165 本次启动记录（2027-01-01）
+
+- 2027-01-01 08:56:26（Asia/Shanghai）在 165（Kedio）的 tmux 会话
+  `work_cls5_yolo_teacher` 中启动；训练主进程 PID 为 `3108535`（以 165 上
+  `pgrep -af train_work_cls5_teacher.py` 为准）。
+- 命令参数：`--epochs 100 --imgsz 960 --batch 4 --workers 4 --device 0
+  --seed 0 --plots false --save-period 10`；输出目录
+  `outputs/work_cls5_yolo11x_obb_teacher_960_100ep_seed0/`，启动日志
+  `outputs/work_cls5_yolo11x_obb_teacher_960_100ep_seed0.launch.log`，运行元数据
+  `outputs/logs/work_cls5_yolo11x_obb_teacher_960_100ep_seed0_20270101T005626Z.json`。
+- 模型头已按 `nc=5` 重建（日志 `Overriding model.yaml nc=80 with nc=5`，OBB 头
+  `[5, 1, [384, 768, 768]]`，372 层、58,788,706 参数，迁移 1051/1057 项权重）；
+  5 类数据集扫描通过（train 4274 / val 842，0 corrupt）。离线环境下 AMP 自检
+  下载 `yolo11n.pt` 失败并跳过，仍启用 `amp=True`。
+- Epoch 1 完整结束（199.1 s，含验证）：验证 `precision=0.643`、`recall=0.460`、
+  `mAP50=0.5254`、`mAP50-95=0.3835`；Epoch 2 正常推进，约 6.8–7.0 it/s。
+  `weights/best.pt`、`last.pt`、`epoch0.pt` 已产生；最初阶段 GPU0 训练进程约占用
+  9.3–9.4 GiB，整卡 used/free 约 19.1/5.0 GiB，165 上既有生产进程未被触碰。
+- 165 仓库同步到本提交时：分支 `dev_sod`、`HEAD ed5bcdab7fb9053406bdc1108f455de03d5c1e8a`、
+  工作区干净；同步前唯一未跟踪文件
+  `configs/custom_obb/dota15/sp_ft_rep3_cls6.yml` 已原样备份到
+  `/home/cx/cx_dir/projects/deimv2_daod_backups/20270101/sp_ft_rep3_cls6.yml`
+  （SHA256 `3a57f413a2598248bd648eb3cdf85be2072e450f4bda4b617944eab3c4c4f178`）。
