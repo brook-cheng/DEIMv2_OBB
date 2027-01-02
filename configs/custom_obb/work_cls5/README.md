@@ -165,3 +165,12 @@ python tools/train/train.py \
   60 epoch 等比窗口为 `start_epoch=27`、`warmup_epochs=3`、`end_epoch=60`
   （epoch 27–59 生效，对应原 DOTA 90 epoch 的 41–89 窗口）；`teacher_source`
   由 hosts 配置按主机覆盖，其余损失/几何超参数保持 DOTA A1 参考。
+
+## 5. 训练启动记录
+
+2027-01-02 22:31 按用户批准启动了 12 个配置的 60 epoch 训练队列，当前代码为
+`dev_sod` 提交 `1a92446`；启动、校准与队列分配记录见
+[20270102_2232_work_cls5_12配置训练启动与资源分配](../../../docs/engineering/20270102_2232_work_cls5_12配置训练启动与资源分配.md)。
+当前四路队列：165 GPU0 为 `baseline→d7_hfsp→d4_gauss→d8_fbrt`；168 GPU0 为
+`d5_dpgs→d2_tinyformer→d1_sch1`；168 GPU1（待 D7 释放）为
+`d3_qrefiner→d1_sch2`；168 GPU2 为 `dA1_outkd→d6_tasi→d2_redhf`。
