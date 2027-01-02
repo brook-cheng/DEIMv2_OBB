@@ -171,9 +171,10 @@ python tools/train/train.py \
 2027-01-02 22:31 按用户批准启动了 12 个配置的 60 epoch 训练队列，当前代码为
 `dev_sod` 提交 `1a92446`；启动、校准与队列分配记录见
 [20270102_2232_work_cls5_12配置训练启动与资源分配](../../../docs/engineering/20270102_2232_work_cls5_12配置训练启动与资源分配.md)。
-当前四路队列：165 GPU0 为 `baseline→d7_hfsp→d4_gauss→d8_fbrt`；168 GPU0 为
-`d5_dpgs→d2_tinyformer→d1_sch1`；168 GPU1（待 D7 释放）为
-`d3_qrefiner→d1_sch2`；168 GPU2 为 `dA1_outkd→d6_tasi→d2_redhf`。
+当前队列：165 GPU0 为 `baseline→d7_hfsp→d4_gauss→d8_fbrt`；168 GPU0
+`d5_dpgs`、`d2_tinyformer` 与 DDP 共享的 `d1_sch1`，168 GPU1 上 DOTA D7 与
+`d1_sch1` 的第二个 rank；168 GPU2 为 `dA1_outkd + d6_tasi + d3_qrefiner +
+d1_sch2` 四任务并发，槽位释放后补 `d2_redhf`。
 
 ### 5.1 168 并发扩容（2027-01-02 22:43–22:45，提交 `237511b`）
 
@@ -189,3 +190,19 @@ python tools/train/train.py \
   `d1_sch2` 单任务池，等 DOTA D7 释放整卡后启动。
 - 165 仍为单卡顺序队列（生产服务占用 9.1 GB，余量只够一个 batch4 任务），
   保持 `baseline→d7_hfsp→d4_gauss→d8_fbrt` 不变。
+
+### 5.2 进一步利用 168 余量（2027-01-02 22:55–22:58）
+
+- 22:55:29 用 168 GPU0+GPU1 的剩余显存启动 `d1_sch1` DDP2：claim
+  `ddp_gpu0_gpu1`、tmux `work_cls5_d1_sch1_ddp`、端口 7811，global batch 4、
+  per-rank batch 2、`sync_bn=true`；两 rank 各约 9.3 GiB，Epoch 0 约
+  1.93 s/it，无 OOM。GPU0 used 约 27.8 GiB / 32 GiB、GPU1 约 26.4 GiB，
+  d5/tiny 与 DOTA D7 未中断；GPU0 池因 claim token 不同会自动跳过 `d1_sch1`。
+- 22:57:53 用 168 GPU2 剩余显存启动 `d1_sch2`：claim `manual_gpu2_sch2`、
+  tmux `work_cls5_gpu2_d1_sch2`，进程约 14.05 GiB，Epoch 0 约 1.88 s/it，
+  无 OOM；GPU2 变成四任务并发，used 约 43.8 GiB / 48 GiB、free 约 4.67 GiB。
+  任意两个 GPU2 任务结束后，池在 active=2 时补 `d2_redhf`；GPU1 tail 池因 claim
+  不匹配会跳过 `d1_sch2`，避免重复启动。
+- 此时 work_cls5 运行 8 个（165 baseline；168 d5、tiny、dA1、d6、d3、
+  d1_sch1 DDP2、d1_sch2），待运行 4 个（168 d2_redhf 等 GPU2 槽位；165
+  d7_hfsp→d4_gauss→d8_fbrt）。DOTA D4 21:53:39 rc=1 结束，暂不处理。
