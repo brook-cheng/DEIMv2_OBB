@@ -83,10 +83,14 @@ HFSP/FBRT 192/3 层/reduction 4、D1_sch2 density 256/raster 512/阈值 100.0）
   | host | data_root | teacher_source |
   |---|---|---|
   | 168 | `/data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update` |
-  | 165 | `/mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/mnt/disk8t/cx_dir/third/ultralytics_update` |
+  | 165 | `/mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/mnt/disk8t/cx_dir/third/ultralytics_update_work_cls5` |
   | local | `/mnt/d/project_data/model_test/deimv2_obb_train_data/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/mnt/d/cx/thired/ultralytics_update` |
 
-  165 上 `/home/cx/cx_dir` 指向 `/mnt/disk8t/cx_dir`，表中使用真实路径。生成运行时配置：
+  165 上 `/home/cx/cx_dir` 指向 `/mnt/disk8t/cx_dir`，表中使用真实路径。165 原有
+  `third/ultralytics_update` 为 Ultralytics 8.3.227，其 `RotatedTaskAlignedAssigner`
+  不接受 A1 使用的 `stride`/`topk2` 参数；因此在
+  `/mnt/disk8t/cx_dir/third/ultralytics_update_work_cls5` 部署了与 168 教师源码一致的
+  8.4.233 副本（原框架目录未改动），仅用于 dA1 教师推理。生成运行时配置：
 
   ```bash
   python tools/analysis/jyz/prepare_work_cls5_configs.py --host 165
@@ -122,6 +126,10 @@ checkpoint、未改动 168 正在运行的任务。
    教师 `names` 与 `teacher_class_names` 完全一致（5 类）、`nc=5`，调度
    `factor(27)=1/3`、`factor(29)=factor(59)=1.0`、`factor(60)=0.0`。
    本次未启动训练、未写训练 checkpoint，也未改动 168 正在运行的任务。
+5. 165 教师源码兼容性（2027-01-02）：165 原 `third/ultralytics_update` 为 8.3.227，
+   `_ensure_teacher` 构造 TAL 时因 `stride` 参数失败；已从 168 部署 8.4.233 源码
+   副本到 `third/ultralytics_update_work_cls5` 并更新 `hosts/165.yml`。部署后三端
+   将各自以本机路径复跑 `_ensure_teacher` 与真实 `prepare_targets` 检查。
 
 ## 4. 运行方式与前置条件
 

@@ -50,7 +50,7 @@ HOST_EXPECTED = {
     },
     "165": {
         "data_root": "/mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb",
-        "teacher_source": "/mnt/disk8t/cx_dir/third/ultralytics_update",
+        "teacher_source": "/mnt/disk8t/cx_dir/third/ultralytics_update_work_cls5",
     },
     "local": {
         "data_root": "/mnt/d/project_data/model_test/deimv2_obb_train_data/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb",

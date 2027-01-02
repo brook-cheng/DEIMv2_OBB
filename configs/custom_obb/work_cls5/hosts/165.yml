@@ -1,5 +1,8 @@
 # work_cls5 主机路径配置：165 训练服务器
 # /home/cx/cx_dir 在 165 上指向 /mnt/disk8t/cx_dir，这里使用真实路径。
+# dA1 推理需要支持 RotatedTaskAlignedAssigner(stride/topk2) 的 Ultralytics
+# 8.4.233；165 原有 third/ultralytics_update 为 8.3.227，另部署了副本
+# /mnt/disk8t/cx_dir/third/ultralytics_update_work_cls5（原目录未改动）。
 host: "165"
 data_root: /mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb
-teacher_source: /mnt/disk8t/cx_dir/third/ultralytics_update
+teacher_source: /mnt/disk8t/cx_dir/third/ultralytics_update_work_cls5
