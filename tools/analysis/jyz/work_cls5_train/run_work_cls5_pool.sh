@@ -60,7 +60,7 @@ active_jobs_on_gpu() {
   #   bash .../run_work_cls5_job.sh <host> <name> <uuid>
   # and ignore a parent `bash -c ...` launcher that mentions the same command.
   ps -eo pid=,args= | awk -v h="$HOST" -v g="$GPU_UUID" '
-    $2 == "bash" && $3 ~ /run_work_cls5_job\\.sh$/ && $4 == h && $6 == g { count++ }
+    $2 == "bash" && $3 ~ /run_work_cls5_job\.sh$/ && $4 == h && $6 == g { count++ }
     END { print count + 0 }
   '
 }
