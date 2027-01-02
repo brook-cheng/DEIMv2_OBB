@@ -149,6 +149,11 @@ python tools/train/train.py \
   --seed=0
 ```
 
+`tools/analysis/jyz/work_cls5_train/run_work_cls5_job.sh` 已支持
+`<165|168|local>` 三种主机；local 使用本机 WSL2 的
+`/home/cx/apps/miniconda3` 与 `/mnt/d/cx/thired/deimv2_daod`，Comet 密钥文件
+同样从 `~/.config/work_cls5_comet.env` 读取。
+
 其它消融只需替换 `-c` 文件名。前置条件：
 
 - 依赖 `./ckpts/dinov3_vits16_pretrain_lvd1689m-08c60483.pth`（三端均已具备）。

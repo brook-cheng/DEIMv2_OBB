@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one work_cls5 ablation as a single-GPU (batch4, FP32) job.
-# Usage: run_work_cls5_job.sh <165|168> <config_name> <GPU_UUID>
+# Usage: run_work_cls5_job.sh <165|168|local> <config_name> <GPU_UUID>
 # config_name is the suffix of wcls5_<name>.yml (e.g. baseline, dA1_outkd).
 # The runtime config is selected from out/work_cls5_runtime_configs/<host>/.
 set -uo pipefail
@@ -12,9 +12,14 @@ GPU_UUID="${3:?GPU UUID required}"
 case "$HOST" in
   165) REPO="${WORK_CLS5_REPO:-/home/cx/cx_dir/projects/deimv2_daod}" ;;
   168) REPO="${WORK_CLS5_REPO:-/home/cx/cx_dir/projects/model_research/deimv2_daod}" ;;
+  local) REPO="${WORK_CLS5_REPO:-/mnt/d/cx/thired/deimv2_daod}" ;;
   *) echo "unsupported host: $HOST" >&2; exit 2 ;;
 esac
-CONDA_SH="${WORK_CLS5_CONDA_SH:-/home/cx/miniconda3/etc/profile.d/conda.sh}"
+if [ "$HOST" = "local" ]; then
+  CONDA_SH="${WORK_CLS5_CONDA_SH:-/home/cx/apps/miniconda3/etc/profile.d/conda.sh}"
+else
+  CONDA_SH="${WORK_CLS5_CONDA_SH:-/home/cx/miniconda3/etc/profile.d/conda.sh}"
+fi
 
 # shellcheck disable=SC1090
 source "$CONDA_SH"
