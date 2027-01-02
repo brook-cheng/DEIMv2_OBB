@@ -121,15 +121,21 @@ checkpoint、未改动 168 正在运行的任务。
    框形状 `[2,300,5]`。基线几何单元验证：1000×2000 原图上 100×50 的 OBB
    拉伸到 960 后，经 `aug_size=960` 解码恢复为
    `[cx=500.0, cy=1000.0, w=100.0, h=50.0, angle=0.0]`。
-4. 真实教师加载（2027-01-02，本机 WSL `deimv2`）：用生成的运行时 dA1 配置
-   通过 `OutputKD._ensure_teacher(cpu)` 加载 `ckpts/work_cls5_yolo11x_obb_teacher_best.pt`；
-   教师 `names` 与 `teacher_class_names` 完全一致（5 类）、`nc=5`，调度
-   `factor(27)=1/3`、`factor(29)=factor(59)=1.0`、`factor(60)=0.0`。
-   本次未启动训练、未写训练 checkpoint，也未改动 168 正在运行的任务。
+4. 真实教师加载与 `prepare_targets`（2027-01-02，本机 WSL `deimv2` 及 165/168
+   的 `deimv2` 环境）：用各自主机生成的运行时 dA1 配置，通过
+   `OutputKD._ensure_teacher(cpu)` 加载 `ckpts/work_cls5_yolo11x_obb_teacher_best.pt`；
+   三端教师 `names` 均与 `teacher_class_names` 完全一致（5 类）、`nc=5`，调度
+   `factor(27)=1/3`、`factor(29)=factor(59)=1.0`、`factor(60)=0.0`。随后以
+   1 张 960×960 随机归一化图、1 个目标框调用真实 `prepare_targets(epoch=27)`，
+   三端均得到 `N_gt=1`、`N_teacher_positive_cells=10`、`N_teacher_pairs=1`
+   （随机图用于验证教师前向与 TAL API 可执行，不代表业务精度）。本次未启动
+   训练、未写训练 checkpoint，也未改动 168 正在运行的任务。
 5. 165 教师源码兼容性（2027-01-02）：165 原 `third/ultralytics_update` 为 8.3.227，
    `_ensure_teacher` 构造 TAL 时因 `stride` 参数失败；已从 168 部署 8.4.233 源码
-   副本到 `third/ultralytics_update_work_cls5` 并更新 `hosts/165.yml`。部署后三端
-   将各自以本机路径复跑 `_ensure_teacher` 与真实 `prepare_targets` 检查。
+   副本到 `third/ultralytics_update_work_cls5` 并更新 `hosts/165.yml`（165 原框架
+   目录未改动）。2027-01-02 22:15–22:16 在 165 与 168 重新生成 12 份运行时配置，
+   运行校验器均为 `passed=601 configs=12 runnable=12 blocked=0`，并以本机路径通过
+   上述教师加载与 `prepare_targets` 检查。三端当前代码均为提交 `5f49516`。
 
 ## 4. 运行方式与前置条件
 
