@@ -65,6 +65,28 @@ active_jobs_on_gpu() {
 
 log "POOL_START host=$HOST worker=$WORKER gpu=$GPU_UUID max_total=$MAX_TOTAL need_free_mib=$NEED_FREE_MIB configs=${CONFIGS[*]}"
 
+# Pre-claim every config in this pool before launching anything.  This closes
+# the race with the older sequential queues: their future job.sh calls carry
+# no WORK_CLS5_POOL_TOKEN and will skip claimed configs instead of starting a
+# duplicate.  A claim owned by another worker is a hard error.
+for name in "${CONFIGS[@]}"; do
+  claim="$STATUS_DIR/${name}.claim"
+  if [ -f "$claim" ]; then
+    existing="$(head -1 "$claim" 2>/dev/null || true)"
+    if [ "$existing" != "$WORKER" ]; then
+      log "ABORT_CLAIM_CONFLICT name=$name existing=$existing worker=$WORKER"
+      exit 1
+    fi
+  fi
+done
+for name in "${CONFIGS[@]}"; do
+  printf '%s\n' "$WORKER" > "$STATUS_DIR/${name}.claim" || {
+    log "ABORT_CLAIM_WRITE name=$name"
+    exit 1
+  }
+  log "POOL_CLAIM name=$name worker=$WORKER"
+done
+
 for name in "${CONFIGS[@]}"; do
   if pgrep -af "tools/train/train.py.*work_cls5_runtime_configs/${HOST}/wcls5_${name}\\.yml" >/dev/null 2>&1; then
     log "POOL_SKIP_ALREADY_RUNNING name=$name"
@@ -75,7 +97,7 @@ for name in "${CONFIGS[@]}"; do
     free="$(free_mib)"
     if [ -n "${free:-}" ] && [ "$active" -lt "$MAX_TOTAL" ] && [ "$free" -ge "$NEED_FREE_MIB" ]; then
       log "POOL_LAUNCH name=$name active=$active free_mib=$free max_total=$MAX_TOTAL"
-      bash "$JOB" "$HOST" "$name" "$GPU_UUID" >> "$LOG" 2>&1 &
+      WORK_CLS5_POOL_TOKEN="$WORKER" bash "$JOB" "$HOST" "$name" "$GPU_UUID" >> "$LOG" 2>&1 &
       # Give job.sh a moment to register in the process table before counting
       # slots for the next config.
       sleep 5

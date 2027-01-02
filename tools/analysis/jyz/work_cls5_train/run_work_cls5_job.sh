@@ -31,6 +31,18 @@ mkdir -p "$OUT" "$STATUS_DIR" || exit 1
 
 log() { echo "$(date '+%F %T') $*" | tee -a "$STATUS" >> "$OUT/launch.log"; }
 
+# A config can be claimed by a pool (outputs/work_cls5_status/<name>.claim).
+# Only the pool whose token matches the claim may launch it; older sequential
+# queues without WORK_CLS5_POOL_TOKEN skip the config instead of duplicating it.
+CLAIM="$STATUS_DIR/${NAME}.claim"
+if [ -f "$CLAIM" ]; then
+  claimed_by="$(head -1 "$CLAIM" 2>/dev/null || true)"
+  if [ "${WORK_CLS5_POOL_TOKEN:-}" != "$claimed_by" ]; then
+    log "JOB_SKIP_CLAIMED host=$HOST name=$NAME claimed_by=$claimed_by caller_token=${WORK_CLS5_POOL_TOKEN:-none}"
+    exit 0
+  fi
+fi
+
 if [ ! -f "$CFG" ]; then
   log "ABORT_MISSING_CONFIG host=$HOST name=$NAME cfg=$CFG"
   exit 1
