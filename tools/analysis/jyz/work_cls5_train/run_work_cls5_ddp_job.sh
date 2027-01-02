@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Optional 2-rank DDP job for work_cls5 when two spare GPUs are available.
 # Global batch stays 4 (per-rank 2); sync_bn=true. Prefer single-GPU jobs
-# while the GPUs can run different configs in parallel.
+# while the GPUs can run different configs in parallel. If last.pth exists,
+# a restart resumes in the same DDP mode with --resume auto.
 # Usage: run_work_cls5_ddp_job.sh <165|168> <config_name> <GPU_UUID_A> <GPU_UUID_B> [port]
 set -uo pipefail
 
@@ -27,7 +28,16 @@ source "$CONDA_SH"
 conda activate deimv2 || { echo "ABORT: conda activate deimv2 failed"; exit 1; }
 cd "$REPO" || exit 1
 export PYTHONUNBUFFERED=1
-unset COMET_API_KEY
+
+# Enable Comet logging when a key file is present (mode 600, never committed).
+COMET_ENV="${WORK_CLS5_COMET_ENV:-$HOME/.config/work_cls5_comet.env}"
+if [ -f "$COMET_ENV" ]; then
+  while IFS='=' read -r key value; do
+    if [ "$key" = "COMET_API_KEY" ] && [ -n "${value:-}" ]; then
+      export COMET_API_KEY="$value"
+    fi
+  done < "$COMET_ENV"
+fi
 
 CFG="$REPO/out/work_cls5_runtime_configs/$HOST/wcls5_${NAME}.yml"
 OUT="$REPO/outputs/work_cls5_${NAME}_960_90ep"
@@ -54,19 +64,19 @@ if pgrep -af "tools/train/train.py.*work_cls5_runtime_configs/${HOST}/wcls5_${NA
   log "ABORT_ALREADY_RUNNING name=$NAME"
   exit 1
 fi
-if [ -f "$OUT/last.pth" ]; then
-  log "ABORT_EXISTING_CKPT name=$NAME out=$OUT (do not switch single/DDP mid-run)"
-  exit 1
-fi
 STAMP="$(date '+%Y%m%d_%H%M%S')"
 if [ -f "$OUT/train.log" ]; then
   cp -p "$OUT/train.log" "$OUT/train.before_${STAMP}.log" || exit 1
 fi
+RESUME_ARG=""
+if [ -f "$OUT/last.pth" ] && [ "${RESUME:-auto}" = "auto" ]; then
+  RESUME_ARG="--resume auto"
+fi
 
-log "DDP_JOB_START host=$HOST name=$NAME gpus=$UUID_A,$UUID_B port=$PORT global_batch=4 per_rank_batch=2 sync_bn=true"
+log "DDP_JOB_START host=$HOST name=$NAME gpus=$UUID_A,$UUID_B port=$PORT global_batch=4 per_rank_batch=2 sync_bn=true resume=${RESUME_ARG:-fresh} comet=${COMET_API_KEY:+enabled}"
 CUDA_VISIBLE_DEVICES="$UUID_A,$UUID_B" torchrun --standalone --nproc_per_node=2 \
   --master_port="$PORT" tools/train/train.py -c "$CFG" --seed=0 \
-  --output-dir "$OUT" -u sync_bn=true \
+  --output-dir "$OUT" $RESUME_ARG -u sync_bn=true \
   2>&1 | tee "$OUT/train.log" >/dev/null
 rc=${PIPESTATUS[0]}
 echo "TRAIN_EXIT=$rc $(date '+%F %T')" >> "$OUT/train.log"

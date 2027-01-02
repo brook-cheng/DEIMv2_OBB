@@ -21,7 +21,18 @@ source "$CONDA_SH"
 conda activate deimv2 || { echo "ABORT: conda activate deimv2 failed"; exit 1; }
 cd "$REPO" || exit 1
 export PYTHONUNBUFFERED=1
-unset COMET_API_KEY
+
+# Enable Comet logging when a key file is present. The key file is never
+# committed; it is provisioned per host with mode 600. Without it training
+# still runs with local logs only.
+COMET_ENV="${WORK_CLS5_COMET_ENV:-$HOME/.config/work_cls5_comet.env}"
+if [ -f "$COMET_ENV" ]; then
+  while IFS='=' read -r key value; do
+    if [ "$key" = "COMET_API_KEY" ] && [ -n "${value:-}" ]; then
+      export COMET_API_KEY="$value"
+    fi
+  done < "$COMET_ENV"
+fi
 
 CFG="$REPO/out/work_cls5_runtime_configs/$HOST/wcls5_${NAME}.yml"
 OUT="$REPO/outputs/work_cls5_${NAME}_960_90ep"
@@ -80,7 +91,7 @@ if [ -f "$OUT/last.pth" ] && [ "${RESUME:-auto}" = "auto" ]; then
   RESUME_ARG="--resume auto"
 fi
 
-log "JOB_START host=$HOST name=$NAME gpu=$GPU_UUID free_mib=$free_mib resume=${RESUME_ARG:-fresh} cfg=$CFG out=$OUT"
+log "JOB_START host=$HOST name=$NAME gpu=$GPU_UUID free_mib=$free_mib resume=${RESUME_ARG:-fresh} comet=${COMET_API_KEY:+enabled} cfg=$CFG out=$OUT"
 CUDA_VISIBLE_DEVICES="$GPU_UUID" python -u tools/train/train.py \
   -c "$CFG" --device cuda:0 --seed=0 --output-dir "$OUT" $RESUME_ARG \
   2>&1 | tee "$OUT/train.log" >/dev/null

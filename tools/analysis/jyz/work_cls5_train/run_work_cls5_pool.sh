@@ -56,11 +56,13 @@ free_mib() {
 # Count only the job wrapper processes (one per active work_cls5 job), not the
 # training process and its dataloader workers, which share a command line.
 active_jobs_on_gpu() {
-  local count=0 line
-  while IFS= read -r line; do
-    [ -n "$line" ] && count=$((count + 1))
-  done < <(pgrep -af "run_work_cls5_job\\.sh[[:space:]]+${HOST}[[:space:]]+[^[:space:]]+[[:space:]]+${GPU_UUID}([[:space:]]|$)" 2>/dev/null || true)
-  echo "$count"
+  # Match only the actual wrapper invocation
+  #   bash .../run_work_cls5_job.sh <host> <name> <uuid>
+  # and ignore a parent `bash -c ...` launcher that mentions the same command.
+  ps -eo pid=,args= | awk -v h="$HOST" -v g="$GPU_UUID" '
+    $2 == "bash" && $3 ~ /run_work_cls5_job\\.sh$/ && $4 == h && $6 == g { count++ }
+    END { print count + 0 }
+  '
 }
 
 log "POOL_START host=$HOST worker=$WORKER gpu=$GPU_UUID max_total=$MAX_TOTAL need_free_mib=$NEED_FREE_MIB configs=${CONFIGS[*]}"
