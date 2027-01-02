@@ -9,7 +9,11 @@ Checks:
     DOTA small_cls6 baseline recipe on the business 5-class / 960 data;
   * every ablation inherits the baseline and changes only its own parameters;
   * no 1024 pixel-scale overrides remain in the expanded work_cls5 configs;
-  * dA1 output_kd keeps the DOTA hyper-parameters except the teacher path.
+  * dA1 output_kd keeps the DOTA loss/geometry hyper-parameters, while its
+    60-epoch KD window is scaled to start 27 / warmup 3 / end 60 and its
+    teacher class names follow work_cls5 classes.txt;
+  * hosts/{168,165,local}.yml resolve all three host-specific data/teacher
+    paths without leaving the 168 data path behind on 165 or local.
 """
 
 import sys
@@ -22,6 +26,9 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from engine.core.yaml_utils import load_config  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prepare_work_cls5_configs as prep  # noqa: E402
 
 CFG_DIR = REPO / "configs/custom_obb/work_cls5"
 BASE_NAME = "wcls5_baseline.yml"
@@ -36,6 +43,20 @@ REMOTE_DATA = (
     "/data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/"
     "绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb"
 )
+HOST_EXPECTED = {
+    "168": {
+        "data_root": REMOTE_DATA,
+        "teacher_source": "/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update",
+    },
+    "165": {
+        "data_root": "/mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb",
+        "teacher_source": "/mnt/disk8t/cx_dir/third/ultralytics_update",
+    },
+    "local": {
+        "data_root": "/mnt/d/project_data/model_test/deimv2_obb_train_data/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb",
+        "teacher_source": "/mnt/d/cx/thired/ultralytics_update",
+    },
+}
 
 # 每条派生配置的 output_dir 与相对公共基线的精确差异（扁平点号路径）。
 EXPECTED = {
@@ -160,10 +181,11 @@ EXPECTED = {
 EXPECTED_DA1 = {
     "enabled": True,
     "teacher_source": "/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update",
+    "teacher_class_names": CLASS_NAMES,
     "teacher_batch_size": 2,
-    "start_epoch": 41,
-    "warmup_epochs": 5,
-    "end_epoch": 90,
+    "start_epoch": 27,
+    "warmup_epochs": 3,
+    "end_epoch": 60,
     "lambda_cls": 2.0,
     "lambda_geo": 1.0,
     "tau": 2.0,
@@ -424,8 +446,9 @@ def main():
         )
     ck.equal(set(EXPECTED) | {"wcls5_dA1_outkd.yml"}, {p.name for p in CFG_DIR.glob("wcls5_*.yml") if p.name != BASE_NAME}, "variant file set")
 
-    # 4) dA1: same hyper-parameters as DOTA reference except teacher_ckpt
+    # 4) dA1: scaled 60-epoch KD window + work_cls5 teacher class contract
     da1_path = CFG_DIR / "wcls5_dA1_outkd.yml"
+    da1_ready = False
     if da1_path.is_file():
         raw = yaml.load(da1_path.read_text(encoding="utf-8"), Loader=yaml.Loader)
         ck.equal(raw.get("__include__"), ["wcls5_baseline.yml"], "dA1 include")
@@ -436,21 +459,34 @@ def main():
         reference = load_config(
             str(REPO / "configs/custom_obb/dota15/s_fz_rep3_cls6_168_dA1_outkd.yml")
         )["DEIMCriterion"]["output_kd"]
+        ck.equal(reference.get("start_epoch"), 41, "DOTA dA1 reference start_epoch")
+        ck.equal(reference.get("warmup_epochs"), 5, "DOTA dA1 reference warmup_epochs")
+        ck.equal(reference.get("end_epoch"), 90, "DOTA dA1 reference end_epoch")
         for key, want in reference.items():
-            if key in ("teacher_ckpt", "teacher_source"):
+            if key in ("teacher_ckpt", "teacher_source", "start_epoch", "warmup_epochs", "end_epoch"):
                 continue
             ck.equal(okd.get(key), want, f"dA1 output_kd.{key} vs DOTA reference")
+        ck.equal(okd.get("start_epoch"), 27, "dA1 60ep start_epoch")
+        ck.equal(okd.get("warmup_epochs"), 3, "dA1 60ep warmup_epochs")
+        ck.equal(okd.get("end_epoch"), 60, "dA1 60ep end_epoch")
+        ck.check(okd["end_epoch"] == cfg["epoches"], "dA1 end_epoch equals baseline epoches")
+        ck.equal(okd.get("start_epoch"), okd["end_epoch"] // 2 - 3, "dA1 start_epoch is 27 for 60ep")
         ck.equal(okd.get("teacher_ckpt"), "./ckpts/work_cls5_yolo11x_obb_teacher_best.pt", "dA1 teacher_ckpt placeholder")
         ck.equal(
             okd.get("teacher_source"),
             "/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update",
             "dA1 teacher_source (168)",
         )
-        ck.check(set(okd) == set(reference), "dA1 output_kd key set equals DOTA reference")
-        if not (REPO / okd["teacher_ckpt"]).exists():
+        ck.equal(okd.get("teacher_class_names"), CLASS_NAMES, "dA1 teacher_class_names")
+        ck.check(
+            set(okd) == set(reference) | {"teacher_class_names"},
+            "dA1 output_kd key set equals DOTA reference + teacher_class_names",
+        )
+        da1_ready = (REPO / okd["teacher_ckpt"]).is_file()
+        if not da1_ready:
             warnings.append(
-                "dA1 blocked: teacher_ckpt placeholder does not exist; prepare a 5-class 960 "
-                "YOLO11x-OBB teacher and replace teacher_ckpt/teacher_source before launch"
+                "dA1 blocked: ckpts/work_cls5_yolo11x_obb_teacher_best.pt does not exist; "
+                "copy the 165 5-class 960 YOLO11x-OBB teacher best.pt before launch"
             )
 
     # 5) no leftover 1024 pixel-scale values in any expanded config
@@ -458,12 +494,62 @@ def main():
         hits = find_scalar(cfg, 1024)
         ck.check(not hits, f"{name} has leftover 1024 values at {hits}")
 
+    # 6) hosts: all three machines resolve to their own data and teacher paths
+    ck.equal(set(prep.available_config_names()), set(EXPECTED) | {BASE_NAME, "wcls5_dA1_outkd.yml"}, "config file set")
+    for host, want in HOST_EXPECTED.items():
+        host_path = CFG_DIR / "hosts" / f"{host}.yml"
+        ck.check(host_path.is_file(), f"missing host config {host}.yml")
+        if not host_path.is_file():
+            continue
+        host_info = prep.load_host(host)
+        ck.equal(host_info.get("data_root"), want["data_root"], f"{host} data_root")
+        ck.equal(host_info.get("teacher_source"), want["teacher_source"], f"{host} teacher_source")
+        for name in prep.available_config_names():
+            cfg = prep.resolve_config(name, host, host_info=host_info)
+            flat = flatten(cfg)
+            for split in ("train", "val"):
+                ck.equal(
+                    flat.get(f"{split}_dataloader.dataset.img_folder"),
+                    want["data_root"] + f"/images/{split}",
+                    f"{host} {name} {split} img_folder",
+                )
+                ck.equal(
+                    flat.get(f"{split}_dataloader.dataset.ann_folder"),
+                    want["data_root"] + f"/labels/{split}",
+                    f"{host} {name} {split} ann_folder",
+                )
+            ck.equal(cfg.get("num_classes"), 5, f"{host} {name} num_classes")
+            ck.equal(cfg.get("epoches"), 60, f"{host} {name} epoches")
+            ck.check("__include__" not in cfg, f"{host} {name} expanded config is standalone")
+            if name == "wcls5_dA1_outkd.yml":
+                okd = cfg["DEIMCriterion"]["output_kd"]
+                ck.equal(okd.get("teacher_source"), want["teacher_source"], f"{host} {name} teacher_source")
+                ck.equal(okd.get("teacher_ckpt"), "./ckpts/work_cls5_yolo11x_obb_teacher_best.pt", f"{host} {name} teacher_ckpt")
+                ck.equal(okd.get("teacher_class_names"), CLASS_NAMES, f"{host} {name} teacher_class_names")
+                ck.equal(okd.get("start_epoch"), 27, f"{host} {name} start_epoch")
+                ck.equal(okd.get("warmup_epochs"), 3, f"{host} {name} warmup_epochs")
+                ck.equal(okd.get("end_epoch"), 60, f"{host} {name} end_epoch")
+            else:
+                ck.check("output_kd" not in cfg["DEIMCriterion"], f"{host} {name} must not carry output_kd")
+            if host != "168":
+                ck.check(
+                    all(not (isinstance(v, str) and REMOTE_DATA in v) for v in flat.values()),
+                    f"{host} {name} must not keep 168 data path",
+                )
+
     if ck.failures:
         print(f"WORK_CLS5_CONFIG_CHECK_FAILED passed={ck.passed} failed={len(ck.failures)}")
         for failure in ck.failures:
             print(" -", failure)
         return 1
-    print(f"WORK_CLS5_CONFIG_CHECK_OK passed={ck.passed} configs={len(loaded) + 1} runnable=11 blocked=1")
+    # ``loaded`` holds the 10 EXPECTED variants plus dA1; baseline is the 12th.
+    total_configs = len(loaded) + 1
+    runnable = len(loaded) + int(da1_ready)
+    blocked = 0 if da1_ready else 1
+    print(
+        f"WORK_CLS5_CONFIG_CHECK_OK passed={ck.passed} configs={total_configs} "
+        f"runnable={runnable} blocked={blocked}"
+    )
     for warning in warnings:
         print("WARNING:", warning)
     return 0

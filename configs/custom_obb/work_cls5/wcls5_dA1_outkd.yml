@@ -1,9 +1,14 @@
 # work_cls5 / dA1_outkd: A1 — 输出级知识蒸馏
-# 注意: 必须先准备业务 5 类、960 输入的 YOLO11x-OBB 教师权重，并把下方
-# teacher_ckpt 替换为真实路径（teacher_source 指向可导入 YOLO 的源码目录）。
-# 当前 teacher_ckpt 为占位路径，不可直接启动；否则 OutputKD 在 epoch 41
-# 惰性加载教师时会报文件不存在。仅 epoch 0-40 时该消融与 baseline 等价。
-# 其余超参数与 DOTA dA1_outkd 配置一致（img_size 继承公共基线的 960）。
+# 业务教师：work_cls5 YOLO11x-OBB（5 类、960 输入），权重需位于
+# ./ckpts/work_cls5_yolo11x_obb_teacher_best.pt；teacher_source 为各主机
+# 可导入 YOLO 的源码目录（168 路径为默认值，165/本机由 hosts/*.yml 覆盖）。
+# 60 epoch 蒸馏窗口按 90 epoch 参考等比缩放：start 27 / warmup 3 / end 60，
+# 即 epoch 27-59 生效（27=1/3、28=2/3、29-59=1.0），即 stop_epoch 26 之后
+# 全部 33 个 epoch 均开启蒸馏。
+#
+# 与原 DOTA dA1 的差异：teacher_ckpt、teacher_source 及 teacher_class_names
+# 改为 work_cls5 的教师契约；蒸馏窗口由 41/5/90 缩放为 27/3/60；其余损失/
+# 几何超参数与 DOTA 参考一致（img_size 继承公共基线的 960）。
 __include__: ['wcls5_baseline.yml']
 
 output_dir: ./outputs/work_cls5_dA1_outkd_960_90ep
@@ -13,10 +18,11 @@ DEIMCriterion:
     enabled: true
     teacher_ckpt: ./ckpts/work_cls5_yolo11x_obb_teacher_best.pt
     teacher_source: /home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update
+    teacher_class_names: [jyz_pin, jyz_shackle, drop_outfuse, surgearreste_outfuse, surgearreste]
     teacher_batch_size: 2
-    start_epoch: 41
-    warmup_epochs: 5
-    end_epoch: 90
+    start_epoch: 27
+    warmup_epochs: 3
+    end_epoch: 60
     lambda_cls: 2.0
     lambda_geo: 1.0
     tau: 2.0

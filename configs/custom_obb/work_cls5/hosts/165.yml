@@ -1,0 +1,5 @@
+# work_cls5 主机路径配置：165 训练服务器
+# /home/cx/cx_dir 在 165 上指向 /mnt/disk8t/cx_dir，这里使用真实路径。
+host: "165"
+data_root: /mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb
+teacher_source: /mnt/disk8t/cx_dir/third/ultralytics_update

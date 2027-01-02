@@ -20,7 +20,7 @@
 | [wcls5_d6_tasi.yml](wcls5_d6_tasi.yml) | `d6_tasi`（TASI） | `tiny_patch_inject: True`，kernel 3，level 0，silu |
 | [wcls5_d7_hfsp.yml](wcls5_d7_hfsp.yml) | `d7_hfsp`（HFSP） | `DEIM.hfsp: HFSPAdapter` |
 | [wcls5_d8_fbrt.yml](wcls5_d8_fbrt.yml) | `d8_fbrt`（FBRT） | `DEIM.fbrt: FBRTAdapter` |
-| [wcls5_dA1_outkd.yml](wcls5_dA1_outkd.yml) | `dA1_outkd`（A1 输出级蒸馏） | `DEIMCriterion.output_kd.enabled: True` 及 DOTA 同款超参数；**等待业务教师权重，当前被阻断** |
+| [wcls5_dA1_outkd.yml](wcls5_dA1_outkd.yml) | `dA1_outkd`（A1 输出级蒸馏） | `DEIMCriterion.output_kd.enabled: True`；DOTA 同款损失/几何超参数；60 epoch 等比窗口 `start 27 / warmup 3 / end 60`；教师为业务 5 类、960 输入 YOLO11x-OBB |
 
 说明：
 
@@ -75,13 +75,23 @@ HFSP/FBRT 192/3 层/reduction 4、D1_sch2 density 256/raster 512/阈值 100.0）
 
 ### 2.2 数据路径与规模
 
-- 默认路径（168 服务器，配置直接可用）：
-  `/data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb/{images,labels}/{train,val}`
 - 训练集 4,274 张 / 20,625 框；验证集 842 张 / 4,084 框（已核验，images 与
-  labels 一一匹配）。
-- 本机 WSL 镜像位于
-  `/mnt/d/project_data/model_test/deimv2_obb_train_data/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb`。
-  本地冒烟时只临时覆盖 `img_folder`/`ann_folder`；提交配置保留 168 路径。
+  labels 一一匹配）；类别顺序见 `classes.txt`。
+- 三端数据与教师源码路径不同，统一由 `hosts/<host>.yml` 管理（168/165/local）；
+  规范 `wcls5_*.yml` 中的路径保留 168 默认值，165 与本机通过运行时配置生成器覆盖：
+
+  | host | data_root | teacher_source |
+  |---|---|---|
+  | 168 | `/data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update` |
+  | 165 | `/mnt/disk8t/cx_dir/data/datasets/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/mnt/disk8t/cx_dir/third/ultralytics_update` |
+  | local | `/mnt/d/project_data/model_test/deimv2_obb_train_data/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb` | `/mnt/d/cx/thired/ultralytics_update` |
+
+  165 上 `/home/cx/cx_dir` 指向 `/mnt/disk8t/cx_dir`，表中使用真实路径。生成运行时配置：
+
+  ```bash
+  python tools/analysis/jyz/prepare_work_cls5_configs.py --host 165
+  # 输出 out/work_cls5_runtime_configs/165/wcls5_*.yml（gitignored，独立文件，无 __include__）
+  ```
 
 ## 3. 验证结果
 
@@ -89,43 +99,55 @@ HFSP/FBRT 192/3 层/reduction 4、D1_sch2 density 256/raster 512/阈值 100.0）
 checkpoint、未改动 168 正在运行的任务。
 
 1. 结构契约（[verify_work_cls5_configs.py](../../../tools/analysis/jyz/verify_work_cls5_configs.py)）：
-   `WORK_CLS5_CONFIG_CHECK_OK passed=258 configs=12 runnable=11 blocked=1`。
+   2027-01-02 教师权重部署后运行结果为
+   `WORK_CLS5_CONFIG_CHECK_OK passed=601 configs=12 runnable=12 blocked=0`。
    覆盖基线模型/损失/优化器/数据契约、每个派生文件
    include 与顶层 override 键、相对基线的精确扁平差异、展开配置无残留 `1024`
-   像素尺度值，以及 dA1 超参数与 DOTA 参考一致（教师路径除外）。
-2. 训练路径单批冒烟：12/12 配置使用本地真实训练集、batch=2、960×960 实测
-   `model.train()` 前向、criterion 损失与 backward；损失与梯度全部有限，参数
-   分组可训练。峰值显存最高为 `wcls5_d2_redhf.yml` 的 6.01 GiB。
-   该测试只证明配置/模块/损失在 960 训练路径可执行，随机初始化损失值不是
-   训练结果。
+   像素尺度值、dA1 损失/几何超参数与 DOTA 参考一致（60 epoch 窗口与教师类别
+   契约单独校验），以及 168/165/local 三套主机配置生成的 12×3 份运行时配置
+   均使用本机数据路径和教师源码路径。
+2. 训练路径单批冒烟（历史，2027-01-01）：12/12 配置使用本地真实训练集、
+   batch=2、960×960 实测 `model.train()` 前向、criterion 损失与 backward；
+   损失与梯度全部有限，参数分组可训练。峰值显存最高为 `wcls5_d2_redhf.yml`
+   的 6.01 GiB。该测试只证明配置/模块/损失在 960 训练路径可执行，随机初始化
+   损失值不是训练结果；当时 dA1 在第 0 epoch 未激活蒸馏，且本次之前的 batch4
+   设置尚未完成整轮实测。
 3. 验证路径单批冒烟：12/12 配置加载真实验证集 batch=2、`model.eval()` 前向与
    OBB PostProcessor 成功；输出 300 个 query 的框/分数有限，标签落在 0..4，
    框形状 `[2,300,5]`。基线几何单元验证：1000×2000 原图上 100×50 的 OBB
    拉伸到 960 后，经 `aug_size=960` 解码恢复为
    `[cx=500.0, cy=1000.0, w=100.0, h=50.0, angle=0.0]`。
+4. 真实教师加载（2027-01-02，本机 WSL `deimv2`）：用生成的运行时 dA1 配置
+   通过 `OutputKD._ensure_teacher(cpu)` 加载 `ckpts/work_cls5_yolo11x_obb_teacher_best.pt`；
+   教师 `names` 与 `teacher_class_names` 完全一致（5 类）、`nc=5`，调度
+   `factor(27)=1/3`、`factor(29)=factor(59)=1.0`、`factor(60)=0.0`。
+   本次未启动训练、未写训练 checkpoint，也未改动 168 正在运行的任务。
 
 ## 4. 运行方式与前置条件
 
-从仓库根目录运行，例如 baseline：
+先按当前主机生成运行时配置（`--host {168,165,local}`，或用 `WCLS5_HOST`/自动识别），
+再从仓库根目录运行，例如 baseline：
 
 ```bash
+python tools/analysis/jyz/prepare_work_cls5_configs.py --host 165
 python tools/train/train.py \
-  -c configs/custom_obb/work_cls5/wcls5_baseline.yml \
+  -c out/work_cls5_runtime_configs/165/wcls5_baseline.yml \
   --seed=0
 ```
 
 其它消融只需替换 `-c` 文件名。前置条件：
 
-- 依赖 `./ckpts/dinov3_vits16_pretrain_lvd1689m-08c60483.pth`（本机与 168 均已具备）。
-- 数据默认指向 168 解压目录；若在当前 168 以外的机器运行，需要同步数据并
-  修改本目录基线的两个 `img_folder`/`ann_folder`（或通过外部配置覆盖），
-  不要修改派生文件。
+- 依赖 `./ckpts/dinov3_vits16_pretrain_lvd1689m-08c60483.pth`（三端均已具备）。
+- 数据路径通过 `hosts/<host>.yml` 与运行时配置生成器适配，不手工修改派生文件；
+  在 168 上也可直接用规范配置（默认 168 路径）或生成的 `out/.../168/` 配置。
 - 派生配置共享上述 60 epoch 公共基线；启动时间与最终精度尚未由本次配置校验测量。
-- **dA1 当前被阻断**：业务数据尚无 5 类、960 输入的 YOLO11x-OBB 教师权重。
-  配置中 `teacher_ckpt: ./ckpts/work_cls5_yolo11x_obb_teacher_best.pt` 是占位
-  路径，`teacher_source` 指向 168 已存在的
-  `/home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update`。
-  `OutputKD` 在 epoch 41 才惰性加载教师并校验 `nc==5`。注意：公共基线现为
-  60 epoch，而 dA1 的 `start_epoch=41`/`end_epoch=90` 仍沿用 DOTA 90 epoch
-  参考，因此实际只会在 ep41–59 启用 KD；在替换真实教师权重前需确认是否将
-  KD 窗口按 60 epoch 调整，不能直接完整启动该配置。
+- **dA1 前置条件**：三端均需准备教师权重
+  `./ckpts/work_cls5_yolo11x_obb_teacher_best.pt`（由 165 已完成的 100 epoch
+  业务教师训练导出，SHA256
+  `08fcdf59c7000aaf5bd6b5d58a4375b92406abc25a9d0c2a3d544c8684b5b853`；
+  5 类顺序与 `classes.txt` 一致）。该权重已部署到 168、165 与本机仓库
+  `ckpts/`；`OutputKD` 在 epoch 27
+  才惰性加载教师，按 `teacher_class_names` 校验类别顺序与 `nc==5`。
+  60 epoch 等比窗口为 `start_epoch=27`、`warmup_epochs=3`、`end_epoch=60`
+  （epoch 27–59 生效，对应原 DOTA 90 epoch 的 41–89 窗口）；`teacher_source`
+  由 hosts 配置按主机覆盖，其余损失/几何超参数保持 DOTA A1 参考。

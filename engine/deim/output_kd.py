@@ -119,6 +119,21 @@ class OutputKD:
         self.enabled = bool(params.get("enabled", False))
         self.teacher_ckpt = str(params.get("teacher_ckpt", ""))
         self.teacher_source = str(params.get("teacher_source", ""))
+        teacher_names = params.get("teacher_class_names")
+        if teacher_names is None:
+            # Legacy DOTA configs omit this key; keep their 16-class contract.
+            self.teacher_class_names: Tuple[str, ...] = DOTA15_CLASS_NAMES
+        else:
+            if not isinstance(teacher_names, (list, tuple)) or not teacher_names:
+                raise ValueError(
+                    "teacher_class_names must be a non-empty list when set"
+                )
+            cleaned_names = tuple(str(name).strip() for name in teacher_names)
+            if any(not name for name in cleaned_names):
+                raise ValueError("teacher_class_names entries must be non-empty")
+            if len(set(cleaned_names)) != len(cleaned_names):
+                raise ValueError("teacher_class_names entries must be unique")
+            self.teacher_class_names = cleaned_names
         self.teacher_batch_size = int(params.get("teacher_batch_size", 2))
         self.start_epoch = int(params.get("start_epoch", 41))
         self.warmup_epochs = int(params.get("warmup_epochs", 5))
@@ -171,6 +186,11 @@ class OutputKD:
             raise ValueError("start_epoch and warmup_epochs must be >= 0")
         if self.end_epoch <= self.start_epoch:
             raise ValueError("end_epoch must be greater than start_epoch")
+        if len(self.teacher_class_names) != self.num_classes:
+            raise ValueError(
+                f"teacher_class_names length {len(self.teacher_class_names)} "
+                f"!= num_classes {self.num_classes}"
+            )
         if self.lambda_cls < 0 or self.lambda_geo < 0 or self.lambda_l1 < 0 or self.lambda_angle < 0:
             raise ValueError("KD loss coefficients must be non-negative")
         if self.tau <= 0 or self.probiou_power <= 0:
@@ -231,10 +251,11 @@ class OutputKD:
         model = yolo.model
         names = yolo.names
         name_list = ([names[i] for i in range(len(names))] if isinstance(names, dict) else list(names))
-        if tuple(name_list) != DOTA15_CLASS_NAMES:
+        expected_names = tuple(self.teacher_class_names)
+        if tuple(name_list) != expected_names:
             raise ValueError(
-                "Teacher class names/order do not match DOTA15 classes.txt: "
-                f"{name_list}"
+                "Teacher class names/order do not match output_kd.teacher_class_names: "
+                f"teacher={name_list}, expected={list(expected_names)}"
             )
         head = model.model[-1]
         if type(head).__name__ != "OBB":

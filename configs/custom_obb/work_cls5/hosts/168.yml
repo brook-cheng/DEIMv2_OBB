@@ -1,0 +1,5 @@
+# work_cls5 主机路径配置：168 训练服务器
+# 由 tools/analysis/jyz/prepare_work_cls5_configs.py 读取并生成运行时配置。
+host: "168"
+data_root: /data/lyj_dir/yolo_train/train_dataset/ShiGongYanShou/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb
+teacher_source: /home/cx/cx_dir/projects/model_research/yolo11_teacher/ultralytics_update

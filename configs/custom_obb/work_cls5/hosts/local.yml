@@ -1,0 +1,4 @@
+# work_cls5 主机路径配置：本机 WSL2（deimv2 环境）
+host: local
+data_root: /mnt/d/project_data/model_test/deimv2_obb_train_data/绝缘子熔断器隔离开关避雷器合并_5类消融_surgearreste1500_20261231_obb
+teacher_source: /mnt/d/cx/thired/ultralytics_update
