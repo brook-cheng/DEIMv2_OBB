@@ -174,3 +174,18 @@ python tools/train/train.py \
 当前四路队列：165 GPU0 为 `baseline→d7_hfsp→d4_gauss→d8_fbrt`；168 GPU0 为
 `d5_dpgs→d2_tinyformer→d1_sch1`；168 GPU1（待 D7 释放）为
 `d3_qrefiner→d1_sch2`；168 GPU2 为 `dA1_outkd→d6_tasi→d2_redhf`。
+
+### 5.1 168 并发扩容（2027-01-02 22:43–22:45，提交 `237511b`）
+
+- 168 GPU0 实际使用“d5_dpgs + d2_tinyformer”两任务并发（各约 9 GiB，总 used
+  约 18–19 GiB / 32 GiB），任一完成后由池自动补 `d1_sch1`。
+- 168 GPU2 实际使用“dA1_outkd + d6_tasi + d3_qrefiner”三任务并发（总 used
+  约 29.5 GiB / 48 GiB），任一完成后自动补 `d2_redhf`；`d2_redhf` 单任务约需
+  18.2 GiB，不能再与其余三个任务同时放在 48 GB 卡上（22:44 手工提前启动已实测
+  OOM，无 checkpoint，随后恢复由池补位）。
+- 并发池使用 `run_work_cls5_pool.sh`，通过
+  `outputs/work_cls5_status/<name>.claim` 与 `WORK_CLS5_POOL_TOKEN` 认领配置，
+  旧顺序队列会自动跳过已认领配置，避免重复启动。168 GPU1 仍为
+  `d1_sch2` 单任务池，等 DOTA D7 释放整卡后启动。
+- 165 仍为单卡顺序队列（生产服务占用 9.1 GB，余量只够一个 batch4 任务），
+  保持 `baseline→d7_hfsp→d4_gauss→d8_fbrt` 不变。
